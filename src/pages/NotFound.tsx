@@ -2,7 +2,8 @@ import { Link } from 'react-router-dom';
 import { Head as Helmet } from 'vite-react-ssg';
 import { useLanguage, withLang } from '../i18n/LanguageContext';
 import { usePortfolio } from '../context/PortfolioContext';
-import { getProjectCoverImage } from '../utils/projectCover';
+import { getProjectCoverImage, projectPath } from '../utils/projectCover';
+import { projectLocation } from '../data/projects';
 import PortfolioPicture from '../components/PortfolioPicture';
 import { NOT_FOUND_COPY, NOT_FOUND_PHOTO_SIZES } from './notFoundCopy';
 import './NotFound.css';
@@ -44,8 +45,8 @@ const NotFound = () => {
         {project && cover && (
           <Link
             className="notfound-photo"
-            to={withLang(`/portofoliu/${project.id}`, language)}
-            aria-label={`${c.viewProject} ${project.name}, ${project.location}`}
+            to={withLang(projectPath(project), language)}
+            aria-label={`${c.viewProject} ${project.name}, ${projectLocation(project, language)}`}
           >
             <span className="notfound-photo-frame">
               <PortfolioPicture
@@ -58,7 +59,7 @@ const NotFound = () => {
               />
             </span>
             <span className="notfound-photo-caption">
-              {project.name}, {project.location}
+              {project.name}, {projectLocation(project, language)}
             </span>
           </Link>
         )}

@@ -4,10 +4,9 @@
 
   REGULI (ca să rămână corect la orice modificare viitoare):
   1. Aici intră DOAR pagini indexabile (200 + fără `noindex`). `/curs`
-     (CursLanding) are `<meta name="robots" content="noindex, nofollow">`
-     setat intenționat în Helmet ⇒ NU se adaugă aici, pe nicio limbă (e
-     link doar pt. bio Instagram, nu există variante /ru//curs, /en//curs).
-  2. Rutele /admin/* sunt private ⇒ blocate în robots.txt, absente de aici.
+     (CursLanding) e INDEXABILĂ din 2026-11-17 (înainte noindex), doar în română
+     (nu există /ru/curs, /en/curs), FĂRĂ link în meniu; link din bio Instagram.
+  2. Nu există rute private în site (admin-ul a fost scos 2026-11-17).
   3. Blog-ul NU are rute per-articol (`/blog/1` etc. nu există în App.tsx)
      ⇒ doar pagina-listă intră în sitemap, pe fiecare limbă.
   4. Fiecare URL de aici are `<link rel="canonical">` + cele 4 tag-uri
@@ -46,20 +45,28 @@
     </image:image>
   </url>
   <url>
-    <loc>https://noma.md/cursuri</loc>
-    <lastmod>2026-08-17</lastmod>
+    <loc>https://noma.md/portofoliu/comercial</loc>
+    <lastmod>2026-11-16</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://noma.md/cursuri/lectiile.jpg</image:loc>
-      <image:title>NOMA School</image:title>
-    </image:image>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://noma.md/servicii</loc>
     <lastmod>2026-08-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://noma.md/renovare</loc>
+    <lastmod>2026-11-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://noma.md/despre</loc>
+    <lastmod>2026-11-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://noma.md/contact</loc>
@@ -80,18 +87,6 @@
   <url>
     <loc>https://noma.md/blog/cat-costa-un-proiect-de-design-interior</loc>
     <lastmod>2026-08-25</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://noma.md/blog/ghid-curs-design-interior-noma</loc>
-    <lastmod>2026-10-19</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://noma.md/blog/ce-poti-face-dupa-un-curs-de-design-interior</loc>
-    <lastmod>2026-10-19</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -118,20 +113,28 @@
     </image:image>
   </url>
   <url>
-    <loc>https://noma.md/ru/cursuri</loc>
-    <lastmod>2026-08-17</lastmod>
+    <loc>https://noma.md/ru/portofoliu/comercial</loc>
+    <lastmod>2026-11-16</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://noma.md/cursuri/lectiile.jpg</image:loc>
-      <image:title>NOMA School</image:title>
-    </image:image>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://noma.md/ru/servicii</loc>
     <lastmod>2026-08-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://noma.md/ru/renovare</loc>
+    <lastmod>2026-11-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://noma.md/ru/despre</loc>
+    <lastmod>2026-11-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://noma.md/ru/contact</loc>
@@ -174,20 +177,28 @@
     </image:image>
   </url>
   <url>
-    <loc>https://noma.md/en/cursuri</loc>
-    <lastmod>2026-08-17</lastmod>
+    <loc>https://noma.md/en/portofoliu/comercial</loc>
+    <lastmod>2026-11-16</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://noma.md/cursuri/lectiile.jpg</image:loc>
-      <image:title>NOMA School</image:title>
-    </image:image>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://noma.md/en/servicii</loc>
     <lastmod>2026-08-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://noma.md/en/renovare</loc>
+    <lastmod>2026-11-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://noma.md/en/despre</loc>
+    <lastmod>2026-11-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://noma.md/en/contact</loc>
@@ -210,251 +221,565 @@
 
   <!-- === Pagini de proiect, pe toate 3 limbile === -->
   <url>
-    <loc>https://noma.md/portofoliu/1</loc>
+    <loc>https://noma.md/portofoliu/casa-noma-signature</loc>
     <lastmod>2026-08-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://noma.md/portofoliu-studio/IMG_3235.webp</image:loc>
-      <image:title>Casa NOMA Signature</image:title>
+      <image:title>SG20</image:title>
     </image:image>
   </url>
   <url>
-    <loc>https://noma.md/portofoliu/2</loc>
+    <loc>https://noma.md/portofoliu/penthouse-noir</loc>
     <lastmod>2026-08-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://noma.md/portofoliu-studio2/IMG_2634.webp</image:loc>
-      <image:title>Penthouse Noir</image:title>
+      <image:title>GN54</image:title>
     </image:image>
   </url>
   <url>
-    <loc>https://noma.md/portofoliu/3</loc>
+    <loc>https://noma.md/portofoliu/vila-serenity</loc>
     <lastmod>2026-08-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://noma.md/portofoliu-studio3/IMG_1816.webp</image:loc>
-      <image:title>Vila Serenity</image:title>
+      <image:title>BLC17</image:title>
     </image:image>
   </url>
   <url>
-    <loc>https://noma.md/portofoliu/4</loc>
+    <loc>https://noma.md/portofoliu/casa-orizont</loc>
     <lastmod>2026-08-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://noma.md/portofoliu-studio4/IMG_6028.webp</image:loc>
-      <image:title>Casa Orizont</image:title>
+      <image:title>CP2</image:title>
     </image:image>
   </url>
   <url>
-    <loc>https://noma.md/portofoliu/5</loc>
+    <loc>https://noma.md/portofoliu/casa-avangarde</loc>
     <lastmod>2026-08-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://noma.md/portofoliu-studio5/IMG_4316.webp</image:loc>
-      <image:title>Casa Avangarde</image:title>
+      <image:title>VLVA18</image:title>
     </image:image>
   </url>
   <url>
-    <loc>https://noma.md/portofoliu/6</loc>
+    <loc>https://noma.md/portofoliu/penthouse-lumina</loc>
     <lastmod>2026-08-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://noma.md/portofoliu-studio6/1.webp</image:loc>
-      <image:title>Penthouse Lumina</image:title>
+      <image:title>ID14</image:title>
     </image:image>
   </url>
   <url>
-    <loc>https://noma.md/portofoliu/7</loc>
+    <loc>https://noma.md/portofoliu/resedinta-armonia</loc>
     <lastmod>2026-08-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://noma.md/portofoliu-studio7/1.webp</image:loc>
-      <image:title>Reședința Armonia</image:title>
+      <image:title>SVSG14</image:title>
     </image:image>
   </url>
   <url>
-    <loc>https://noma.md/ru/portofoliu/1</loc>
+    <loc>https://noma.md/portofoliu/hyth</loc>
+    <lastmod>2026-11-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://noma.md/portofoliu-studio8/vfdf.webp</image:loc>
+      <image:title>HVS3</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://noma.md/portofoliu/resedinta-nuc</loc>
+    <lastmod>2026-11-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://noma.md/portofoliu-studio9/img_4029.webp</image:loc>
+      <image:title>IP98</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://noma.md/portofoliu/pegas</loc>
+    <lastmod>2026-11-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://noma.md/portofoliu-studio10/img_4627.webp</image:loc>
+      <image:title>Pegas</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://noma.md/portofoliu/garsoniera-maslina</loc>
+    <lastmod>2026-11-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://noma.md/portofoliu-studio11/img_8473.webp</image:loc>
+      <image:title>SGS3</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://noma.md/portofoliu/apartament-travertin</loc>
+    <lastmod>2026-11-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://noma.md/portofoliu-studio12/img_8783.webp</image:loc>
+      <image:title>ASV1</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://noma.md/portofoliu/satul-german</loc>
+    <lastmod>2026-11-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://noma.md/portofoliu-studio13/sg-2a.webp</image:loc>
+      <image:title>SGM12</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://noma.md/portofoliu/noma</loc>
+    <lastmod>2026-11-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://noma.md/portofoliu-studio14/receptie.webp</image:loc>
+      <image:title>NOMA</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://noma.md/portofoliu/ikrystal</loc>
+    <lastmod>2026-11-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://noma.md/portofoliu-studio15/randare-1.webp</image:loc>
+      <image:title>iKrystal</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://noma.md/portofoliu/pegas-2</loc>
+    <lastmod>2026-11-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://noma.md/portofoliu-studio16/pegas2-img-8849.webp</image:loc>
+      <image:title>Pegas 2</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://noma.md/ru/portofoliu/casa-noma-signature</loc>
     <lastmod>2026-08-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://noma.md/portofoliu-studio/IMG_3235.webp</image:loc>
-      <image:title>Casa NOMA Signature</image:title>
+      <image:title>SG20</image:title>
     </image:image>
   </url>
   <url>
-    <loc>https://noma.md/ru/portofoliu/2</loc>
+    <loc>https://noma.md/ru/portofoliu/penthouse-noir</loc>
     <lastmod>2026-08-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://noma.md/portofoliu-studio2/IMG_2634.webp</image:loc>
-      <image:title>Penthouse Noir</image:title>
+      <image:title>GN54</image:title>
     </image:image>
   </url>
   <url>
-    <loc>https://noma.md/ru/portofoliu/3</loc>
+    <loc>https://noma.md/ru/portofoliu/vila-serenity</loc>
     <lastmod>2026-08-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://noma.md/portofoliu-studio3/IMG_1816.webp</image:loc>
-      <image:title>Vila Serenity</image:title>
+      <image:title>BLC17</image:title>
     </image:image>
   </url>
   <url>
-    <loc>https://noma.md/ru/portofoliu/4</loc>
+    <loc>https://noma.md/ru/portofoliu/casa-orizont</loc>
     <lastmod>2026-08-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://noma.md/portofoliu-studio4/IMG_6028.webp</image:loc>
-      <image:title>Casa Orizont</image:title>
+      <image:title>CP2</image:title>
     </image:image>
   </url>
   <url>
-    <loc>https://noma.md/ru/portofoliu/5</loc>
+    <loc>https://noma.md/ru/portofoliu/casa-avangarde</loc>
     <lastmod>2026-08-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://noma.md/portofoliu-studio5/IMG_4316.webp</image:loc>
-      <image:title>Casa Avangarde</image:title>
+      <image:title>VLVA18</image:title>
     </image:image>
   </url>
   <url>
-    <loc>https://noma.md/ru/portofoliu/6</loc>
+    <loc>https://noma.md/ru/portofoliu/penthouse-lumina</loc>
     <lastmod>2026-08-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://noma.md/portofoliu-studio6/1.webp</image:loc>
-      <image:title>Penthouse Lumina</image:title>
+      <image:title>ID14</image:title>
     </image:image>
   </url>
   <url>
-    <loc>https://noma.md/ru/portofoliu/7</loc>
+    <loc>https://noma.md/ru/portofoliu/resedinta-armonia</loc>
     <lastmod>2026-08-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://noma.md/portofoliu-studio7/1.webp</image:loc>
-      <image:title>Reședința Armonia</image:title>
+      <image:title>SVSG14</image:title>
     </image:image>
   </url>
   <url>
-    <loc>https://noma.md/en/portofoliu/1</loc>
+    <loc>https://noma.md/ru/portofoliu/hyth</loc>
+    <lastmod>2026-11-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://noma.md/portofoliu-studio8/vfdf.webp</image:loc>
+      <image:title>HVS3</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://noma.md/ru/portofoliu/resedinta-nuc</loc>
+    <lastmod>2026-11-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://noma.md/portofoliu-studio9/img_4029.webp</image:loc>
+      <image:title>IP98</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://noma.md/ru/portofoliu/pegas</loc>
+    <lastmod>2026-11-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://noma.md/portofoliu-studio10/img_4627.webp</image:loc>
+      <image:title>Pegas</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://noma.md/ru/portofoliu/garsoniera-maslina</loc>
+    <lastmod>2026-11-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://noma.md/portofoliu-studio11/img_8473.webp</image:loc>
+      <image:title>SGS3</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://noma.md/ru/portofoliu/apartament-travertin</loc>
+    <lastmod>2026-11-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://noma.md/portofoliu-studio12/img_8783.webp</image:loc>
+      <image:title>ASV1</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://noma.md/ru/portofoliu/satul-german</loc>
+    <lastmod>2026-11-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://noma.md/portofoliu-studio13/sg-2a.webp</image:loc>
+      <image:title>SGM12</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://noma.md/ru/portofoliu/noma</loc>
+    <lastmod>2026-11-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://noma.md/portofoliu-studio14/receptie.webp</image:loc>
+      <image:title>NOMA</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://noma.md/ru/portofoliu/ikrystal</loc>
+    <lastmod>2026-11-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://noma.md/portofoliu-studio15/randare-1.webp</image:loc>
+      <image:title>iKrystal</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://noma.md/ru/portofoliu/pegas-2</loc>
+    <lastmod>2026-11-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://noma.md/portofoliu-studio16/pegas2-img-8849.webp</image:loc>
+      <image:title>Pegas 2</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://noma.md/en/portofoliu/casa-noma-signature</loc>
     <lastmod>2026-08-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://noma.md/portofoliu-studio/IMG_3235.webp</image:loc>
-      <image:title>Casa NOMA Signature</image:title>
+      <image:title>SG20</image:title>
     </image:image>
   </url>
   <url>
-    <loc>https://noma.md/en/portofoliu/2</loc>
+    <loc>https://noma.md/en/portofoliu/penthouse-noir</loc>
     <lastmod>2026-08-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://noma.md/portofoliu-studio2/IMG_2634.webp</image:loc>
-      <image:title>Penthouse Noir</image:title>
+      <image:title>GN54</image:title>
     </image:image>
   </url>
   <url>
-    <loc>https://noma.md/en/portofoliu/3</loc>
+    <loc>https://noma.md/en/portofoliu/vila-serenity</loc>
     <lastmod>2026-08-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://noma.md/portofoliu-studio3/IMG_1816.webp</image:loc>
-      <image:title>Vila Serenity</image:title>
+      <image:title>BLC17</image:title>
     </image:image>
   </url>
   <url>
-    <loc>https://noma.md/en/portofoliu/4</loc>
+    <loc>https://noma.md/en/portofoliu/casa-orizont</loc>
     <lastmod>2026-08-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://noma.md/portofoliu-studio4/IMG_6028.webp</image:loc>
-      <image:title>Casa Orizont</image:title>
+      <image:title>CP2</image:title>
     </image:image>
   </url>
   <url>
-    <loc>https://noma.md/en/portofoliu/5</loc>
+    <loc>https://noma.md/en/portofoliu/casa-avangarde</loc>
     <lastmod>2026-08-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://noma.md/portofoliu-studio5/IMG_4316.webp</image:loc>
-      <image:title>Casa Avangarde</image:title>
+      <image:title>VLVA18</image:title>
     </image:image>
   </url>
   <url>
-    <loc>https://noma.md/en/portofoliu/6</loc>
+    <loc>https://noma.md/en/portofoliu/penthouse-lumina</loc>
     <lastmod>2026-08-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://noma.md/portofoliu-studio6/1.webp</image:loc>
-      <image:title>Penthouse Lumina</image:title>
+      <image:title>ID14</image:title>
     </image:image>
   </url>
   <url>
-    <loc>https://noma.md/en/portofoliu/7</loc>
+    <loc>https://noma.md/en/portofoliu/resedinta-armonia</loc>
     <lastmod>2026-08-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://noma.md/portofoliu-studio7/1.webp</image:loc>
-      <image:title>Reședința Armonia</image:title>
+      <image:title>SVSG14</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://noma.md/en/portofoliu/hyth</loc>
+    <lastmod>2026-11-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://noma.md/portofoliu-studio8/vfdf.webp</image:loc>
+      <image:title>HVS3</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://noma.md/en/portofoliu/resedinta-nuc</loc>
+    <lastmod>2026-11-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://noma.md/portofoliu-studio9/img_4029.webp</image:loc>
+      <image:title>IP98</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://noma.md/en/portofoliu/pegas</loc>
+    <lastmod>2026-11-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://noma.md/portofoliu-studio10/img_4627.webp</image:loc>
+      <image:title>Pegas</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://noma.md/en/portofoliu/garsoniera-maslina</loc>
+    <lastmod>2026-11-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://noma.md/portofoliu-studio11/img_8473.webp</image:loc>
+      <image:title>SGS3</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://noma.md/en/portofoliu/apartament-travertin</loc>
+    <lastmod>2026-11-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://noma.md/portofoliu-studio12/img_8783.webp</image:loc>
+      <image:title>ASV1</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://noma.md/en/portofoliu/satul-german</loc>
+    <lastmod>2026-11-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://noma.md/portofoliu-studio13/sg-2a.webp</image:loc>
+      <image:title>SGM12</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://noma.md/en/portofoliu/noma</loc>
+    <lastmod>2026-11-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://noma.md/portofoliu-studio14/receptie.webp</image:loc>
+      <image:title>NOMA</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://noma.md/en/portofoliu/ikrystal</loc>
+    <lastmod>2026-11-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://noma.md/portofoliu-studio15/randare-1.webp</image:loc>
+      <image:title>iKrystal</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://noma.md/en/portofoliu/pegas-2</loc>
+    <lastmod>2026-11-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://noma.md/portofoliu-studio16/pegas2-img-8849.webp</image:loc>
+      <image:title>Pegas 2</image:title>
     </image:image>
   </url>
 
+
+  <!-- === Curs (pagină de campanie, indexabilă, doar RO, fără link în meniu) === -->
+  <url>
+    <loc>https://noma.md/curs</loc>
+    <lastmod>2026-11-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
 
   <!-- === Pagini legale (privacy, terms), pe toate 3 limbile === -->
   <url>
     <loc>https://noma.md/privacy</loc>
-    <lastmod>2026-10-13</lastmod>
+    <lastmod>2026-11-17</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
+    <loc>https://noma.md/cookies</loc>
+    <lastmod>2026-11-17</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://noma.md/intrebari-frecvente</loc>
+    <lastmod>2026-11-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://noma.md/terms</loc>
-    <lastmod>2026-10-13</lastmod>
+    <lastmod>2026-11-17</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
     <loc>https://noma.md/ru/privacy</loc>
-    <lastmod>2026-10-13</lastmod>
+    <lastmod>2026-11-17</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
+    <loc>https://noma.md/ru/cookies</loc>
+    <lastmod>2026-11-17</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://noma.md/ru/intrebari-frecvente</loc>
+    <lastmod>2026-11-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://noma.md/ru/terms</loc>
-    <lastmod>2026-10-13</lastmod>
+    <lastmod>2026-11-17</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
     <loc>https://noma.md/en/privacy</loc>
-    <lastmod>2026-10-13</lastmod>
+    <lastmod>2026-11-17</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
+    <loc>https://noma.md/en/cookies</loc>
+    <lastmod>2026-11-17</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://noma.md/en/intrebari-frecvente</loc>
+    <lastmod>2026-11-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://noma.md/en/terms</loc>
-    <lastmod>2026-10-13</lastmod>
+    <lastmod>2026-11-17</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>

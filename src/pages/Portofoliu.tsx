@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { saveListReturn } from '../utils/listReturn';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, Link } from 'react-router-dom';
 import { Head as Helmet } from 'vite-react-ssg';
 import { m as motion, type Variants } from 'framer-motion';
@@ -7,10 +8,12 @@ import type { Language } from '../i18n/types';
 import { canonicalUrl, hreflangLinks, organizationSchema, breadcrumbSchema } from '../utils/seo';
 import ImageSlider from '../components/ImageSlider';
 import SectionHeader from '../components/SectionHeader';
-import { warmPicture } from '../utils/images';
-import { GALLERY_SIZES, generateEditorialRows } from '../utils/projectGallery';
+import { cancelWarm, warmPicture } from '../utils/images';
+import { projectPath } from '../utils/projectCover';
+import { gallerySizes, generateEditorialRows } from '../utils/projectGallery';
 import { usePortfolio } from '../context/PortfolioContext';
 import type { Project } from '../data/projects';
+import { projectDescription, projectLocation } from '../data/projects';
 import { useRevealActive } from '../components/HomeReveal';
 import './Portofoliu.css';
 
@@ -62,10 +65,13 @@ const cardVariants: Variants = {
 const ProjectCard = ({
   project,
   index,
+  coverIndex,
   language,
 }: {
   project: Project;
   index: number;
+  /* poziția în lista statică: coperta fiecărui proiect e legată de ea, nu de locul de pe ecran */
+  coverIndex: number;
   language: Language;
 }) => {
   const ref = useRef<HTMLAnchorElement>(null);
@@ -82,30 +88,35 @@ const ProjectCard = ({
   useEffect(() => {
     if (active) setArmed(true);
   }, [active]);
-  const coverIdx = cardCoverImage[index];
+  const coverIdx = cardCoverImage[coverIndex];
   const sliderImages =
     project.coverImage
       ? [project.coverImage]
-      : cardFirstImageOnly.has(index)
+      : cardFirstImageOnly.has(coverIndex)
       ? project.images.slice(0, 1)
       : coverIdx !== undefined && project.allImages && project.allImages[coverIdx]
         ? [project.allImages[coverIdx]]
-        : project.images;
+        /* 2026-11-05, cerut: proiectele fără copertă fixă (cele noi) au o singură poză, nu sliderul care schimbă pozele singur;
+           restul cardurilor sunt deja așa. Galeria întreagă rămâne pe pagina proiectului. */
+        : project.images.slice(0, 1);
 
   return (
     <MotionLink
       ref={ref}
       id={`project-${project.id}`}
-      to={withLang(`/portofoliu/${project.id}`, language)}
+      to={withLang(projectPath(project), language)}
       className={intro ? 'project-card project-card--intro' : 'project-card'}
-      style={{ textDecoration: 'none', display: 'block' }}
+      style={{ textDecoration: 'none', display: 'flex', flexDirection: 'column', alignItems: 'stretch' }}
+      onClick={() => { if (ref.current) saveListReturn(project.id, ref.current.getBoundingClientRect().top); }}
       variants={cardVariants}
       initial={intro ? 'show' : 'hidden'}
       animate={!armed || active ? 'show' : 'hidden'}
     >
       <div className="project-slider">
         {/* grilă de 2 coloane pe desktop, 1 pe mobil */}
-        <ImageSlider images={sliderImages} sizes="(min-width: 901px) 50vw, 100vw" />
+        {/* 2026-11-10: primele 2 carduri (primul ecran) cu prioritate mare, restul cu prioritate mică: se descarcă imediat,
+            dar după primele (înainte toate 13 la egalitate). Nu lazy: Safari încarcă lazy abia lângă ecran ⇒ carduri goale la derulare */}
+        <ImageSlider images={sliderImages} sizes="(min-width: 901px) 50vw, 100vw" priority={intro ? 'high' : 'low'} />
       </div>
 
       <div className="project-info">
@@ -115,13 +126,12 @@ const ProjectCard = ({
           <h2 className="project-name">{project.name}</h2>
         </div>
 
+        {/* 2026-11-20, cerut: fără an; locul și descrierea în limba paginii */}
         <div className="project-meta">
-          <span>{project.location}</span>
-          <span className="meta-dot"></span>
-          <span>{project.year}</span>
+          <span>{projectLocation(project, language)}</span>
         </div>
 
-        <p className="project-description">{project.description}</p>
+        <p className="project-description">{projectDescription(project, language)}</p>
       </div>
     </MotionLink>
   );
@@ -130,8 +140,24 @@ const ProjectCard = ({
 const Portofoliu = () => {
   const location = useLocation();
   const { t, language } = useLanguage();
-  const { projects } = usePortfolio();
-  const canonical = canonicalUrl('/portofoliu', language);
+  const { projects, fromDb } = usePortfolio();
+  /* 2026-11-05, cerut: proiectele noi apar PRIMELE. Lista statică se completează la coadă, deci aici se
+     afișează inversat; cu datele din admin ordinea o dă `sort_order`, rămâne cum e. */
+  const ordered = useMemo(
+    () => projects.map((project, i) => ({ project, i })).sort((a, b) => (fromDb ? a.i - b.i : b.i - a.i)),
+    [projects, fromDb],
+  );
+  const residential = useMemo(() => ordered.filter(({ project }) => project.tag !== 'Design Comercial'), [ordered]);
+  const commercial = useMemo(() => ordered.filter(({ project }) => project.tag === 'Design Comercial'), [ordered]);
+  /* 2026-11-16, cerut: două pagini, nu una cu ambele. /portofoliu = design rezidențial, /portofoliu/comercial = design comercial */
+  const isCommercial = /(^|\/)portofoliu\/comercial\/?$/.test(location.pathname);
+  const list = isCommercial ? commercial : residential;
+  const pagePath = isCommercial ? '/portofoliu/comercial' : '/portofoliu';
+  const canonical = canonicalUrl(pagePath, language);
+  const seoTitle = isCommercial ? t.seo.portfolioCommercialTitle : t.seo.portfolioTitle;
+  const seoDesc = isCommercial ? t.seo.portfolioCommercialDescription : t.seo.portfolioDescription;
+  const seoOgTitle = isCommercial ? t.seo.portfolioCommercialOgTitle : t.seo.portfolioOgTitle;
+  const seoOgDesc = isCommercial ? t.seo.portfolioCommercialOgDescription : t.seo.portfolioOgDescription;
 
   /* Preîncarcă poza hero a fiecărui proiect cât timp userul e pe portofoliu,
      ca la tap pe card poza principală să fie deja în cache (raportat: „poza
@@ -152,26 +178,94 @@ const Portofoliu = () => {
      <picture> detașat cu ACELEAȘI sizes/srcset ca pe pagina proiectului (o
      singură descărcare). Înlocuiește `<link rel=prefetch>` (Safari nu-l știe).
      Nu rulează cu „economisire de date" activă. */
+  /* 2026-11-10 („tot mai greu, pagina de detalii apare strașnic de greu”): varianta de mai sus cerea DEODATĂ hero + 4 rânduri
+     pentru TOATE proiectele (~130 de poze la 13 proiecte, crește cu fiecare proiect nou). Măsurat pe telefon 4G: după tap,
+     poza principală a proiectului aștepta ~1,3 s la coadă după ele (mai încet decât la deschidere directă, 1,6 s cu tot cu
+     JS). Acum: coadă cu 3 descărcări odată, pornită abia după ce pagina s-a încărcat, doar pentru proiectele al căror card
+     se vede; la atingerea unui card coada se golește și hero-ul lui pleacă imediat cu prioritate mare; la ieșire din pagină
+     se opresc descărcările rămase, ca pagina de detalii să aibă conexiunea liberă. */
   useEffect(() => {
     const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     if (conn?.saveData) return;
-    const warm = () => {
-      projects.forEach((project) => {
-        const hero = project.images[0];
-        if (hero) warmPicture(hero, '100vw');
-        const rows = generateEditorialRows(project.allImages || project.images).slice(0, 4);
-        rows.forEach((row) => row.items.forEach((item) => {
-          if (item.img) warmPicture(item.img, GALLERY_SIZES[item.span] ?? GALLERY_SIZES[6], true);
-        }));
-      });
+    const byId = new Map(projects.map((p) => [`project-${p.id}`, p]));
+    const queued = new Set<string>();
+    type Task = [src: string, sizes: string, thumbs: boolean, key: string];
+    const heroes: Task[] = []; // pozele principale: înaintea rândurilor, ultimul card văzut primul
+    const queue: Task[] = [];
+    const inflight = new Map<HTMLImageElement, string>();
+    const boosted = new Set<string>();
+    let ready = false;
+    let stopped = false;
+    const pump = () => {
+      while (ready && !stopped && inflight.size < 3 && (heroes.length || queue.length)) {
+        const [src, sizes, thumbs, key] = (heroes.shift() ?? queue.shift())!;
+        const img = warmPicture(src, sizes, thumbs);
+        inflight.set(img, key);
+        const done = () => { inflight.delete(img); pump(); };
+        img.onload = done;
+        img.onerror = done;
+      }
     };
+    const tasksOf = (project: Project): Task[] => {
+      const key = `project-${project.id}`;
+      const out: Task[] = [];
+      const hero = project.heroImage ?? project.images[0];
+      if (hero) out.push([hero, '100vw', false, key]);
+      generateEditorialRows(project.allImages || project.images).slice(0, 4).forEach((row) => row.items.forEach((item) => {
+        if (item.img) out.push([item.img, gallerySizes(item, row.type), true, key]);
+      }));
+      return out;
+    };
+    const enqueue = (key: string) => {
+      const project = byId.get(key);
+      if (!project || queued.has(key)) return;
+      queued.add(key);
+      const [hero, ...rows] = tasksOf(project);
+      if (hero) heroes.unshift(hero);
+      queue.push(...rows);
+      pump();
+    };
+    // atingere / mouse pe card: hero-ul lui acum, cu prioritate mare; restul cozii așteaptă
+    const boost = (e: Event) => {
+      const card = (e.target as Element | null)?.closest?.('.project-card');
+      const project = card && byId.get(card.id);
+      if (!project || boosted.has(card.id)) return;
+      boosted.add(card.id);
+      const [first, ...rest] = tasksOf(project);
+      queue.length = 0;
+      heroes.length = 0;
+      queued.add(card.id);
+      if (first) warmPicture(first[0], first[1], first[2], 'high');
+      queue.push(...rest);
+      ready = true;
+      pump();
+    };
+    const io = new IntersectionObserver((entries) => entries.forEach((en) => {
+      if (en.isIntersecting) enqueue(en.target.id);
+    }), { threshold: 0.4 });
+    document.querySelectorAll('.portofoliu .project-card').forEach((el) => io.observe(el));
+    document.addEventListener('pointerdown', boost, { passive: true });
+    document.addEventListener('mouseover', boost, { passive: true });
+    // pornește după pozele paginii (evenimentul load) și un moment liber
     const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
-    if (w.requestIdleCallback) {
-      const idleId = w.requestIdleCallback(warm, { timeout: 3000 });
-      return () => w.cancelIdleCallback?.(idleId);
-    }
-    const timer = setTimeout(warm, 1500);
-    return () => clearTimeout(timer);
+    let idleId = 0;
+    const start = () => {
+      const go = () => { ready = true; pump(); };
+      idleId = w.requestIdleCallback ? w.requestIdleCallback(go, { timeout: 2000 }) : window.setTimeout(go, 300);
+    };
+    if (document.readyState === 'complete') start();
+    else window.addEventListener('load', start, { once: true });
+    return () => {
+      stopped = true;
+      io.disconnect();
+      document.removeEventListener('pointerdown', boost);
+      document.removeEventListener('mouseover', boost);
+      window.removeEventListener('load', start);
+      if (w.cancelIdleCallback) w.cancelIdleCallback(idleId); else clearTimeout(idleId);
+      queue.length = 0;
+      heroes.length = 0;
+      inflight.forEach((key, img) => { if (!boosted.has(key)) cancelWarm(img); });
+    };
   }, [projects]);
 
   /* Codul paginii de proiect (~11KB JS + ~21KB CSS), descărcat pe timp liber cât
@@ -209,19 +303,19 @@ const Portofoliu = () => {
           homepage-ului → Google o vedea ca duplicat al paginii principale */}
       <Helmet>
         <html lang={language} />
-        <title>{t.seo.portfolioTitle}</title>
-        <meta name="description" content={t.seo.portfolioDescription} />
+        <title>{seoTitle}</title>
+        <meta name="description" content={seoDesc} />
         <link rel="canonical" href={canonical} />
-        {hreflangLinks('/portofoliu')}
+        {hreflangLinks(pagePath)}
         <meta property="og:type" content="website" />
-        <meta property="og:title" content={t.seo.portfolioOgTitle} />
-        <meta property="og:description" content={t.seo.portfolioOgDescription} />
+        <meta property="og:title" content={seoOgTitle} />
+        <meta property="og:description" content={seoOgDesc} />
         <meta property="og:url" content={canonical} />
         <meta property="og:image" content="https://noma.md/og-image.jpg" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:url" content={canonical} />
-        <meta name="twitter:title" content={t.seo.portfolioOgTitle} />
-        <meta name="twitter:description" content={t.seo.portfolioOgDescription} />
+        <meta name="twitter:title" content={seoOgTitle} />
+        <meta name="twitter:description" content={seoOgDesc} />
         <meta name="twitter:image" content="https://noma.md/og-image.jpg" />
         <script type="application/ld+json">
           {JSON.stringify({
@@ -232,10 +326,11 @@ const Portofoliu = () => {
                 '@type': 'WebPage',
                 '@id': `${canonical}#webpage`,
                 url: canonical,
-                name: t.seo.portfolioOgTitle,
-                description: t.seo.portfolioDescription,
+                name: seoOgTitle,
+                description: seoDesc,
                 breadcrumb: breadcrumbSchema(language, t.nav.home, [
                   { name: t.nav.portfolio, path: '/portofoliu' },
+                  ...(isCommercial ? [{ name: t.portfolio.sectionCommercial, path: '/portofoliu/comercial' }] : []),
                 ]),
               },
             ],
@@ -246,20 +341,33 @@ const Portofoliu = () => {
         <div className="container">
           <SectionHeader
             as="h1"
-            title={t.portfolio.pageTitle}
+            title={isCommercial ? t.portfolio.pageTitleCommercial : t.portfolio.pageTitleResidential}
             className="portfolio-header"
             cssIntro
           />
+          {/* 2026-11-21, cerut: un text sub titlu, propriu fiecărei pagini (rezidențiale / comerciale), „în stilul nostru, mai deosebit”: prima propoziție ca rând scurt cu majuscule distanțate,
+              cele 3 puncte (semnul dintre texte de pe site), apoi restul, centrat, Jost subțire */}
+          <div className="portfolio-intro">
+            {/* 2026-11-21, cerut: eticheta mică „Explorează proiectele rezidențiale/comerciale” scoasă (repeta titlul paginii), cu cele trei puncte de sub ea. Textele rămân în i18n (introLead*). */}
+            <p className="portfolio-intro__text">{isCommercial ? t.portfolio.introTextCommercial : t.portfolio.introTextResidential}</p>
+          </div>
         </div>
       </section>
 
       <section className="projects-section">
         <div className="container">
-          <div className="projects-grid">
-            {projects.map((project, index) => (
-              <ProjectCard key={project.id} project={project} index={index} language={language} />
+          {/* un singur titlu pe pagină (cerut 2026-11-16): categoria e chiar H1, fără subtitlu mai mic dedesubt */}
+          <div className={`projects-grid${list.length === 1 ? ' projects-grid--few' : ''}`}>
+            {list.map(({ project, i }, index) => (
+              <ProjectCard key={project.id} project={project} index={index} coverIndex={i} language={language} />
             ))}
           </div>
+          {/* trimitere spre cealaltă categorie (pe tabletă, unde submeniul din bară nu se deschide la hover) */}
+          <p className="portfolio-other">
+            <Link to={withLang(isCommercial ? '/portofoliu' : '/portofoliu/comercial', language)}>
+              {isCommercial ? t.portfolio.otherResidential : t.portfolio.otherCommercial}
+            </Link>
+          </p>
         </div>
       </section>
     </div>

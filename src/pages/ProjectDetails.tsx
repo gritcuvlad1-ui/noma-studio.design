@@ -2,16 +2,19 @@ import { useState, useEffect, useRef } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { Head as Helmet } from 'vite-react-ssg';
 import { createPortal } from 'react-dom';
-import { IconClose, IconArrowLeft, IconZoom, IconChevronLeft, IconChevronRight } from '../components/PremiumIcons';
+import { IconClose, IconArrowLeft, IconChevronLeft, IconChevronRight } from '../components/PremiumIcons';
 import BarScrims, { useBarTheme } from '../components/BarScrims';
-import { type RoomCategory } from '../data/projects';
 import { usePortfolio } from '../context/PortfolioContext';
+import { peekOrigin, type Origin } from '../utils/navOrigin';
 import { useLanguage, withLang } from '../i18n/LanguageContext';
 import { canonicalUrl, hreflangLinks, organizationSchema, breadcrumbSchema } from '../utils/seo';
 import { m as motion, AnimatePresence, type Variants } from 'framer-motion';
-import { largestSrc } from '../utils/images';
+import { lightboxSrc } from '../utils/images';
+import { dominantHue } from '../utils/heroTone';
+import { projectSlug, projectPath } from '../utils/projectCover';
+import { projectDescription, projectLocation } from '../data/projects';
 import PortfolioPicture from '../components/PortfolioPicture';
-import { GALLERY_SIZES, generateEditorialRows } from '../utils/projectGallery';
+import { filteredGallerySizes, gallerySizes, generateEditorialRows } from '../utils/projectGallery';
 import './ProjectDetails.css';
 
 // numele proiectului (project.name) e SCRIS LA FEL în toate limbile (nume
@@ -20,14 +23,6 @@ const PROJECT_TITLE_SUFFIX: Record<string, string> = {
   ro: 'Proiect Design Interior',
   ru: 'Проект Дизайна Интерьера',
   en: 'Interior Design Project',
-};
-
-// leagă id-ul de cameră (folosit intern, neschimbat) de cheia i18n cu eticheta tradusă
-const ROOM_LABEL_KEY: Record<RoomCategory, 'roomLiving' | 'roomBucatarie' | 'roomDormitor' | 'roomBaie'> = {
-  living: 'roomLiving',
-  bucatarie: 'roomBucatarie',
-  dormitor: 'roomDormitor',
-  baie: 'roomBaie',
 };
 
 const lbSlideVariants = {
@@ -80,19 +75,46 @@ const clearImgPending = (e: React.SyntheticEvent<HTMLImageElement>) => {
 };
 
 const ProjectDetails = () => {
-  const { id } = useParams<{ id: string }>();
+  const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const { t, language } = useLanguage();
   const { projects, loading: portfolioLoading } = usePortfolio();
 
-  const project = projects.find((p) => p.id === Number(id));
+  /* după slug; numărul vechi (/portofoliu/3) rămâne acceptat ca rezervă, deși
+     vercel.json îl redirecționează 301 înainte să ajungă aici */
+  const project = projects.find((p) => projectSlug(p) === slug) ?? projects.find((p) => String(p.id) === slug);
 
-  // Lightbox & Filtering State
+  // Lightbox State
   const [lightboxOpen, setLightboxOpen] = useState(false);
   useBarTheme(lightboxOpen, '#2c241d');
   const [activePhotoIndex, setActivePhotoIndex] = useState(0);
-  const [activeCategory, setActiveCategory] = useState<'all' | 'living' | 'bucatarie' | 'dormitor' | 'baie'>('all');
   const [backVisible, setBackVisible] = useState(true);
+  /* de unde am intrat (home / Proiecte / altă pagină): săgeata duce acolo. Citită după montare, nu la randare, ca HTML-ul pregenerat să rămână identic. */
+  const [origin, setOrigin] = useState<Origin | null>(null);
+  /* lista implicită a săgeții (intrare directă pe adresă): categoria proiectului */
+  const backList = project?.tag === 'Design Comercial' ? '/portofoliu/comercial' : '/portofoliu';
+  const backLabel = !origin || /(^|\/)portofoliu(\/comercial)?\/?$/.test(origin.path)
+    ? t.portfolio.backToPortfolio
+    : /^\/(ru|en)?\/?$/.test(origin.path) ? t.portfolio.backToHome : t.portfolio.backGeneric;
+  useEffect(() => { setOrigin(peekOrigin()); }, [slug]);
+  /* 2026-11-05, cerut: titlul și detaliile din primul ecran în stilul titlului din sliderul de pe homepage
+     (italic, nuanța proiectului). Nuanța vine din `dominantHue`, aceeași funcție ca la slider, și se pune pe
+     înveliș ca `--pd-hue`/`--pd-sat`; textul stă pe un voal întunecat (.pd-hero-veil), deci rămâne lizibil pe orice poză. */
+  const heroCaptionRef = useRef<HTMLDivElement>(null);
+  const heroProjectId = project?.id;
+  useEffect(() => {
+    const cap = heroCaptionRef.current;
+    const img = cap?.closest('.pd-hero')?.querySelector<HTMLImageElement>('.pd-hero-bg img');
+    if (!cap || !img) return;
+    const apply = () => {
+      const dom = dominantHue(img);
+      cap.style.setProperty('--pd-hue', String(Math.round(dom ? dom.h : 57)));
+      cap.style.setProperty('--pd-sat', dom?.accent ? '55%' : '42%');
+    };
+    if (img.complete && img.naturalWidth) { apply(); return; }
+    img.addEventListener('load', apply, { once: true });
+    return () => img.removeEventListener('load', apply);
+  }, [heroProjectId]);
 
   /* Butonul „Înapoi la Portofoliu" apare la scroll ÎN SUS (oricât de puțin)
      și se retrage la scroll în jos — ca să nu stea peste poze cât derulezi,
@@ -172,7 +194,7 @@ const ProjectDetails = () => {
       clearTimeout(timer);
       observer.disconnect();
     };
-  }, [project, activeCategory]);
+  }, [project]);
 
   if (!project) return null;
 
@@ -181,20 +203,9 @@ const ProjectDetails = () => {
   // Apply the mathematical editorial grid to projects that have allImages
   const isEditorialLayout = true;
 
-  // Camera unei poze = din roomMap (clasificare manuală/vizuală, după index).
-  // Lipsă din map = poză ambiguă (hol/balcon/detaliu) → apare doar la „Toate".
-  const getCategoryForIndex = (index: number): RoomCategory | undefined =>
-    project.roomMap?.[index];
-
-  // Categoriile care chiar EXISTĂ în acest proiect (ca să nu arătăm filtre goale)
-  const availableCategories = new Set<RoomCategory>(
-    Object.values(project.roomMap ?? {}) as RoomCategory[]
-  );
-
-  const filteredGallery = isEditorialLayout && activeCategory !== 'all'
-    ? galleryImages.map((img, originalIndex) => ({ img, originalIndex }))
-        .filter(item => getCategoryForIndex(item.originalIndex) === activeCategory)
-    : galleryImages.map((img, originalIndex) => ({ img, originalIndex }));
+  // Galeria arată MEREU toate pozele (bara de filtre pe camere a fost scoasă
+  // 2026-11-11; codul complet e în ~/tools/arhiva-noma/filtre-camere-2026-11-11).
+  const filteredGallery = galleryImages.map((img, originalIndex) => ({ img, originalIndex }));
 
   // Keyboard navigation for lightbox
   useEffect(() => {
@@ -275,10 +286,7 @@ const ProjectDetails = () => {
       setActivePhotoIndex((prev) => (prev - 1 + filteredGallery.length) % filteredGallery.length);
     }
   };
-  const displayImages = activeCategory === 'all'
-    ? galleryImages
-    : filteredGallery.map((item) => item.img);
-  const editorialRows = isEditorialLayout ? generateEditorialRows(displayImages) : [];
+  const editorialRows = isEditorialLayout ? generateEditorialRows(galleryImages) : [];
 
   return (
     <div className="project-details-page">
@@ -293,17 +301,17 @@ const ProjectDetails = () => {
             (160-255KB), apoi încă o dată pe cea corectă pentru <img>. Poza e
             oricum în HTML, cu fetchpriority="high", deci pornește la fel de devreme. */}
         <meta name="description" content={t.seo.projectDescription.replace('{name}', project.name)} />
-        <link rel="canonical" href={canonicalUrl(`/portofoliu/${project.id}`, language)} />
-        {hreflangLinks(`/portofoliu/${project.id}`)}
+        <link rel="canonical" href={canonicalUrl(projectPath(project), language)} />
+        {hreflangLinks(projectPath(project))}
         <meta property="og:type" content="website" />
         <meta property="og:title" content={`${project.name}: ${PROJECT_TITLE_SUFFIX[language]} | NOMA Design`} />
-        <meta property="og:description" content={project.description} />
-        <meta property="og:url" content={canonicalUrl(`/portofoliu/${project.id}`, language)} />
+        <meta property="og:description" content={projectDescription(project, language)} />
+        <meta property="og:url" content={canonicalUrl(projectPath(project), language)} />
         {project.images[0] && <meta property="og:image" content={`https://noma.md${project.images[0]}`} />}
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:url" content={canonicalUrl(`/portofoliu/${project.id}`, language)} />
+        <meta name="twitter:url" content={canonicalUrl(projectPath(project), language)} />
         <meta name="twitter:title" content={`${project.name}: ${PROJECT_TITLE_SUFFIX[language]} | NOMA Design`} />
-        <meta name="twitter:description" content={project.description} />
+        <meta name="twitter:description" content={projectDescription(project, language)} />
         {project.images[0] && <meta name="twitter:image" content={`https://noma.md${project.images[0]}`} />}
         <script type="application/ld+json">
           {JSON.stringify({
@@ -312,14 +320,14 @@ const ProjectDetails = () => {
               organizationSchema(language),
               {
                 '@type': 'WebPage',
-                '@id': `${canonicalUrl(`/portofoliu/${project.id}`, language)}#webpage`,
-                url: canonicalUrl(`/portofoliu/${project.id}`, language),
+                '@id': `${canonicalUrl(projectPath(project), language)}#webpage`,
+                url: canonicalUrl(projectPath(project), language),
                 name: `${project.name}: ${PROJECT_TITLE_SUFFIX[language]} | NOMA Design`,
-                description: project.description,
+                description: projectDescription(project, language),
                 ...(project.images[0] ? { primaryImageOfPage: `https://noma.md${project.images[0]}` } : {}),
                 breadcrumb: breadcrumbSchema(language, t.nav.home, [
-                  { name: t.nav.portfolio, path: '/portofoliu' },
-                  { name: project.name, path: `/portofoliu/${project.id}` },
+                  { name: t.nav.portfolio, path: backList },
+                  { name: project.name, path: projectPath(project) },
                 ]),
               },
             ],
@@ -327,21 +335,21 @@ const ProjectDetails = () => {
         </script>
       </Helmet>
       <Link
-        to={withLang('/portofoliu', language)}
+        to={origin?.path ?? withLang(backList, language)}
+        state={{ restoreProjectId: project.id, restoreOrigin: origin ?? undefined }}
         className={`pd-floating-back${backVisible ? '' : ' pd-floating-back--hidden'}`}
-        aria-label={t.portfolio.backToPortfolio}
+        aria-label={backLabel}
       >
         <div className="pd-floating-back-circle">
-          <IconArrowLeft size={20} strokeWidth={1.5} />
+          <IconArrowLeft size={20} strokeWidth={2.2} />
         </div>
-        <span className="pd-floating-back-label">{t.portfolio.backToPortfolio}</span>
       </Link>
 
       {/* ── 1. CINEMATIC HERO ── */}
       <section className="pd-hero">
         <div className="pd-hero-bg">
           <PortfolioPicture
-            src={project.images[0]}
+            src={project.heroImage ?? project.images[0]}
             /* lățimi REALE din manifest (vezi utils/images.ts) — înainte
                declara `1920w` pentru orice poză, inclusiv pentru cele de
                1280px, deci browserul alegea greșit: pe telefon descărca
@@ -358,10 +366,12 @@ const ProjectDetails = () => {
                 : project.id === 3 ? 'center 75%' : (project.id === 5 ? 'center 70%' : (project.id === 2 ? 'center 40%' : 'center center')),
             }}
           />
+          <div className="pd-hero-veil"></div>
           <div className="pd-hero-overlay"></div>
         </div>
 
         <div className="pd-hero-content">
+         <div className="pd-hero-caption" ref={heroCaptionRef}>
           {/* Intrarea din CSS (ProjectDetails.css, .pd-intro-*), cu valorile
               de dinainte (2026-10-24): pornește odată cu HTML-ul, nu după JS
               (pe telefon lent titlul apărea la ~3.5s, după poză). `key` =
@@ -370,10 +380,9 @@ const ProjectDetails = () => {
             {project.name}
           </h1>
           <div key={`m-${project.id}`} className="pd-meta-details pd-intro-meta">
-            <span>{project.year}</span>
+            {/* 2026-11-20, cerut: fără an */}
             {project.tag && (
               <span className="pd-meta-tag">
-                <span className="pd-meta-dot">·</span>
                 <span>{project.tag}</span>
               </span>
             )}
@@ -386,17 +395,18 @@ const ProjectDetails = () => {
             {project.location && (
               <>
                 <span className="pd-meta-dot">·</span>
-                <span>{project.location}</span>
+                <span>{projectLocation(project, language)}</span>
               </>
             )}
           </div>
+         </div>
         </div>
       </section>
 
       {/* ── 5. ASYMMETRICAL EDITORIAL GALLERY ── */}
       <section className="pd-gallery-section">
         <div className="pd-gallery-container">
-          {/* titlul și filtrele galeriei sunt în primul ecran (telefon și
+          {/* titlul galeriei e în primul ecran (telefon și
               desktop) ⇒ aceeași intrare, tot din CSS */}
           <h2 className="pd-gallery-title pd-intro-gtitle">
             {t.portfolio.galleryTitle}
@@ -404,31 +414,6 @@ const ProjectDetails = () => {
           <p className="pd-gallery-subtitle">
             {t.portfolio.gallerySubtitle}
           </p>
-
-          {/* ── Room Filter Bar ── (doar dacă proiectul are camere clasificate) */}
-          {isEditorialLayout && availableCategories.size > 0 && (
-            <div className="pd-filter-container pd-intro-filter">
-              <div className="pd-filter-bar">
-                {[
-                  { id: 'all', label: t.portfolio.roomAll },
-                  { id: 'living', label: t.portfolio.roomLiving },
-                  { id: 'bucatarie', label: t.portfolio.roomBucatarie },
-                  { id: 'dormitor', label: t.portfolio.roomDormitor },
-                  { id: 'baie', label: t.portfolio.roomBaie }
-                ]
-                  .filter((cat) => cat.id === 'all' || availableCategories.has(cat.id as RoomCategory))
-                  .map((cat) => (
-                  <button
-                    key={cat.id}
-                    className={`pd-filter-btn ${activeCategory === cat.id ? 'active' : ''}`}
-                    onClick={() => setActiveCategory(cat.id as any)}
-                  >
-                    {cat.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
 
           {isEditorialLayout ? (
             /* FĂRĂ `key={activeCategory}` aici. Cheia pe container forța React
@@ -479,12 +464,8 @@ const ProjectDetails = () => {
                            coloane, max 1300px, pe orice ecran): span 6/4/3 =
                            1/2, 1/3, 1/4. Înainte „50vw, 100vw” ⇒ pe telefon o
                            miniatură de ~130px descărca varianta de 900px. */
-                        sizes={GALLERY_SIZES[item.span] ?? GALLERY_SIZES[6]}
-                        alt={
-                          activeCategory === 'all'
-                            ? t.portfolio.detailAlt.replace('{name}', project.name).replace('{n}', String(item.originalIndex + 1))
-                            : `${project.name} - ${ROOM_LABEL_KEY[activeCategory] ? t.portfolio[ROOM_LABEL_KEY[activeCategory]] : activeCategory} ${item.originalIndex + 1}`
-                        }
+                        sizes={gallerySizes(item, row.type)}
+                        alt={t.portfolio.detailAlt.replace('{name}', project.name).replace('{n}', String(item.originalIndex + 1))}
                         className="pd-gallery-img"
                         loading="lazy"
                         decoding="async"
@@ -492,11 +473,7 @@ const ProjectDetails = () => {
                         onLoad={clearImgPending}
                         onError={clearImgPending}
                       />
-                      <div className="pd-gallery-overlay">
-                        <div className="pd-zoom-icon">
-                          <IconZoom size={20} strokeWidth={1.5} />
-                        </div>
-                      </div>
+                      <div className="pd-gallery-overlay" aria-hidden="true" />
                     </motion.div>
                   ))}
                 </motion.div>
@@ -523,17 +500,13 @@ const ProjectDetails = () => {
                     src={item.img}
                     withThumbs
                     /* grila filtrată: 3 coloane peste 1024px, 2 sub */
-                    sizes="(min-width: 1440px) 430px, (min-width: 1025px) 33vw, 50vw"
+                    sizes={filteredGallerySizes(item.img)}
                     alt={t.portfolio.detailAlt.replace('{name}', project.name).replace('{n}', String(index + 1))}
                     className="pd-gallery-img"
                     loading="lazy"
                     decoding="async"
                   />
-                  <div className="pd-gallery-overlay">
-                    <div className="pd-zoom-icon">
-                      <IconZoom size={20} strokeWidth={1.5} />
-                    </div>
-                  </div>
+                  <div className="pd-gallery-overlay" aria-hidden="true" />
                 </motion.div>
               ))}
             </motion.div>
@@ -607,8 +580,9 @@ const ProjectDetails = () => {
                     scale: { duration: 0.3, ease: [0.22, 1, 0.36, 1] },
                   }}
                   /* lightbox = poza umple ecranul ⇒ cea mai mare variantă
-                     existentă (`-lg` upscalat unde există, altfel originalul) */
-                  src={largestSrc(filteredGallery[activePhotoIndex]?.img ?? '')}
+                     existentă: `-xl` (Upscayl 2×) la pozele sub 1400 px, `-lg`
+                     upscalat unde există, altfel originalul */
+                  src={lightboxSrc(filteredGallery[activePhotoIndex]?.img ?? '')}
                   alt={t.portfolio.lightboxDetailAlt.replace('{name}', project.name).replace('{n}', String(activePhotoIndex + 1))}
                   className="pd-lightbox-img"
                   drag="x"

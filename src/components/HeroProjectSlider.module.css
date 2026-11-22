@@ -5,25 +5,25 @@
 
 /* ── 1. GLOBAL LAYOUT ── */
 .root {
+  /* SLIDER PE TOT ECRANUL (2026-10-30, cerut de Vlad, după polyart.design): poza ocupă
+     tot ecranul, în spatele navbarului fix, cap la cap, fără ramă și fără colțuri.
+     Varianta cu card rotunjit de max 760px e arhivată în
+     ~/tools/arhiva-noma/HeroProjectSlider.module.css.card-rotunjit */
   position: relative;
-  width: calc(100% - 48px);
-  /* Desktop: forma 3/2 (1.5) — același raport ca la cardurile din Portofoliu
-     (~1.47), puțin mai dreptunghic decât 7/5 dar tot cu crop mic pe poze.
-     Îngust ca să rămână scund (minim scroll). Titlul stă deasupra banerului. */
-  max-width: 760px;
-  margin: 0 auto;
-  aspect-ratio: 3 / 2;
-  min-height: 300px;
-  max-height: 560px;
-  background: #f8f1e9;
-  border-radius: 20px;
-  overflow: visible; /* Bleed glow for progress bar */
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  height: calc(var(--app-vh, 1vh) * 100);
+  /* 2026-11-20 („uneori poza se face mai mică și jos apare bara cafenie + aburul secțiunii următoare, fără scroll”): --app-vh e măsurat
+     O DATĂ la încărcare; dacă ecranul crește apoi fără să se schimbe lățimea (fereastra mărită pe verticală, bara Safari strânsă, o bară de
+     browser închisă), poza rămânea mai scundă. `lvh` = cel mai înalt ecran posibil: pe desktop se actualizează singur, pe iPhone e fix
+     (nu sare când se strâng barele). `max` păstrează și valoarea veche dacă e mai mare. Browserele fără lvh rămân pe linia de sus. */
+  height: max(calc(var(--app-vh, 1vh) * 100), 100lvh);
+  min-height: 520px;
+  background: #1c1410;
+  border-radius: 0;
+  overflow: visible;
   z-index: 5;
-  box-shadow:
-    /* glow-ul exterior rămâne pe .root (are voie să „sângereze" în afară) */
-    0 12px 40px rgba(0,0,0,.22),
-    0 0 48px rgba(125, 68, 72, 0.28),
-    0 16px 70px rgba(125, 68, 72, 0.20);
 }
 
 .mask {
@@ -41,15 +41,7 @@
    Stă pe `.root::after`, NU pe `.mask::after`: scheletul de încărcare
    randează doar `.root` (fără `.mask`), deci un inel pus pe mască ar lipsi
    exact cât ține scheletul — rama ar „apărea" după poză. */
-.root::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow: inset 0 0 0 2px rgba(125, 68, 72, 0.55);
-  pointer-events: none;
-  z-index: 30;
-}
+/* inelul bordo din jurul cardului SCOS (poza e acum pe tot ecranul) */
 
 .stage {
   position: absolute;
@@ -154,26 +146,35 @@
   will-change: transform;
 }
 
-.slideActive .img {
+/* și pe slide-ul care iese: același nume de animație nu repornește, deci zoom-ul continuă lin, în loc
+   să sară înapoi la 1.02 în timpul trecerii */
+.slideActive .img,
+.slidePrev .img {
   animation: hps-ken-burns 8000ms cubic-bezier(0.2, 0.4, 0.3, 1) forwards;
 }
 
 @keyframes hps-ken-burns {
   0%   { transform: scale(1.02) translate3d(0,0,0); }
-  100% { transform: scale(1.18) translate3d(0,0,0); }
+  100% { transform: scale(1.06) translate3d(0,0,0); }
 }
 
 /* ── 4. CAPTION REVEAL — Refined & Elegant ── */
 .caption {
   position: absolute;
-  bottom: clamp(60px, calc(var(--app-vh, 1vh) * 10), 100px);
-  left: clamp(24px, 5vw, 84px);
+  /* 2026-10-30, cerut: titlul mai mare, puțin mai spre dreapta și mai sus (era bottom 10vh / left 5vw) */
+  bottom: clamp(80px, calc(var(--app-vh, 1vh) * 14), 140px);
+  /* pe iPhone, cu barele Safari întinse, partea de jos a pozei (lvh) stă sub bară: titlul urcă exact cu cât e ascuns (pe desktop 0) */
+  bottom: calc(clamp(80px, calc(var(--app-vh, 1vh) * 14), 140px) + (100lvh - 100svh));
+  left: clamp(40px, 7vw, 120px);
   z-index: 10;
   pointer-events: none;
   opacity: 0;
 }
 
 /* Desktop: subtitle rise — subtle 28px travel + blur-to-focus */
+/* legenda stă ascunsă până există culoarea titlului (HeroProjectSlider.tsx o calculează înainte de apariție): fără titlu alb care se recolorează */
+[data-tone-js] .caption:not([data-tone]) { visibility: hidden; }
+
 .captionVisible {
   animation: hps-caption-desktop 1400ms cubic-bezier(0.16, 1, 0.3, 1) 600ms forwards;
 }
@@ -239,12 +240,14 @@
 
 .title {
   margin: 0;
-  font-family: 'Cormorant Garamond', serif;
-  font-size: clamp(1.6rem, 3.2vw, 2.6rem);
-  font-weight: 500;
-  font-style: italic;
+  /* 2026-11-19, cerut (varianta A): Jost 300 majuscule, aer de plan de arhitect, ca cuvântul vertical de la „Cine suntem noi?”; era Cormorant Garamond italic */
+  font-family: 'Jost', 'Inter', sans-serif;
+  font-size: clamp(1.6rem, 3vw, 2.6rem);
+  font-weight: 300;
+  font-style: normal;
+  text-transform: uppercase;
   line-height: 1.05;
-  letter-spacing: 0.005em;
+  letter-spacing: 0.14em;
   /* Titlu cu fade de culoare — crem cald → auriu (two-tone NOMA), nu plat.
      Gradient pe text via background-clip; rămâne lizibil peste overlay-ul de jos. */
   background: linear-gradient(102deg, #fff7ec 0%, #f3e2c2 38%, #dcbf8a 100%);
@@ -266,7 +269,10 @@
 .overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to right, rgba(0,0,0,0.3) 0%, transparent 60%),
+  /* primul strat (2026-11-04): voalul de sus, ca linkurile albe din navbar să se citească
+     peste orice poză, pe același principiu ca voalul de jos, de sub titlu */
+  background: linear-gradient(to bottom, rgba(0,0,0,0.58) 0, rgba(0,0,0,0.54) 70px, transparent 230px),
+              linear-gradient(to right, rgba(0,0,0,0.3) 0%, transparent 60%),
               linear-gradient(to bottom, transparent 40%, rgba(0,0,0,0.6) 100%);
   pointer-events: none;
   z-index: 3;
@@ -291,7 +297,7 @@
   color: #f8f1e9;
   cursor: pointer;
   backdrop-filter: blur(8px);
-  transition: background 0.4s, transform 0.4s;
+  transition: border-color var(--hv-ease), box-shadow var(--hv-ease);
 }
 
 /* DOAR pe dispozitive cu hover real (mouse) — fără gard, WebKit mobil
@@ -301,8 +307,9 @@
    apăsare vine exclusiv din `.arrowPressed` (JS, pointer events). */
 @media (hover: hover) and (pointer: fine) {
   .arrow:hover {
-    background: rgba(184,149,106,0.35);
-    transform: translateY(-50%) scale(1.1);
+    /* hover comun (index.css, --hv-*): ramă + halou, fără mărire */
+    border-color: var(--hv-ring);
+    box-shadow: var(--hv-halo);
   }
 }
 
@@ -410,16 +417,7 @@
 }
 
 @media (max-width: 768px) {
-  .root {
-    width: calc(100% - 24px);
-    margin: 0 auto;
-    /* 3/2 — același raport ca pe carduri (și ca desktop-ul) */
-    aspect-ratio: 3 / 2;
-    border-radius: 14px;
-    height: auto;
-    min-height: 190px;
-    max-height: 320px;
-  }
+  /* .root rămâne pe tot ecranul și pe telefon (vezi regula de bază) */
 
   /* FĂRĂ `transform` pe poză pe mobil (nici static, nici animat).
      Un element cu `transform` activ e promovat pe strat de compositing GPU
@@ -439,12 +437,16 @@
     top: -1%;
     left: -1%;
     width: 102%;
+    /* regula globală `img{max-width:100%}` (index.css) tăia 102% la 100%, iar
+       cu left:-1% rămânea o fâșie goală de ~4px pe dreapta (2026-10-30) */
+    max-width: none;
     height: 102%;
     transform: none;
     will-change: auto;
   }
 
-  .slideActive .img {
+  .slideActive .img,
+  .slidePrev .img {
     -webkit-animation: none;
     animation: none;
   }
@@ -455,10 +457,11 @@
      regula globală mobilă (index.css, `button{min-width:44px}`) le
      întinde înapoi la 44px, peste dimensiunea de-aici (cerut „mai slim"). */
   .arrow {
-    width: 40px;
-    height: 40px;
-    min-width: 40px;
-    min-height: 40px;
+    /* 2026-11-05, cerut: un pic mai mari (era 40px) */
+    width: 46px;
+    height: 46px;
+    min-width: 46px;
+    min-height: 46px;
     /* fundalul de repaus era prea transparent (0.2) — pe o poză deschisă/
        caldă (cazul de aici), sticla+blur lăsa culoarea pozei să domine
        cercul, care ieșea tot gălbui/auriu, identic la ochi cu culoarea de
@@ -471,12 +474,13 @@
        „premium" de easing folosită și la celelalte tranziții de pe site
        (decelerare naturală, nu liniară — se simte mai fluid) */
     transition: background 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.9s cubic-bezier(0.22, 1, 0.36, 1),
                 transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .arrow svg {
-    width: 19px;
-    height: 19px;
+    width: 22px;
+    height: 22px;
   }
 
   /* efectul de hover (de pe desktop) reprodus la apăsare pe telefon.
@@ -503,52 +507,36 @@
        lin să se mărească cu culoarea") — butonul crește vizibil, gradual,
        cât ține apăsarea, apoi revine la fel de lin prin tranziția de bază */
     transition: background 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.55s cubic-bezier(0.22, 1, 0.36, 1),
                 transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .arrowLeft { left: 10px; }
-  .arrowRight { right: 10px; }
+  /* 2026-11-05, cerut: mai spre centru, câțiva pixeli (era 10px); 16px = marginea logoului și a titlului */
+  .arrowLeft { left: 16px; }
+  .arrowRight { right: 16px; }
 
   .caption {
-    bottom: 48px;
-    left: 20px;
-    opacity: 1;
+    /* 2026-11-05: era 64px și norișorul de contact (bottom 28px, 54px înalt) acoperea începutul titlului */
+    bottom: 140px;
+    /* 2026-11-21: pe iPhone cu barele Safari întinse, partea de jos a pozei (lvh) stă sub bară, iar norișorul (fix, față de ecranul vizibil)
+       urca peste titlu: titlul urcă cu cât e ascuns, ca pe desktop (regula de bază de sus) */
+    bottom: calc(140px + (100lvh - 100svh));
+    left: 16px; /* 2026-11-05, cerut: mai spre stânga (era 32px), pe aceeași margine cu logoul și norișorul */
     will-change: transform;
     -webkit-backface-visibility: hidden;
     backface-visibility: hidden;
   }
 
-  /* Pe mobil, caption-ul este mereu vizibil — efectul vine din titlul care urcă din mască */
-  .caption,
-  .captionVisible {
-    opacity: 1 !important;
-    -webkit-animation: none !important;
-            animation: none !important;
-    -webkit-transform: none !important;
-            transform: none !important;
-    filter: none !important;
-  }
-
-  /* Titlul: începând din afara măștii */
-  .caption .title {
-    -webkit-transform: translate3d(0, 116%, 0);
-            transform: translate3d(0, 116%, 0);
-  }
-
-  /* Titlul URCĂ elegant din mască (clip-reveal) — 400ms delay ca imaginea să fie deja vizibilă */
-  .captionVisible .title {
-    -webkit-animation: hps-title-rise 1300ms cubic-bezier(0.16, 1, 0.3, 1) 400ms both;
-            animation: hps-title-rise 1300ms cubic-bezier(0.16, 1, 0.3, 1) 400ms both;
-  }
-
-  /* Titlul coboară elegant în mască la ieșire */
-  .slidePrev .title {
-    -webkit-animation: hps-title-exit 500ms cubic-bezier(0.4, 0, 1, 1) forwards;
-            animation: hps-title-exit 500ms cubic-bezier(0.4, 0, 1, 1) forwards;
+  /* 2026-11-10, cerut („pe telefon fix aceleași efecte la titluri ca pe desktop”): legenda are aceeași intrare ca pe desktop
+     (urcă 28px din ceață, `hps-caption-desktop`) și același amestec „difference” cu culoarea proiectului; fără clip-reveal din mască. */
+  .caption {
+    will-change: transform;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
   }
 
   .title {
-    font-size: clamp(1.2rem, 5vw, 2rem);
+    font-size: clamp(1.3rem, 5.8vw, 1.95rem); /* 2026-11-19: majuscule Jost, mai late decât italicul, deci puțin mai mici. Înainte: clamp(1.75rem, 7.6vw, 2.5rem); 2026-11-05, cerut: mai mari pe telefon (era clamp(1.5rem, 6.2vw, 2.5rem)) */
     filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.5));
   }
 
@@ -568,11 +556,16 @@
   }
 }
 
-@media (max-width: 480px) {
-  .root {
-    width: calc(100% - 16px);
-    border-radius: 12px;
-  }
+/* Slide-uri unde amestecul „difference” nu se citește (contrast < 3:1 în vreo zonă, vezi HeroProjectSlider.tsx): culoare plină,
+   crem sau închisă după fundal, fără amestec; crema primește umbră fină ca să se țină pe poză. */
+.caption[data-blend] {
+  mix-blend-mode: normal;
+}
+.caption[data-blend] .title {
+  color: var(--tone-plain, #f6eddc);
+}
+.caption[data-blend='plain-light'] .title {
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.5));
 }
 
 /* Accessibility */
@@ -594,4 +587,84 @@
   height: 1px;
   opacity: 0;
   pointer-events: none;
+}
+
+/* Stingerea la scroll pe homepage (2026-10-30, după artocea.com): --hps-fade
+   1→0 scris din HeroProjectSlider cât urcă secțiunea de dedesubt. Pe masca
+   titlului, NU pe .caption (acolo opacitatea e a animației de intrare). */
+.titleMask,
+.arrow {
+  opacity: var(--hps-fade, 1);
+}
+
+/* ═══ TITLUL PROIECTULUI în stilul navbarului (2026-10-31, cerut: „titlurile lucrărilor tot
+   în stilul acesta nou”) ═══
+   Ca navbarul: `mix-blend-mode: difference` cu poza; culoarea afișată = nuanța dominantă a
+   proiectului, în varianta stinsă NOMA (deschisă pe fond închis, închisă pe fond deschis),
+   obținută prin --tone-ink (HeroProjectSlider.tsx + utils/heroTone.ts).
+   Degradeul crem-auriu și umbra vechi nu merg cu amestecul (umbra s-ar inversa), deci
+   titlul e culoare plină. Amestecul stă pe .caption (filtrul animației de intrare de pe
+   .caption ar izola un amestec pus pe titlu). */
+.caption {
+  mix-blend-mode: difference;
+}
+.title {
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  /* --tone-ink: culoarea care prin amestec iese nuanța proiectului (HeroProjectSlider.tsx) */
+  color: var(--tone-ink, #fff);
+  filter: none;
+  /* FĂRĂ tranziție de culoare (2026-11-10): culoarea e calculată o dată, înainte de apariție; o tranziție ar recolora titlul pe ecran */
+}
+/* ═══ SĂGEȚILE în stilul navbarului de peste slider (2026-11-02, cerut: „butoanele din
+   stânga și dreapta tot în stilul secțiunii”) ═══
+   Aceleași valori ca butonul RO de deasupra sliderului (măsurate pe pagină): ramă 1px bej
+   .75, fond bej .12, fără sticlă/blur; săgeata bej #f6eddc cu ramă verde fină, ca literele
+   (acolo `-webkit-text-stroke` .8px sub literă ⇒ ~.4px vizibil; pe SVG = drop-shadow .4px).
+   Înlocuiește cercul închis cu blur și auriul de la hover/apăsare. Forma rotundă, mărimile
+   și mișcarea (scale) rămân. */
+.arrow {
+  background: rgba(246, 237, 220, 0.12);
+  border: 1px solid rgba(246, 237, 220, 0.75);
+  color: #f6eddc;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  /* inel verde fin în afara ramei bej (ales B, 11-02), ca la butonul RO */
+  box-shadow: 0 0 0 1px rgba(98, 96, 60, 0.9);
+  transition:
+    background 0.3s ease-in-out,
+    border-color 0.3s ease-in-out,
+    box-shadow 0.3s ease-in-out,
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.arrow svg {
+  filter: drop-shadow(0 0 0.4px #62603c) drop-shadow(0 0 0.4px #62603c);
+}
+@media (hover: hover) and (pointer: fine) {
+  /* 2026-11-09, cerut („hoverul cu abur de pe navarro.ro, lumina să vină frumos”): la hover rama se aprinde și în jurul
+     săgeții vine o lumină moale, în crem (culoarea literelor din slider). Inelul verde de repaus rămâne, haloul se adaugă
+     peste el. Rapid ca la ei: 0.3s ease-in-out, rama devine crem plin, 3 straturi de lumină 5/10/20px. Valorile navarro: references/hover-navarro.md */
+  .arrow:hover {
+    background: rgba(246, 237, 220, 0.2);
+    border-color: #f6eddc;
+    box-shadow:
+      0 0 0 1px rgba(98, 96, 60, 0.9),
+      0 0 5px rgba(246, 237, 220, 0.5),
+      0 0 10px rgba(246, 237, 220, 0.5),
+      0 0 20px rgba(246, 237, 220, 0.5);
+  }
+}
+@media (hover: none) {
+  .arrow:active,
+  .arrow.arrowPressed {
+    background: rgba(246, 237, 220, 0.2);
+    border-color: #f6eddc;
+    box-shadow:
+      0 0 0 1px rgba(98, 96, 60, 0.9),
+      0 0 5px rgba(246, 237, 220, 0.5),
+      0 0 10px rgba(246, 237, 220, 0.5),
+      0 0 20px rgba(246, 237, 220, 0.5);
+    transition: background 0.3s ease-in-out, border-color 0.3s ease-in-out, box-shadow 0.3s ease-in-out, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: 0.1s;
+  }
 }

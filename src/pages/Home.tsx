@@ -1,20 +1,25 @@
-import { useRef, lazy, Suspense, useLayoutEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { Head as Helmet, ClientOnly } from 'vite-react-ssg';
-import { RevealCard, RevealLine, HomeDivider, useRevealActive } from '../components/HomeReveal';
+import { useRef, useMemo, lazy, Suspense } from 'react';
+import { Head as Helmet } from 'vite-react-ssg';
+import { RevealCard } from '../components/HomeReveal';
 import HeroProjectSlider from '../components/HeroProjectSlider';
-// Planul tehnic e un modul mare (geometrie 1:1 din PDF) → lazy, ca să nu
-// îngreuneze bundle-ul inițial al homepage-ului. Se încarcă async, sub fold.
-const ProjectInquirySketch = lazy(() => import('../components/ProjectInquirySketch'));
-import SplineDesignSection from '../components/SplineDesignSection';
+import NomaAboutSection from '../components/NomaAboutSection';
+import RiseLayer from '../components/RiseLayer';
+import FallPhoto from '../components/FallPhoto';
+import Footer from '../components/Footer';
 // Formularul (validare, selector de telefon, micșorarea pozelor: ~31 KB JS +
 // stiluri) se cere abia când ajungi la ~1000px de el. Importat static, intra
 // în tot ce descărca pagina înainte de primul ecran (PageSpeed, 2026-10-23).
+const SERVICES_WORD: Record<string, string> = { ro: 'serviciile noastre', ru: 'наши услуги', en: 'our services' };
+
 const HomeContactForm = lazy(() => import('../components/HomeContactForm'));
-import { GooeyText } from '../components/ui/gooey-text-morphing';
-import { useBarTheme } from '../components/BarScrims';
 import { usePortfolio } from '../context/PortfolioContext';
-import { useLanguage, withLang } from '../i18n/LanguageContext';
+import type { Project } from '../data/projects';
+import { projectSlug } from '../utils/projectCover';
+import { rich } from '../utils/rich';
+
+/* prima secțiune (sliderul pe tot ecranul): doar aceste proiecte, în ordinea asta */
+const HERO_SLUGS = ['hyth', 'satul-german', 'resedinta-nuc', 'apartament-travertin', 'casa-orizont']; /* 2026-11-19, cerut: 5 proiecte; 2026-11-21: ASV1 (Travertin) în locul lui SGS3 (Măslina) */
+import { useLanguage } from '../i18n/LanguageContext';
 import { SITE_URL, canonicalUrl, hreflangLinks, organizationSchema, founderSchema, founderMihaelaSchema } from '../utils/seo';
 import type { Language } from '../i18n/types';
 import { useNearViewport } from '../utils/useNearViewport';
@@ -45,6 +50,12 @@ function getStructuredData(language: Language) {
 
 const Home = () => {
   const { projects } = usePortfolio();
+  /* 2026-11-10, cerut de Vlad: în prima secțiune doar cele mai bune proiecte, în ordinea asta; Portofoliul le are pe toate.
+     Dacă niciunul nu se găsește (ex. date din admin cu alte adrese), rămân toate. Copertele: HERO_COVER_BY_SLUG. */
+  const heroProjects = useMemo(() => {
+    const picked = HERO_SLUGS.map((s) => projects.find((p) => projectSlug(p) === s)).filter((p): p is Project => !!p);
+    return picked.length ? picked : projects;
+  }, [projects]);
   const contactSlotRef = useRef<HTMLDivElement>(null);
   const contactNear = useNearViewport(contactSlotRef, 1000);
   const { language, t } = useLanguage();
@@ -59,37 +70,12 @@ const Home = () => {
   /* titlul și butonul se REIAU la fiecare trecere (cerut: „de câte ori trec,
      mereu efectele prezente”); trigger pe un nod mic (blocul de titlu), nu pe
      toată secțiunea, altfel pornea abia la 35% din ea. */
-  const inquiryTitleRef = useRef<HTMLDivElement>(null);
-  const inquiryInView = useRevealActive(inquiryTitleRef, 0.3);
 
-  /* 2026-10-19, cerut explicit de Vlad: pe homepage barele browserului sus ȘI
-     jos în cafeniul meniului hamburger. Safari pe iOS 26 IGNORĂ theme-color și
-     își colorează singur barele: sus din fundalul documentului (`html`, la
-     scroll 0), jos din elementul FIX lipit de marginea de jos (≥3px, lat).
-     De aceea: clasa `noma-brown-bars` pe <html> (pusă prin Helmet, deci și în
-     HTML-ul pregenerat, înainte de JS) + `.bar-edge-bottom` (bottom:0, nu o
-     bandă care urmărește bara: aceea rămânea în urmă la derulare și lăsa o
-     linie bej). theme-color rămâne pentru Chrome pe Android.
-     LIMITĂ iOS 26 (testat pe iPhone de Vlad, 2026-10-19): la încărcare bara de
-     jos e o pastilă de sticlă peste pagină și arată conținutul; Safari o
-     umple cafeniu abia la primul scroll. Încercate și PICATE: banda pe 100dvh
-     (rămâne în urmă), ::after sub ecran (tăiat), fără fâșie (nu se mai
-     colorează), fâșie invizibilă, bandă ascunsă la scroll printr-o clasă pe
-     <html> (a stricat navbarul: re-randare la fiecare scroll). NU reîncerca. */
-  useBarTheme(true, '#1c1410');
-  /* Helmet pune clasa doar în HTML-ul pregenerat; pe client (navigare în
-     aplicație) o punem și o scoatem aici, ca să nu rămână pe alte pagini. */
-  useLayoutEffect(() => {
-    const root = document.documentElement;
-    root.classList.add('noma-brown-bars');
-    return () => root.classList.remove('noma-brown-bars');
-  }, []);
 
   return (
     <>
-      <div className="bar-edge-bottom" aria-hidden="true" />
       <Helmet>
-        <html lang={language} className="noma-brown-bars" />
+        <html lang={language} />
         <title>{t.seo.homeTitle}</title>
         <meta name="description" content={t.seo.homeDescription} />
         <link rel="canonical" href={canonical} />
@@ -113,98 +99,102 @@ const Home = () => {
       </Helmet>
 
       <div className="home">
-        {/* Titlu-statement premium, ÎN AFARA banerului (deasupra) — text „gooey"
-            care se topește între cele două jumătăți ale tag-line-ului. */}
-        <div className="hero-heading">
-          <h1 className="sr-only">{t.hero.headline1} {t.hero.headline2}</h1>
-          <GooeyText
-            texts={[t.hero.headline1, t.hero.headline2]}
-            morphTime={1.5}
-            cooldownTime={1.9}
-            className="hero-gooey"
-            textClassName="hero-gooey-text"
-          />
-        </div>
+        {/* 2026-10-30, cerut de Vlad după artocea.com: sliderul rămâne lipit sus
+            (sticky) și prima secțiune urcă peste el la scroll. Învelișul se
+            termină după secțiunea „Ai nevoie de un proiect?", ca sliderul să
+            plece odată cu ea și să nu stea lipit sub restul paginii. */}
+        <div className="home-hero-scroll">
+        <HeroProjectSlider projects={heroProjects} duration={4000} />
+        <div className="home-rise">
 
-        <HeroProjectSlider projects={projects} duration={4000} />
+        {/* 2026-10-30, cerut de Vlad: titlul gooey „Designul tău, / identitatea ta."
+            scos de sub slider (arhivă: ~/tools/arhiva-noma/titlu-gooey-home). H1-ul
+            ascuns rămâne: pagina nu are alt H1. */}
+        <h1 className="sr-only">{t.hero.headline1} {t.hero.headline2}</h1>
 
-        <HomeDivider />
 
-        {/* --- PROJECT INQUIRY SECTION (servicii) — layout editorial: titlu
-              colț stânga-sus, desen centrat, CTA colț stânga-jos --- */}
-        <section className="project-inquiry" aria-label={t.home.inquiryAriaLabel}>
-          <div className="inquiry-inner">
-            <div className="inquiry-title-block" ref={inquiryTitleRef}>
-              {/* FĂRĂ animație de intrare (2026-10-12, decizia lui Vlad): titlul e
-                  elementul LCP pe mobil și stătea ASCUNS (mască, y:150%) până la
-                  hidratare + 35% din secțiune în ecran — PSI: „întârziere la
-                  redare” 3.66s, iar la intrare pe telefon locul lui părea gol
-                  („buguit”) până la primul scroll. Aceeași structură ca RevealLine
-                  (`.sh-clip` + span block) ⇒ layout identic, doar fără mișcare. */}
-              <h2 className="inquiry-title">
-                <RevealLine active={inquiryInView} delay={0} className="inquiry-title-line inquiry-title-line--lead">
-                  {t.home.inquiryHeadline1}
-                </RevealLine>
-                <RevealLine active={inquiryInView} delay={0.1} className="inquiry-title-line">
-                  <em>{t.home.inquiryHeadline2}</em>
-                </RevealLine>
-              </h2>
-            </div>
+        {/* 2026-10-30, cerut de Vlad: linia de sub slider scoasă (secțiunea urcă direct peste poză) */}
 
-            <div className="inquiry-sketch-wrap">
-              {/* ClientOnly (nu doar Suspense) — geometria e 436KB de coordonate
-                  SVG statice, fără nicio valoare textuală pentru un crawler.
-                  Prerendată, umfla index.html de la 8KB la 465KB, ceea ce
-                  încetinește exact ce voiam să grăbim (timeout-ul agresiv al
-                  crawlerelor AI, Faza 4c). ClientOnly o exclude din HTML-ul
-                  static și o randează DOAR în browser, exact ca înainte —
-                  fallback-ul (aceleași dimensiuni rezervate) apare și în HTML,
-                  și în browser până se hidratează, ca desenul animat de scroll
-                  să nu producă layout shift la încărcare. */}
-              <ClientOnly fallback={<div style={{ width: '100%', maxWidth: 600, aspectRatio: '680 / 514' }} aria-hidden="true" />}>
-                {() => (
-                  <Suspense fallback={<div style={{ width: '100%', maxWidth: 600, aspectRatio: '680 / 514' }} aria-hidden="true" />}>
-                    <ProjectInquirySketch />
+        {/* 2026-11-11, cerut: ordinea secțiunilor 2 și 3 schimbată: acum „NOMA Design” e a doua (fundal verde), iar „Ai nevoie de un proiect?” a treia (fundal crem).
+            Fundalurile și ceața dintre ele: Home.css (`.home-rise`, `.home-rise > .home-rise-next`).
+
+        2026-11-04, cerut: toate secțiunile vin de jos în sus. Fiecare stă lipită pe loc, iar
+            următoarea urcă peste ea, ca secțiunea asta peste slider (RiseLayer.tsx). Înainte,
+            „NOMA Design” intra din dreapta (arhivă: ~/tools/arhiva-noma/sidecover-2026-11-04). */}
+        <RiseLayer
+          exit=".noma-about-card, .noma-about-side, .noma-about-intro-copy"
+        >
+          <NomaAboutSection />
+        </RiseLayer>
+
+        <div className="home-rise-next">
+          <RiseLayer
+            exit=".services-copy, .services-side, .services-photos"
+          >
+              {/* --- PROJECT INQUIRY SECTION (servicii) — layout editorial: titlu
+                    colț stânga-sus, desen centrat, CTA colț stânga-jos --- */}
+              <section className="project-inquiry" aria-label={t.home.servicesAria}>
+                <div className="inquiry-inner">
+                  {/* 2026-11-13, cerut: textul „Serviciile noastre”; planul desenat a fost scos (arhivă: ~/tools/arhiva-noma/plan-desenat-servicii-2026-11-13).
+                      Eticheta + valoarea pachetelor cu „:” (nu liniuță lungă), ca peste tot în textele de site. */}
+                  <RevealCard className="services-copy">
+                    <p>{rich(t.home.servicesText1, 'sv-hl')}</p>
+                    <p>{rich(t.home.servicesText2, 'sv-hl')}</p>
+                    <p className="services-copy-lead">{t.home.servicesPackagesLead}</p>
+                    {/* 2026-11-21, cerut („tot cum trebuie”, ca la /renovare): fiecare pachet = etichetă cu săgeți de o parte și de alta, apoi descrierea; fără puncte „…” în enumerare */}
+                    <ul className="services-list">
+                      <li><span className="sv-label">{t.home.servicesPkg1Name}</span><span className="sv-desc">{t.home.servicesPkg1Desc}</span></li>
+                      <li><span className="sv-label">{t.home.servicesPkg2Name}</span><span className="sv-desc">{t.home.servicesPkg2Desc}</span></li>
+                      <li><span className="sv-label">{t.home.servicesPkg3Name}</span><span className="sv-desc">{t.home.servicesPkg3Desc}</span></li>
+                    </ul>
+                    <p>{rich(t.home.servicesText3, 'sv-hl')}</p>
+                    <p>{rich(t.home.servicesText4, 'sv-hl')}</p>
+                  </RevealCard>
+
+                  {/* cuvântul vertical din mijloc (doar ≥1200 px), de jos în sus, ca „Cine suntem noi?” de la secțiunea de deasupra. Decor: aria-hidden. */}
+                  <div className="services-side" aria-hidden="true">{SERVICES_WORD[language] ?? SERVICES_WORD.ro}</div>
+
+                  {/* 2026-11-18, cerut: secțiunea serviciilor în oglindă față de „Cine suntem noi?”: textul în ramă în stânga, cuvântul vertical în mijloc,
+                      o singură poză în dreapta: cea cu planurile (echipa-2; cea cu laptopul, echipa-1, nu se mai folosește aici). Poza din ~/Downloads (IMG_5408.JPG),
+                      480/720/960 px, AVIF + WebP (public/servicii/echipa-2-*). Rama ca la cardurile din homepage, nuanța vișinie. */}
+                  <div className="services-photos">
+                    <FallPhoto className="services-photo" right side>
+                      <picture>
+                        <source type="image/avif" srcSet="/servicii/echipa-2-480.avif 480w, /servicii/echipa-2-720.avif 720w, /servicii/echipa-2-960.avif 960w" sizes="(max-width: 560px) 88vw, (max-width: 768px) 44vw, (min-width: 1200px) 39vw, 460px" />
+                        <source type="image/webp" srcSet="/servicii/echipa-2-480.webp 480w, /servicii/echipa-2-720.webp 720w, /servicii/echipa-2-960.webp 960w" sizes="(max-width: 560px) 88vw, (max-width: 768px) 44vw, (min-width: 1200px) 39vw, 460px" />
+                        <img src="/servicii/echipa-2-720.webp" width={720} height={960} alt={t.home.servicesPhoto2Alt} loading="lazy" decoding="async" />
+                      </picture>
+                    </FallPhoto>
+                  </div>
+
+                  {/* 2026-11-18, cerut: butonul din secțiunea serviciilor a fost scos (linkul spre /servicii rămâne în meniu, la „Prețuri”). */}
+                </div>
+              </section>
+          </RiseLayer>
+
+          <div className="home-rise-next home-rise-last">
+            {/* --- CONTACT SECTION --- */}
+            {/* până se încarcă: o cutie goală de înălțimea formularului, ca pagina
+                să nu-și schimbe lungimea (Home.css, .home-contact-slot) */}
+            <RiseLayer
+              exit=".home-contact-header, .contact-info-grid-home, .home-contact-form-wrapper"
+            >
+              <div ref={contactSlotRef} className="home-contact-slot">
+                {contactNear && (
+                  <Suspense fallback={null}>
+                    <HomeContactForm />
                   </Suspense>
                 )}
-              </ClientOnly>
+              </div>
+            </RiseLayer>
+
+            {/* 2026-11-04, cerut: și footerul urcă peste ultima secțiune, doar pe homepage */}
+            <div className="home-rise-next">
+              <Footer />
             </div>
-
-            {/* `noFilter` OBLIGATORIU aici, nu doar din obișnuință: un `filter`
-                (chiar și `blur(0px)` rezidual) creează o suprafață de filtrare
-                lipită exact de cutia butonului, care RETEAZĂ box-shadow-ul ce
-                iese în afara ei — de-aia haloul apărea „tăiat".
-                Ultimul din cascada secțiunii (titlu → titlu → buton). */}
-            {/* 2026-10-19 (cerut: „fix ca cardurile, ca pe /curs"): aceeași
-                intrare ca toate cardurile: abur 10px + urcă 56px, reluată la
-                fiecare trecere. Ca la Fog de pe /curs: la final data-fog='on'
-                ⇒ `filter:none !important` (Home.css), iar cutia e lărgită ca
-                umbra butonului să stea ÎN zona filtrului, nu tăiată la margine. */}
-            <RevealCard className="inquiry-cta-wrap">
-              {/* fără <Magnetic> — butonul nu mai „fuge după mouse" (cerut explicit) */}
-              <Link to={withLang('/servicii', language)} className="inquiry-cta-btn">
-                {t.home.inquiryCta}
-              </Link>
-            </RevealCard>
           </div>
-        </section>
-
-        <HomeDivider />
-
-        {/* --- SPLINE CURSURI SECTION --- */}
-        <SplineDesignSection />
-
-        <HomeDivider />
-
-        {/* --- CONTACT SECTION --- */}
-        {/* până se încarcă: o cutie goală de înălțimea formularului, ca pagina
-            să nu-și schimbe lungimea (Home.css, .home-contact-slot) */}
-        <div ref={contactSlotRef} className="home-contact-slot">
-          {contactNear && (
-            <Suspense fallback={null}>
-              <HomeContactForm />
-            </Suspense>
-          )}
+        </div>
+        </div>
         </div>
       </div>
     </>

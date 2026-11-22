@@ -1,5 +1,20 @@
 /* Fonturile (Cormorant Garamond, Playfair Display, Inter, Jost) se incarca dintr-un singur <link> in index.html. Un @import aici bloca randarea si facea lant de cereri. */
 
+/* ═══ HOVER COMUN PE BUTOANE (2026-11-16) ═══
+   MODELUL = butonul de jos din meniul hamburger de pe telefon („Contactează-ne”, Navbar.css `.overlay-cta .btn-submit-modern`), ales de Vlad:
+   la hover doar inelul fin se aprinde în #ffe4bd și apare un halou de 8px în aceeași culoare, `.3s ease-in-out`. Nimic nu se ridică, nu se
+   mărește, nu se micșorează. Aceleași valori pe TOATE butoanele (variantele „albă/galbenă”, „vișinie”, „cafenie” au fost RESPINSE).
+   Ierarhia completă: skill /design-premium → references/ierarhie-hover.md */
+:root {
+  --hv-ease: 0.3s ease-in-out;
+  --hv-ring: #ffe4bd;
+  --hv-halo: 0 0 8px 0 #ffe4bd;
+  --hv-ring-wine: var(--hv-ring);
+  --hv-halo-wine: var(--hv-halo);
+  --hv-ring-brown: var(--hv-ring);
+  --hv-halo-brown: var(--hv-halo);
+}
+
 :root {
   --color-dark: #32261c;
   --color-medium: #6a5949;
@@ -48,16 +63,9 @@
   backface-visibility: hidden;
 }
 
-/* Mobile-First Touch Feedback */
-@media (hover: none) {
-  a:active, 
-  button:active {
-    opacity: 0.7;
-    transform: scale(0.98) translateZ(0);
-    transition: transform 0.1s var(--ease-smooth);
-  }
-}
-
+/* 2026-11-05, cerut de Vlad: „niciodată”. Scoase de aici și mai jos 3 reguli globale `a:active, button:active` cu scale(.97–.98)
+   + opacitate: micșorau ORICE link sau buton, brusc, cât ții degetul, și săreau înapoi la ridicare. Apăsarea se arată doar
+   prin geamănul lin al hover-ului (@media (hover: none), :active), niciodată prin mărime sau opacitate. */
 
 /* ── Section Header Luxury — spacing global ── */
 .section-header-luxury {
@@ -144,36 +152,76 @@ html.noma-dark-route {
   background-color: #1c1410;
 }
 
-/* ═══════════════════════════════════════════════════════
-   SAFE AREA SCRIMS — Elementele se topesc în culoarea
-   cafenie a safe area (status bar + home indicator iOS)
-═══════════════════════════════════════════════════════ */
-.safe-scrim-top,
-.safe-scrim-bottom {
-  position: fixed;
-  left: 0;
-  right: 0;
-  pointer-events: none;
-  z-index: 2999;
+/* Barele Safari (2026-11-05, cerut de Vlad): comportamentul și dimensiunile native, ca pe productionportugal.com (viewport
+   fără `viewport-fit=cover`, FĂRĂ benzi fixe la margini), doar culoarea cafenie: Safari o ia din fundalul documentului.
+   Doar pe telefon/tabletă: pe desktop `html` cafeniu s-ar vedea în canalul barei de derulare. */
+@media (max-width: 992px) {
+  html.noma-brown-bars {
+    background-color: #1c1410;
+  }
+  /* cremul paginii stă pe `.app`, NU pe `body`: Safari ia bara de sus din html amestecat cu body (testat pe iPhone) */
+  html.noma-brown-bars:not(.noma-dark-route) .app {
+    background-color: var(--noma-page-bg);
+    min-height: 100vh;
+  }
 }
 
-.safe-scrim-top {
-  top: 0;
-  /* +12px = bandă solidă și ÎN Safari browser (unde safe-area-top = 0):
-     1) Safari eșantionează marginea de sus → status bar cafeniu, ca meniul
-        hamburger (cerut explicit — NU crem/alb);
-     2) elementele nu ating niciodată muchia de sus → nu se văd „prin bară". */
-  height: calc(env(safe-area-inset-top, 0px) + 12px);
-  /* cafeniul închis al meniului hamburger (--noma-overlay-panel-1) */
-  background: #1c1410;
+/* Bara de JOS a Safari, pe toate paginile ca pe homepage (2026-11-05, cerut de Vlad). Bloc cât tot ecranul, #1c1410, SUB
+   conținut: `main` și footerul sunt poziționate și vin după el în DOM (FĂRĂ z-index pe `main`, ca lightbox-urile să nu rămână
+   prinse sub navbar). Testat de Vlad pe iPhone: `sticky; top:0` = bara apare după puțin scroll; `fixed` = nu apare deloc.
+   De aceea `sticky; top:1px`: e lipit din prima clipă. Nu se randează pe homepage și pe /curs (App.tsx). */
+.bar-under {
+  display: none;
 }
 
-.safe-scrim-bottom {
-  bottom: 0;
-  /* Bandă cafenie lipită cât mai jos — strict cât safe area / home indicator-ul,
-     fără minim forțat, ca să stea cât mai jos posibil. Doar pe homepage (App.tsx). */
-  height: env(safe-area-inset-bottom, 0px);
-  background: #1c1410;
+@media (max-width: 992px) {
+  .bar-under {
+    display: block;
+    position: sticky;
+    top: 1px; /* lipit de la încărcare: la scroll 0 e deja împins cu 1px, deci Safari îl tratează ca după derulare */
+    z-index: 0;
+    height: 100vh;
+    margin-bottom: -100vh;
+    background-color: #1c1410;
+    pointer-events: none;
+  }
+  /* fundalul lui `main` e opac de la început, iar intrarea paginii (opacitate) trece pe conținut: altfel, la fiecare
+     schimbare de pagină, blocul cafeniu s-ar vedea prin `main` 0,4 s */
+  .bar-under ~ main {
+    position: relative;
+    background-color: var(--noma-page-bg);
+    animation: none;
+  }
+  .bar-under ~ main > * {
+    animation: pageEnter 0.4s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+  }
+  .bar-under ~ .site-footer {
+    position: relative;
+  }
+}
+
+/* Fâșia de la încărcare: vezi BarEdgeUntilScroll. Safari 26 cere un element fix care atinge marginea fizică. */
+.bar-edge-first {
+  display: none;
+}
+@media (max-width: 992px) {
+  .bar-edge-first {
+    display: block;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: -300px;
+    height: 304px; /* 4px vizibili: 3px = bara nu se umple (testat pe iPhone) */
+    background-color: #1c1410;
+    z-index: 10003; /* peste navbar, meniu și stratul de cookie: Safari ia culoarea elementului fix de deasupra, la margine */
+    pointer-events: none;
+  }
+  /* Sus (2026-11-10): navbarul fix e sticlă (gradient translucid + blur), fără culoare plină, deci Safari nu colora bara de
+     sus până nu se deschidea meniul (strat fix cafeniu plin); după aceea o păstra. Fâșia îi dă culoarea din prima clipă. */
+  .bar-edge-first--top {
+    top: -300px;
+    bottom: auto;
+  }
 }
 
 /* Benzile barelor browserului în culoarea unui strat deschis (meniu, lightbox,
@@ -201,56 +249,10 @@ html.noma-dark-route {
   height: max(calc(100lvh - 100svh + env(safe-area-inset-bottom, 0px) + 6px), 6px);
 }
 
-/* Homepage: barele Safari în cafeniul meniului hamburger (vezi Home.tsx).
-   iOS 26 ia culoarea barei de SUS din fundalul documentului și pe cea de JOS
-   din elementul fix lipit de marginea de jos; Safari o pictează singur, deci
-   nu rămâne nimic în urmă la derulare. Conținutul paginii are fundal propriu
-   (.home, footer), așa că `html` cafeniu se vede doar la bounce. */
-/* doar pe telefon/tabletă (≤992px): pe desktop nu există bară Safari de
-   colorat, iar un `html` cafeniu s-ar vedea în canalul scrollbar-ului
-   (scrollbar-gutter: stable) lângă pagina bej */
-@media (max-width: 992px) {
-  html.noma-brown-bars {
-    background-color: #1c1410;
-  }
-}
-
-.bar-edge-bottom {
-  display: none;
-}
-
-@media (max-width: 992px) {
-  .bar-edge-bottom {
-    display: block;
-    position: fixed;
-    left: 0;
-    right: 0;
-    /* se întinde mult SUB marginea de jos a viewportului (-300px): la
-       încărcare bara Safari e o pastilă cu ~150px sub „ecranul mic”, iar
-       Safari 26 caută un element fix care ATINGE marginea fizică (≤3px, ≥11px
-       înălțime, ≥80% lățime). Capătul de jos rămâne mereu în afara ecranului,
-       deci nu mai apare linia bej când bara se strânge la scroll (cât timp
-       banda scurtă `top:100dvh` rămânea în urmă). Ref: jahir.dev/blog/safari-toolbar */
-    bottom: -300px;
-    height: 304px; /* 4px vizibili: 3px = bara nu se mai umple, 12px = linie bej mai vizibilă (testat pe iPhone) */
-    background-color: #241a12;
-    z-index: 2998;
-    pointer-events: none;
-  }
-}
-
 /* pe desktop nu există bare de browser de colorat, iar pe un ecran lat marginea
-   fundalului e mai deschisă decât banda ⇒ ar apărea ca o dungă. Ca `.safe-scrim-*`. */
+   fundalului e mai deschisă decât banda ⇒ ar apărea ca o dungă. */
 @media (min-width: 993px) {
   .bar-scrim {
-    display: none;
-  }
-}
-
-/* Pe desktop unde safe-area = 0 → scrims invizibile (acoperite de navbar) */
-@media (min-width: 993px) {
-  .safe-scrim-top,
-  .safe-scrim-bottom {
     display: none;
   }
 }
@@ -268,7 +270,7 @@ html.noma-dark-route {
 }
 
 body {
-  font-family: 'Inter', sans-serif;
+  font-family: 'Jost', 'Inter', sans-serif;
   color: var(--noma-ink);
   background-color: transparent; /* fundalul crem vine din html sau din wrapper-ul fiecărei pagini */
   line-height: 1.6;
@@ -313,7 +315,7 @@ input, textarea, select {
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-family: 'Playfair Display', serif;
+  font-family: 'Jost', 'Inter', sans-serif;
   font-weight: 600;
   line-height: 1.2;
   text-wrap: balance;
@@ -330,7 +332,7 @@ img {
 }
 
 button {
-  font-family: 'Inter', sans-serif;
+  font-family: 'Jost', 'Inter', sans-serif;
   cursor: pointer;
   border: none;
   outline: none;
@@ -513,22 +515,6 @@ button:focus:not(:focus-visible) {
   button {
     transition: var(--transition-smooth);
   }
-  
-  a:active,
-  button:active {
-    opacity: 0.92;
-    transform: scale(0.98);
-  }
-}
-
-/* ── Touch device: tactile feedback ── */
-@media (hover: none) {
-  a:active,
-  button:active {
-    opacity: 0.85;
-    transition: opacity 0.05s ease, transform 0.05s ease;
-    transform: scale(0.97);
-  }
 }
 
 /* ── MOBIL GLOBAL ────────────────────────────────────── */
@@ -540,7 +526,7 @@ button:focus:not(:focus-visible) {
   /* Note: Fluid typography (clamp) handles h1-h3 automatically now */
 
   .editorial-title {
-    font-size: var(--fs-h2);
+    font-size: clamp(1.5rem, 6.8vw, 1.9rem); /* majuscule distanțate: mai late decât Playfair, deci mai mici pe telefon */
     margin-bottom: 16px;
   }
   
@@ -617,7 +603,7 @@ button:focus:not(:focus-visible) {
   left: 0;
   right: 0;
   display: block;
-  font-family: 'Inter', sans-serif;
+  font-family: 'Jost', 'Inter', sans-serif;
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.25em;
@@ -630,18 +616,21 @@ button:focus:not(:focus-visible) {
    .inquiry-title, .home-contact-header .editorial-title) — cerut explicit,
    unificat pe toate paginile care folosesc <SectionHeader> (era Cormorant
    Garamond 300, acum Playfair Display 400, ca peste tot). */
+/* 2026-11-19, cerut: toate titlurile ca la primele 3 secțiuni: Jost 300 MAJUSCULE distanțate (varianta A din banner), nu Playfair/Cormorant. /curs rămâne cum e. */
 .editorial-title {
-  font-family: 'Playfair Display', serif;
-  font-size: clamp(2.2rem, 3.8vw, 3.6rem);
-  font-weight: 400;
-  line-height: 1.15;
+  font-family: 'Jost', 'Inter', sans-serif;
+  font-size: clamp(2rem, 3.8vw, 3.4rem); /* 2026-11-19: titlurile principale de pagină mai mari (cerut) */
+  font-weight: 300;
+  font-style: normal;
+  text-transform: uppercase;
+  line-height: 1.2;
   color: #3d2b1f;
   margin-bottom: 24px;
-  letter-spacing: -0.02em;
+  letter-spacing: 0.14em;
 }
 
 .section-subtitle {
-  font-family: 'Inter', sans-serif;
+  font-family: 'Jost', 'Inter', sans-serif;
   font-size: clamp(16px, 1.2vw, 19px);
   color: rgba(61, 43, 31, 0.75);
   max-width: 600px;
@@ -651,7 +640,7 @@ button:focus:not(:focus-visible) {
 }
 
 .editorial-body {
-  font-family: 'Inter', sans-serif;
+  font-family: 'Jost', 'Inter', sans-serif;
   font-size: 1rem;
   line-height: 1.85;
   color: rgba(61, 43, 31, 0.75);
@@ -721,8 +710,7 @@ button:focus:not(:focus-visible) {
 .fonts-wait .project-card--intro,
 .fonts-wait .pd-intro-title,
 .fonts-wait .pd-intro-meta,
-.fonts-wait .pd-intro-gtitle,
-.fonts-wait .pd-intro-filter {
+.fonts-wait .pd-intro-gtitle {
   animation-play-state: paused;
 }
 /* Titlul care urcă din mască (telefon) stă ascuns de tot cât așteaptă:
@@ -730,4 +718,31 @@ button:focus:not(:focus-visible) {
    vârful literelor ca o fâșie tăiată. */
 .fonts-wait .sh-intro-item {
   visibility: hidden;
+}
+
+/* ═══ LUPA NOMA pe ORICE poză care se deschide mărită (2026-11-02, cerut: „peste tot să avem lupa
+   noastră unde putem deschide o poză”) ═══
+   Un singur loc pentru toate: galeriile de proiect, pozele clickabile de pe /curs și /servicii,
+   benzile de poze de pe homepage și /curs. Desen: public/cursors/zoom-in.png (40px) + @2x (80px), hotspot
+   18 18 în centrul lentilei, în verdele NOMA cu halou crem (un SVG ca cursor iese neclar pe Retina).
+   Fără `?v=` nou nu se schimbă fișierul în cache: la un desen nou crești `?v=`. Cursorul ajută doar cu
+   mouse (pe telefon nu există). Videoclipurile (play) NU intră aici: rămân `pointer`.
+   `body :is(...)` = specificitate (0,1,1), peste regulile `cursor: pointer` ale componentelor (0,1,0).
+   O poză nouă care se deschide: adaugi clasa ei aici sau pui `data-lupa` pe element. */
+body :is(
+  [data-lupa], [data-lupa] img,
+  .pd-gallery-item, .pd-gallery-img,
+  .ba-frame, .ba-frame img,
+  .cl-zigzag-photo, .cl-zigzag-photo-img,
+  .cl-kit-photo-btn, .cl-kit-photo, .cl-kit-photo img,
+  .cl-kit-marquee-item, .cl-kit-marquee-img,
+  .cl-showroom-loop-item, .cl-showroom-loop-img,
+  .cl-showroom-scroll-item, .cl-showroom-scroll-item img, .cl-showroom-card, .cl-showroom-card img,
+  .cl-testimonial-project-photo, .cl-testimonial-project-img,
+  .cl-practice-marquee-item, .cl-practice-marquee-img,
+  .cl-founder-showcase-media, .cl-founder-showcase-img
+) {
+  cursor: zoom-in;
+  cursor: -webkit-image-set(url('/cursors/zoom-in.png?v=5') 1x, url('/cursors/zoom-in@2x.png?v=5') 2x) 18 18, zoom-in;
+  cursor: image-set(url('/cursors/zoom-in.png?v=5') 1x, url('/cursors/zoom-in@2x.png?v=5') 2x) 18 18, zoom-in;
 }

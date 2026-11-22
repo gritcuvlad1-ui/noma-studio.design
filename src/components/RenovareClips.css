@@ -1,0 +1,311 @@
+/* Clipurile de pe /renovare (2026-11-17). Paleta paginii: --rv-dark #3d2b1f; rama cardurilor, ca la „înainte / după”: verde în afară,
+   alb în interior (pe muchia exterioară, nu border peste poză). Lightbox-ul folosește clasele `.rv-lightbox*` din Renovare.css. */
+/* 2026-11-19, cerut de 2 ori: fără spațiu mort în jurul titlului paginii (navbar → titlu era 49 px, titlu → text 24 px + rândul înalt) */
+.renovare-hero:has(+ .rv-clips) { padding-top: 114px; padding-bottom: 0; } /* 2026-11-21, cerut, desktop: titlul la aceeași înălțime ca pe celelalte pagini (era 88 px, deci cu 26 px mai sus) */
+.renovare-hero:has(+ .rv-clips) .section-header-luxury { margin-bottom: 0; }
+.renovare-hero:has(+ .rv-clips) h1 { margin-bottom: 10px; line-height: 1.05; }
+@media (max-width: 768px) {
+  .renovare-hero:has(+ .rv-clips) { padding-top: 76px; } /* navbar → titlu ~20 px, ca pe desktop (23 px) */
+}
+.renovare-section.rv-clips {
+  padding: 0 0 72px; /* 2026-11-19, cerut: fără spațiu mort sub titlul paginii; introducerea vine la 24 px (marginea titlului) */
+}
+/* introducerea, în afara cardului (2026-11-19, cerut): text general, centrat, fără puncte după el */
+.rv-clips .rv-intro {
+  max-width: 1100px;
+  margin: 0 auto clamp(24px, 2.6vw, 40px);
+  text-align: center;
+}
+/* 2026-11-21, cerut: același font și aceeași mărime ca textul de sub titlul paginilor de proiecte (Portofoliu.css, .portfolio-intro__text) */
+.rv-clips p.rv-intro {
+  max-width: 780px;
+  font-family: 'Jost', 'Inter', sans-serif;
+  font-weight: 300;
+  font-size: clamp(16px, 1.35vw, 19px);
+  line-height: 1.75;
+  letter-spacing: 0.01em;
+  color: #4a3a2b;
+  text-wrap: pretty;
+}
+@media (max-width: 768px) {
+  .rv-clips p.rv-intro { font-size: 14.5px; line-height: 1.7; }
+}
+.rv-clips-row { display: flex; flex-direction: column; align-items: center; gap: 28px; } /* telefon/tabletă: textul, apoi clipul */
+@media (max-width: 1024px) {
+  .rv-clips-row {
+    background: #f5ecda;
+    border: 1px solid rgba(124, 122, 78, 0.55);
+    border-radius: 18px;
+    padding: 24px 16px 22px;
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.95) inset, 0 0 22px rgba(124, 122, 78, 0.1);
+  }
+}
+.rv-clip-copy { display: flex; flex-direction: column; align-items: center; width: 100%; }
+.rv-clips-grid {
+  display: flex;
+  justify-content: center;
+  gap: clamp(20px, 2.4vw, 34px);
+}
+.rv-clip {
+  width: clamp(220px, 24vw, 340px);
+}
+.rv-clip-frame {
+  all: unset;
+  box-sizing: border-box;
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #d9cdb4;
+  cursor: pointer; /* videoclipurile NU au lupa (regula din index.css) */
+  /* rama și hover-ul: mai jos („rama se aprinde”) */
+  -webkit-tap-highlight-color: transparent;
+}
+.rv-clip-frame:focus-visible {
+  outline: 2px solid #7c7a4e;
+  outline-offset: 3px;
+}
+.rv-clip-poster,
+.rv-clip-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.rv-clip-video {
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+.rv-clip-video.is-playing {
+  opacity: 1;
+}
+/* 2026-11-20, cerut: fără butonul de redare (bulina cu triunghi) pe clipuri; la hover RAMA se aprinde lin (rețeta „poză clickabilă care se
+   aprinde” din /design-premium rame.md): inelul verde trece de la .55 la 1 și apare un halou în același verde (.55 / .4; .35 / .28 din rețetă abia se vedea pe crem), în .7s cu curbă moale;
+   aceleași straturi în repaus și aprins (cele cu 0 rămân), ca trecerea să nu sară. Pe telefon același efect la apăsare. */
+.rv-clip-frame {
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.95),
+    0 0 0 2px rgba(124, 122, 78, 0.55),
+    0 0 12px rgba(124, 122, 78, 0),
+    0 0 34px rgba(124, 122, 78, 0),
+    0 8px 22px rgba(61, 43, 31, 0.12);
+  transition: box-shadow 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .rv-clip-frame:hover {
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.95),
+      0 0 0 2px rgba(124, 122, 78, 1),
+      0 0 12px rgba(124, 122, 78, 0.55),
+      0 0 34px rgba(124, 122, 78, 0.4),
+      0 8px 22px rgba(61, 43, 31, 0.12);
+  }
+}
+@media (hover: none) {
+  .rv-clip-frame:active {
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.95),
+      0 0 0 2px rgba(124, 122, 78, 1),
+      0 0 12px rgba(124, 122, 78, 0.55),
+      0 0 34px rgba(124, 122, 78, 0.4),
+      0 8px 22px rgba(61, 43, 31, 0.12);
+    transition-duration: 0.3s;
+    transition-delay: 0.1s;
+  }
+}
+/* Desktop: oglinda rândului cu pozele: textul în stânga, clipul în dreapta, SUB textul de sus, cu aceeași lățime (cerut 2026-11-18) */
+@media (min-width: 1025px) {
+  /* 2026-11-19, cerut: textul și clipul într-un CARD, ca „Echipă proprie…” de dedesubt (aceeași rețetă: fond crem, ramă verde + alb, colțuri 22 px,
+     aceeași lățime maximă, deci cele două carduri au marginile pe aceeași linie). Textul în stânga, clipul în dreapta (oglindă față de cardul de jos). */
+  .rv-clips-row {
+    display: grid;
+    max-width: 1440px;
+    margin: 0 auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.68fr);
+    column-gap: clamp(32px, 3.5vw, 56px);
+    align-items: center;
+    background: #f5ecda;
+    border: 1px solid rgba(124, 122, 78, 0.55);
+    border-radius: 22px;
+    padding: clamp(28px, 3vw, 44px);
+    box-shadow:
+      0 0 0 2px rgba(255, 255, 255, 0.95) inset,
+      0 2px 8px rgba(139, 117, 101, 0.05),
+      0 0 30px rgba(124, 122, 78, 0.1),
+      0 0 8px rgba(124, 122, 78, 0.14);
+  }
+  .rv-clips-grid { display: block; }
+  .rv-clips-row .rv-clip { width: 100%; }
+  .rv-clips-row .rv-clip-frame { aspect-ratio: 4 / 5; }
+}
+@media (max-width: 640px) {
+  .rv-clips-grid {
+    flex-direction: column;
+    align-items: center;
+  }
+  .rv-clip {
+    width: min(300px, 78vw);
+  }
+  /* 2026-11-21, cerut: cardurile pe telefon prea înalte (293×520, 9:16), lățimea bună: cadrul 3:4 (293×391); `cover` taie clipul sus/jos */
+  .rv-clip-frame { aspect-ratio: 3 / 4; }
+  .rv-clip-video {
+    transition: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rv-clip-video { transition: none; }
+}
+
+/* 2026-11-19, cerut: în textul de lângă clip („Calitatea execuției…” + cele 2 puncte) fără spații între alineate */
+.rv-clip-copy .consult-case-list { margin-top: 0; }
+.rv-clip-copy .consult-case-list li + li { margin-top: 0; }
+
+/* titlul cardului cu clipul = același stil arhitectural ca titlul cardului „Echipă proprie…” (Jost 500, majuscule) */
+.rv-clip-copy .rv-clip-title {
+  font-family: 'Jost', 'Inter', sans-serif;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding-left: 0.06em;
+  line-height: 1.3;
+  font-size: clamp(22px, 2.2vw, 32px); /* 2026-11-19, cerut de 2 ori: mai mare (25 → 29 → 32 px) */
+  max-width: none; /* vezi ConsultCase.css: fără limita de 14em, ca ambele rânduri să fie centrate */
+  margin-bottom: 0.7em;
+}
+@media (max-width: 768px) {
+  .rv-clip-copy .rv-clip-title { font-size: 18px; letter-spacing: 0.05em; padding-left: 0.05em; }
+}
+.rv-clip-copy .rv-lead { margin: 0; }
+
+/* ═══ 2026-11-21, cerut: toate etapele ca carduri (5), în oglindă, cu distanță mică între ele (vor fi mai multe) ═══ */
+.rv-cards { display: flex; flex-direction: column; gap: clamp(18px, 2vw, 28px); }
+.rv-cards > .rv-clips-row { width: 100%; }
+@media (min-width: 1025px) {
+  /* în oglindă: clipul în stânga, textul în dreapta (aceleași lățimi ca la cardul normal, inversate) */
+  .rv-clips-row.rv-clips-row--mirror { grid-template-columns: minmax(0, 0.68fr) minmax(0, 1fr); }
+  .rv-clips-row--mirror .rv-clips-grid { order: -1; }
+}
+/* 2026-11-21, cerut: fără cele 3 puncte după ultimul alineat din card (punctele rămân doar ÎNTRE alineate) */
+/* locul clipului până vine clipul: aceeași ramă și același cadru, fond crem închis, un rând scurt la mijloc */
+.rv-clip-frame--soon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: default;
+  background: linear-gradient(160deg, #e6d9bf 0%, #d9c9a8 100%);
+}
+.rv-clip-frame--soon span {
+  font-family: 'Jost', 'Inter', sans-serif;
+  font-weight: 300;
+  font-size: 12px;
+  letter-spacing: 0.24em;
+  padding-left: 0.24em;
+  text-transform: uppercase;
+  color: rgba(74, 58, 43, 0.7);
+}
+@media (hover: hover) and (pointer: fine) {
+  .rv-clip-frame--soon:hover {
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.95), 0 0 0 2px rgba(124, 122, 78, 0.55), 0 0 12px rgba(124, 122, 78, 0), 0 0 34px rgba(124, 122, 78, 0), 0 8px 22px rgba(61, 43, 31, 0.12);
+  }
+}
+/* încheierea („Rezultatul? …”) sub carduri, centrată, ca introducerea de sus */
+.rv-clips p.rv-outro {
+  max-width: 780px;
+  margin: clamp(28px, 3vw, 44px) auto 0;
+  text-align: center;
+}
+
+/* 2026-11-21, cerut: cardul se potrivește după text, fără spațiu mort. Pe desktop cadrul clipului nu mai are proporție fixă (4:5 = 614 px
+   înălțime, cât textul scurt nu umplea): ia înălțimea textului (coloana se întinde), cu minim 400 px; clipul îl umple prin `cover`. */
+@media (min-width: 1025px) {
+  .rv-cards .rv-clips-row { align-items: stretch; }
+  .rv-cards .rv-clip-copy { align-self: center; }
+  .rv-cards .rv-clips-grid { display: flex; }
+  .rv-cards .rv-clips-row .rv-clip { display: flex; height: auto; }
+  .rv-cards .rv-clips-row .rv-clip-frame { aspect-ratio: auto; height: auto; min-height: 320px; flex: 1; } /* 400 → 320: la textele scurte rămânea gol de ~90 px */
+}
+
+/* 2026-11-21, cerut: la cardurile CU clip (ultimele 2), clipul mai vertical, „se taie prea mult”. Coloana clipului îngustă (330 px) și cadrul
+   cel puțin 3:4 (440 px înălțime); dacă textul e mai înalt, cadrul crește odată cu el. Cardurile fără clip rămân cum erau. */
+@media (min-width: 1025px) {
+  .rv-cards .rv-clips-row--clip { grid-template-columns: minmax(0, 1fr) 330px; }
+  .rv-cards .rv-clips-row--clip.rv-clips-row--mirror { grid-template-columns: 330px minmax(0, 1fr); }
+  .rv-cards .rv-clips-row--clip .rv-clip-frame { min-height: 440px; }
+}
+
+
+
+
+/* 2026-11-21, cerut: TOATE cardurile la mărimea celor verticale: 940 px lățime, coloana clipului 330 px, cadru 3:4 (și la cele încă fără clip).
+   Titlurile (aceeași mărime pe toate, 27 px): primul rând ținut pe un rând doar dacă încape; titlul foarte lung („Mobilier complet…”) se rupe
+   singur, echilibrat, pe 2 rânduri. */
+@media (min-width: 1025px) {
+  .rv-cards > .rv-clips-row { max-width: 1040px; margin-left: auto; margin-right: auto; } /* 940 → 1040 px (cerut: un pic mai orizontale) */
+  .rv-cards .rv-clip-copy .rv-clip-title { font-size: clamp(20px, 1.9vw, 27px); }
+  .rv-cards .rv-clip-copy .rv-clip-title--long { font-size: clamp(20px, 1.9vw, 27px); text-wrap: balance; }
+  .rv-cards .rv-clip-title--long .consult-case-title-line { display: inline; white-space: normal; }
+}
+
+/* ═══ 2026-11-21, cerut: textul din carduri „corect amplasat, interesant de citit”: cele 3 puncte înaintea fiecărui punct (linia scurtă a fost respinsă); eticheta punctului evidențiată (Jost 500, verdele titlului), apoi textul subțire; cuvintele cheie din text evidențiate la fel.
+   Rămâne în stilul nostru: centrat, Jost, verde-măsliniu și maro cald; fără culori noi, fără pictograme. ═══ */
+/* cuvintele evidențiate din text: ACEEAȘI grosime ca textul (300), doar altă nuanță (verdele măsliniu al titlurilor, față de maroul textului);
+   fără subliniere (arată ca un link) și fără îngroșare (2026-11-21, cerut) */
+.rv-hl {
+  font-weight: inherit;
+  color: #4f5a22; /* măsliniu mai închis și mai verde decât titlurile (#62603c) și decât maroul textului (#4a3a2b): se vede pe grosime egală */
+  text-decoration: none;
+}
+.rv-clip-copy { --rv-gap: clamp(11px, 1.15vw, 16px); } /* 22 → ~16 px: mai puțin deasupra etichetei, dar mai mult decât sub ea (eticheta aparține textului de sub ea) */
+.rv-clip-copy p.rv-lead { margin: 0 0 var(--rv-gap); }
+.rv-points { list-style: none; margin: 0; padding: 0; }
+.rv-points li { margin: 0; padding: 0; }
+.rv-clip-copy .rv-points li + li { margin-top: var(--rv-gap); }
+/* 2026-11-21, cerut: FĂRĂ cele 3 puncte în carduri (fac parte din enumerare); introducerea și punctele enumerării se despart doar prin spațiu, același peste tot (--rv-gap) */
+.rv-point-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-weight: 500;
+  color: #62603c;
+  letter-spacing: 0.03em;
+  line-height: 1.45; /* 2026-11-21, cerut: mai puțin spațiu sub etichetă (rândul de 1,75 lăsa ~9 px de aer sub literele ei; 1,3 + -3 px ieșea prea strâns) */
+  margin-bottom: 0;
+}
+/* 2026-11-21, cerut: ornamente de o parte și de alta a etichetei, „mai arhitectural”: o linie subțire cu vârf de săgeată spre etichetă și un mic
+   cârlig (buclă) la capătul exterior; cea din dreapta e oglinda celei din stânga. Verdele titlului, 1 px. */
+.rv-point-label::before,
+.rv-point-label::after {
+  content: '';
+  flex: none;
+  width: 44px;
+  height: 12px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='12' viewBox='0 0 44 12' fill='none' stroke='%2362603c' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6H42'/%3E%3Cpath d='M37 2.2 42 6 37 9.8'/%3E%3Cpath d='M9 6C6.5 6 4.6 4.6 4.6 3.2 4.6 1.9 5.8 1.2 6.8 1.7 7.8 2.2 7.6 3.6 6.6 3.8'/%3E%3C/svg%3E") center / contain no-repeat;
+  opacity: 0.85;
+}
+.rv-point-label::after { transform: scaleX(-1); }
+@media (max-width: 768px) {
+  .rv-point-label { gap: 8px; }
+  .rv-point-label::before, .rv-point-label::after { width: 30px; }
+}
+.rv-point-text { display: block; }
+
+/* 2026-11-21, cerut: în încheierea „Rezultatul? …” cuvintele evidențiate și în italic (nuanța rămâne); doar aici */
+.rv-clips p.rv-outro .rv-hl { font-style: italic; }
+/* 2026-11-21, cerut: și în introducerea de sus („La NOMA, proiectele de design…”) cuvintele evidențiate sunt în italic (2 expresii) */
+.rv-clips p.rv-intro .rv-hl { font-style: italic; }
+
+/* 2026-11-21, cerut („titlul iese din card”), telefon: primul rând al titlului era forțat pe un singur rând (`nowrap`, 389 px) într-un card de 313 px, deci ieșea din el.
+   Pe telefon textul curge normal în card (aceeași regulă ca la titlurile lungi de pe desktop). */
+@media (max-width: 640px) {
+  .rv-clips .consult-case-title .consult-case-title-line { display: inline; white-space: normal; }
+}
+
+/* 2026-11-21, cerut, telefon: „spațiu mort” între încheiere și footer (72 px). Aceeași distanță ca între introducerea de sus și primul card (22 px): pagina e echilibrată la ambele capete. */
+@media (max-width: 768px) {
+  .renovare-section.rv-clips { padding-bottom: 22px; }
+}

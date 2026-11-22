@@ -21,7 +21,7 @@
   --accent:         #c4a24a;
   --accent-light:   rgba(196, 162, 74, 0.12);
 
-  --font-display:       'Cormorant Garamond', serif;
+  --font-display:       'Jost', 'Inter', sans-serif;
   --font-contact-body:  'Jost', sans-serif;
 
   --r-sm:   6px;
@@ -104,7 +104,7 @@ textarea::selection {
   padding: 16px 18px 20px;
   box-sizing: border-box;
   box-shadow:
-    0 4px 20px rgba(0, 0, 0, 0.02),
+    0 10px 24px rgba(0, 0, 0, 0.02),
     0 0 0 1px rgba(255, 255, 255, 0.85) inset,
     0 0 0 1px rgba(150, 128, 103, 0.12) inset;
   overflow: visible;
@@ -261,7 +261,7 @@ textarea::selection {
     border-color: rgba(139, 117, 101, 0.22);
     background: rgba(255, 255, 255, 0.9);
     box-shadow:
-      0 3px 10px rgba(0, 0, 0, 0.04),
+      0 2px 8px rgba(0, 0, 0, 0.04),
       0 0 0 1px rgba(255, 255, 255, 0.9);
     transform: translateY(-2px);
   }
@@ -271,7 +271,7 @@ textarea::selection {
     border-color: rgba(139, 117, 101, 0.22);
     background: rgba(255, 255, 255, 0.9);
     box-shadow:
-      0 3px 10px rgba(0, 0, 0, 0.04),
+      0 2px 8px rgba(0, 0, 0, 0.04),
       0 0 0 1px rgba(255, 255, 255, 0.9);
     transform: translateY(-2px);
     transition-delay: 0.1s; /* atingerile de scroll nu aprind efectul */
@@ -284,7 +284,7 @@ textarea::selection {
   background: #ffffff;
   box-shadow:
     0 0 0 3px rgba(196, 162, 74, 0.12),
-    0 4px 12px rgba(0, 0, 0, 0.04);
+    0 4px 14px rgba(0, 0, 0, 0.04);
   transform: none;
   outline: none;
 }
@@ -325,7 +325,7 @@ textarea::selection {
      niciun token deloc. E chiar cauza reală a diferenței de înălțime față
      de homepage (Jost e mai „înalt" ca metrică decât Inter la același
      font-size — 49px vs 45px, măsurat). */
-  font-family: 'Jost', sans-serif !important;
+  font-family: 'Jost', 'Inter', sans-serif !important;
 }
 
 .contact-content__inner .luxury-select-trigger {
@@ -349,7 +349,7 @@ textarea::selection {
 
 .contact-content__inner .noma-phone-wrap input {
   font-size: 16.5px;
-  font-family: 'Jost', sans-serif !important;
+  font-family: 'Jost', 'Inter', sans-serif !important;
 }
 
 /* aceeași înălțime când pachetul E deja selectat (badge-ul înlocuiește
@@ -380,13 +380,13 @@ textarea::selection {
 .form-textarea-modern {
   resize: vertical;
   min-height: 96px;
-  font-family: 'Georgia', serif;
+  font-family: 'Jost', 'Inter', sans-serif;
 }
 
 .form-field-modern--textarea .form-textarea-modern {
   min-height: 96px;
   resize: vertical;
-  font-family: 'Georgia', serif;
+  font-family: 'Jost', 'Inter', sans-serif;
 }
 
 .form-error-message {
@@ -402,149 +402,6 @@ textarea::selection {
 }
 
 
-/* ═══════════════════════════════════════════════════════════════
-   UPLOAD ZONE
-═══════════════════════════════════════════════════════════════ */
-
-.inspiration-upload-area {
-  position: relative;
-  border: 1.5px dashed rgba(196, 162, 74, 0.12);
-  border-radius: 12px;
-  /* mai generos decât fielduri-le de deasupra (49px) — cerut explicit „să
-     nu aibă chiar aceeași dimensiune"; ~64px total cu padding-ul de aici. */
-  padding: 16px 18px;
-  background: rgba(255, 255, 255, 0.2);
-  transition: all 0.3s ease;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  cursor: pointer;
-  outline: none;
-}
-
-.inspiration-upload-area:focus-visible, .inspiration-upload-area--drag {
-  border-color: #8b7565;
-  background: rgba(255, 255, 255, 0.15);
-  transform: translateY(-2px);
-}
-@media (hover: hover) and (pointer: fine) {
-  .inspiration-upload-area:hover {
-    border-color: #8b7565;
-    background: rgba(255, 255, 255, 0.15);
-    transform: translateY(-2px);
-  }
-}
-@media (hover: none) {
-  .inspiration-upload-area:active {
-    border-color: #8b7565;
-    background: rgba(255, 255, 255, 0.15);
-    transform: translateY(-2px);
-    transition-delay: 0.1s; /* atingerile de scroll nu aprind efectul */
-  }
-}
-
-.inspiration-upload-area--drag {
-  box-shadow: 0 0 0 3px rgba(139, 117, 101, 0.12);
-}
-
-.inspiration-upload-inner {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  pointer-events: none;
-}
-
-.inspiration-upload-icon {
-  color: #8b7565;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  opacity: 0.85;
-}
-
-.inspiration-upload-text {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-}
-
-.inspiration-upload-title {
-  font-family: var(--font-contact-body);
-  font-size: 14px;
-  font-weight: 500;
-  color: #8b7565;
-  line-height: 1.2;
-}
-
-.inspiration-upload-sub {
-  font-family: var(--font-contact-body);
-  font-size: 10px;
-  font-weight: 300;
-  color: rgba(139, 117, 101, 0.6);
-  line-height: 1.1;
-  margin-top: 1px;
-}
-
-.inspiration-preview {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 10px;
-}
-
-.inspiration-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  background: rgba(139, 117, 101, 0.1);
-  border: 1px solid rgba(139, 117, 101, 0.22);
-  border-radius: var(--r-full);
-  padding: 3px 9px 3px 4px;
-  font-family: var(--font-contact-body);
-  font-size: 11px;
-  font-weight: 400;
-  color: var(--t-secondary);
-  cursor: default;
-}
-
-.inspiration-chip img {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  object-fit: cover;
-  flex-shrink: 0;
-}
-
-.inspiration-chip-remove {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  border: none;
-  background: rgba(139, 117, 101, 0.1);
-  color: var(--t-secondary);
-  cursor: pointer;
-  margin-left: 2px;
-  transition: background 0.16s ease, color 0.16s ease;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .inspiration-chip-remove:hover {
-    background: rgba(192, 57, 43, 0.2);
-    color: #c0392b;
-  }
-}
-@media (hover: none) {
-  .inspiration-chip-remove:active {
-    background: rgba(192, 57, 43, 0.2);
-    color: #c0392b;
-    transition-delay: 0.1s; /* atingerile de scroll nu aprind efectul */
-  }
-}
 
 
 /* ═══════════════════════════════════════════════════════════════
@@ -579,39 +436,27 @@ textarea::selection {
   min-width: 180px;
   max-width: 50%;
   font-family: var(--font-contact-body);
-  font-size: 13.5px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-size: 13px;
+  font-weight: 500; /* 2026-11-19: arhitectural, Jost fin (era 700) */
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  background: #d9b89b;
+  /* mecanismul butonului din meniul hamburger (buton-navarro.md), ton nisip */
+  background: linear-gradient(#d9bf9f 0%, #9c8160 48%, #826a4d 100%);
   color: #fff;
   border-radius: var(--r-full);
-  border-style: solid;
-  border-width: 1px 1px 3px;
-  border-color: rgba(255, 255, 255, 0.3);
+  border: 0;
   overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   white-space: nowrap;
-  text-shadow:
-    0 0 0px rgba(0, 0, 0, 1),
-    0 0 1px rgba(0, 0, 0, 1),
-    0 0 3px rgba(0, 0, 0, 0.6),
-    0 1px 4px rgba(0, 0, 0, 0.35);
-  /* lumina verde de sub buton (rgba(45,130,80,...)) scoasă — cerut explicit */
+  text-shadow: 0 1px 3px rgba(40, 28, 16, 0.35);
   box-shadow:
-    0 2px 4px rgba(0, 0, 0, 0.05),
-    0 4px 10px rgba(139, 117, 101, 0.15),
-    0 10px 20px rgba(139, 117, 101, 0.12);
+    inset 0 -0.3px 0 1px #d9bf9f,
+    -1px 3px 20px 0 rgba(217, 191, 159, 0.2);
   cursor: pointer;
-  transition:
-    transform   0.6s cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow  0.6s cubic-bezier(0.16, 1, 0.3, 1),
-    text-shadow 0.4s ease-out,
-    background-color 0.4s ease-out,
-    border-color 0.4s ease-out;
+  transition: border-color var(--hv-ease), box-shadow var(--hv-ease);
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
@@ -620,49 +465,21 @@ textarea::selection {
    inel ::after separat peste ea (dădea senzația de "două rămuțe" una
    peste alta) și fără scânteierea ::before care rula continuu, non-stop
    (efect de șablon, deja respins la selectorul de limbă din navbar). */
-@media (hover: hover) and (pointer: fine) {
-  .btn-submit-modern:hover {
-    background-color: #e2c5ae;
-    border-color: rgba(255, 250, 240, 0.85);
-  }
-}
-@media (hover: none) {
-  .btn-submit-modern:active {
-    background-color: #e2c5ae;
-    border-color: rgba(255, 250, 240, 0.85);
-    transition-delay: 0.1s; /* atingerile de scroll nu aprind efectul */
-  }
-}
-
+/* hover = cel din meniul hamburger (index.css, --hv-*): inelul + haloul #ffe4bd; fără ridicare, mărire sau schimbare de fundal */
 @media (hover: hover) and (pointer: fine) {
   .btn-submit-modern:not(:disabled):not(.success):hover {
-    transform: translateY(-4px) scale(1.02);
     box-shadow:
-      0 4px 8px rgba(0, 0, 0, 0.04),
-      0 12px 28px rgba(139, 117, 101, 0.22),
-      0 24px 50px rgba(139, 117, 101, 0.18);
-    text-shadow:
-      0 0 2px rgba(0, 0, 0, 0.8),
-      0 0 8px rgba(255, 255, 255, 0.4);
+      inset 0 -0.3px 0 1px var(--hv-ring),
+      var(--hv-halo);
   }
 }
 @media (hover: none) {
   .btn-submit-modern:not(:disabled):not(.success):active {
-    transform: translateY(-4px) scale(1.02);
     box-shadow:
-      0 4px 8px rgba(0, 0, 0, 0.04),
-      0 12px 28px rgba(139, 117, 101, 0.22),
-      0 24px 50px rgba(139, 117, 101, 0.18);
-    text-shadow:
-      0 0 2px rgba(0, 0, 0, 0.8),
-      0 0 8px rgba(255, 255, 255, 0.4);
+      inset 0 -0.3px 0 1px var(--hv-ring),
+      var(--hv-halo);
     transition-delay: 0.1s; /* atingerile de scroll nu aprind efectul */
   }
-}
-
-.btn-submit-modern:not(:disabled):not(.success):active {
-  transform: translateY(-1px);
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
 }
 
 .btn-submit-modern:disabled {
@@ -673,8 +490,8 @@ textarea::selection {
 .btn-submit-modern.success {
   background: linear-gradient(135deg, #3c8c61 0%, #2f6d4b 100%);
   box-shadow: 
-    0 4px 10px rgba(47, 109, 75, 0.25),
-    0 10px 26px rgba(47, 109, 75, 0.4);
+    0 2px 8px rgba(47, 109, 75, 0.25),
+    0 10px 24px rgba(47, 109, 75, 0.4);
   color: #f5f5f5;
 }
 
@@ -684,7 +501,7 @@ textarea::selection {
   box-shadow:
     0 0 0 1px rgba(252, 244, 233, 0.9),
     0 0 0 3px rgba(139, 106, 77, 0.7),
-    0 10px 26px rgba(77, 63, 50, 0.4);
+    0 10px 24px rgba(77, 63, 50, 0.4);
 }
 
 /* Spinner rotativ pentru butonul de submit — specificity ridicat ca să nu fie suprascris */
@@ -818,16 +635,6 @@ textarea::selection {
   user-select: none;
 }
 
-/* Litera se umple OPAC (filtrul folosește SourceAlpha ca siluetă);
-   culoarea finală o dă feFlood din `color`, iar discreția o dă `opacity`
-   de pe .contact-side__mark. */
-.contact-side__mark text {
-  font-family: var(--font-display);
-  font-weight: 500;
-  font-size: 620px;
-  fill: #000;
-  stroke: none;
-}
 
 /* flex:1 pe listă + flex:1 pe fiecare card → coloana se întinde exact cât
    înălțimea formularului (dat de align-items:stretch pe .contact-layout),
@@ -961,9 +768,6 @@ textarea::selection {
     height: min(88vw, 460px);
   }
 
-  .contact-side__mark text {
-    font-size: min(88vw, 460px);
-  }
 
   .contact-side__list {
     display: grid;
@@ -1102,8 +906,7 @@ textarea:-webkit-autofill {
 
 @media (hover: none) and (pointer: coarse) {
   .form-input-modern:hover,
-  .form-textarea-modern:hover,
-  .inspiration-upload-area:hover {
+  .form-textarea-modern:hover {
     transform: none !important;
   }
 }
@@ -1165,7 +968,7 @@ textarea:-webkit-autofill {
     border-color: rgba(139, 117, 101, 0.22);
     background: rgba(255, 255, 255, 0.9);
     box-shadow:
-      0 3px 10px rgba(0, 0, 0, 0.04),
+      0 2px 8px rgba(0, 0, 0, 0.04),
       0 0 0 1px rgba(255, 255, 255, 0.9);
     transform: translateY(-2px);
   }
@@ -1175,7 +978,7 @@ textarea:-webkit-autofill {
     border-color: rgba(139, 117, 101, 0.22);
     background: rgba(255, 255, 255, 0.9);
     box-shadow:
-      0 3px 10px rgba(0, 0, 0, 0.04),
+      0 2px 8px rgba(0, 0, 0, 0.04),
       0 0 0 1px rgba(255, 255, 255, 0.9);
     transform: translateY(-2px);
     transition-delay: 0.1s; /* atingerile de scroll nu aprind efectul */
@@ -1187,7 +990,7 @@ textarea:-webkit-autofill {
   background: #ffffff;
   box-shadow:
     0 0 0 3px rgba(139, 117, 101, 0.15),
-    0 4px 12px rgba(0, 0, 0, 0.04);
+    0 4px 14px rgba(0, 0, 0, 0.04);
   transform: none;
 }
 
@@ -1337,9 +1140,9 @@ textarea:-webkit-autofill {
   border-radius: 16px !important;
   border: 1px solid rgba(139, 117, 101, 0.18) !important;
   box-shadow:
-    0 4px 6px rgba(58, 47, 39, 0.06),
-    0 12px 32px rgba(58, 47, 39, 0.14),
-    0 32px 64px rgba(58, 47, 39, 0.10) !important;
+    0 2px 8px rgba(58, 47, 39, 0.06),
+    0 10px 24px rgba(58, 47, 39, 0.14),
+    0 20px 40px rgba(58, 47, 39, 0.10) !important;
   background: #f5ede3 !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
@@ -1588,7 +1391,7 @@ textarea:-webkit-autofill {
   background: linear-gradient(135deg, #d4b45f 0%, var(--accent) 100%);
   border-color: var(--accent);
   box-shadow:
-    0 3px 10px rgba(196, 162, 74, 0.35),
+    0 2px 8px rgba(196, 162, 74, 0.35),
     0 0 0 4px rgba(196, 162, 74, 0.1);
 }
 
@@ -1809,7 +1612,7 @@ textarea:-webkit-autofill {
     border-color: rgba(139, 117, 101, 0.22);
     background: rgba(255, 255, 255, 0.9);
     box-shadow:
-      0 3px 10px rgba(0, 0, 0, 0.04),
+      0 2px 8px rgba(0, 0, 0, 0.04),
       0 0 0 1px rgba(255, 255, 255, 0.9);
     transform: translateY(-2px);
   }
@@ -1819,7 +1622,7 @@ textarea:-webkit-autofill {
     border-color: rgba(139, 117, 101, 0.22);
     background: rgba(255, 255, 255, 0.9);
     box-shadow:
-      0 3px 10px rgba(0, 0, 0, 0.04),
+      0 2px 8px rgba(0, 0, 0, 0.04),
       0 0 0 1px rgba(255, 255, 255, 0.9);
     transform: translateY(-2px);
     transition-delay: 0.1s; /* atingerile de scroll nu aprind efectul */
@@ -1831,7 +1634,7 @@ textarea:-webkit-autofill {
   background: #ffffff !important;
   box-shadow:
     0 0 0 3px rgba(196, 162, 74, 0.12),
-    0 4px 12px rgba(0, 0, 0, 0.04) !important;
+    0 4px 14px rgba(0, 0, 0, 0.04) !important;
   transform: none !important;
 }
 
@@ -1868,7 +1671,7 @@ textarea:-webkit-autofill {
   border: 1px solid rgba(196, 162, 74, 0.18);
   border-radius: var(--r-md);
   box-shadow:
-    0 10px 30px rgba(45, 36, 28, 0.12),
+    0 10px 24px rgba(45, 36, 28, 0.12),
     0 1px 3px rgba(0, 0, 0, 0.02);
   z-index: 99999 !important;
   overflow: hidden;
@@ -2014,21 +1817,6 @@ textarea:-webkit-autofill {
   .form-field-modern--textarea .form-textarea-modern {
     min-height: 72px;
   }
-
-  .inspiration-upload-area {
-    /* mai generos decât fielduri-le de deasupra (44px pe mobil) — ~54px */
-    padding: 14px 14px;
-    border-radius: var(--r-sm);
-  }
-
-  .inspiration-upload-icon {
-    width: 24px;
-    height: 24px;
-  }
-
-  .inspiration-upload-inner {
-    gap: 10px;
-  }
   
   .upload-primary-text {
     font-size: 13px;
@@ -2077,7 +1865,7 @@ textarea:-webkit-autofill {
     border: 1px solid rgba(176, 141, 62, 0.5);
     box-shadow:
       0 0 0 3px rgba(196, 162, 74, 0.07),
-      0 6px 18px rgba(74, 58, 43, 0.08);
+      0 4px 14px rgba(74, 58, 43, 0.08);
     -webkit-font-smoothing: antialiased;
   }
 
@@ -2219,4 +2007,119 @@ textarea:-webkit-autofill {
   }
 
   .form-actions-row { margin-top: 4px; }
+}
+
+/* ═══ SPAȚIEREA TITLULUI DE SUS = CA PE HOMEPAGE (2026-10-30, cerut de Vlad: „toate
+   paginile aceleași distanțieri, acasă e super”). Măsurat pe pixeli: homepage are
+   ~59px de la meniu la literele titlului pe desktop și ~47px pe telefon; aici
+   valorile care aduc titlul paginii exact acolo. !important: blocurile vechi de
+   spațiere ale paginii au deja !important în @media. ═══ */
+@media (min-width: 769px) {
+  .contact-header-compact { margin-top: 14px !important; }
+}
+@media (max-width: 768px) {
+  .contact-header-compact { margin-top: -28px !important; } /* 2026-11-05: mai aproape de navbar, titlul la 68px */
+}
+
+/* 5 carduri în coloană, cu telefonul (2026-11-04): la fel ca pe homepage, mai compacte pe desktop,
+   iar pe telefon al cincilea ocupă tot rândul. */
+@media (min-width: 993px) {
+  .contact-side__list {
+    gap: 12px;
+  }
+  .contact-info-card {
+    padding: 13px 20px;
+  }
+  .contact-info-card__value {
+    font-size: 17px;
+    line-height: 1.28;
+  }
+}
+.contact-side .contact-side__list > :last-child {
+  grid-column: 1 / -1;
+}
+
+/* 2026-11-20, cerut: în locul atașării de imagini, o notă încadrată sub câmpul de mesaj. Titlu arhitectural ca titlurile cardurilor
+   (Jost 500, majuscule, spațiere largă), centrat, în ramă pe 2 straturi (alb înăuntru, kaki afară), ca ramele de pe site. Nu e câmp:
+   fără hover, fără cursor. */
+.form-callback-note {
+  margin: 0;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.35);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.95), 0 0 0 2px rgba(124, 122, 78, 0.55);
+  font-family: 'Jost', 'Inter', sans-serif;
+  font-weight: 500;
+  font-size: 13px;
+  line-height: 1.45;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-align: center;
+  color: #62603c;
+  text-wrap: balance;
+}
+
+/* 2026-11-20, cerut: nota fără ramă și scrisul puțin mai mare (13 → 15 px; telefon 14 px) */
+.form-callback-note { padding: 6px 0; font-size: 17px; background: none; box-shadow: none; } /* 15 → 17 px (cerut încă un pic) */
+.home-contact-modern .form-callback-note { background: none; box-shadow: none; }
+@media (max-width: 768px) { .form-callback-note { font-size: 16px; font-weight: 500; } } /* 2026-11-21: ierarhie pe telefon: câmpuri 16 > buton 13 > notă 12,5 > bifă 12 (era 15 px, peste buton) */
+
+/* 2026-11-21, cerut: textul din cardurile din dreapta „prea evidențiat”; același stil ca cardurile de pe homepage (HomeContactForm.css,
+   .home-contact-modern): valori Jost 300 cu spațiere .03em și aceeași mărime, etichete 400 cu spațiere .2em. Culoarea: maro cald în loc de
+   aproape negru (pe homepage e crem pe verde; aici fondul e deschis). */
+.contact-info-card__title { font-weight: 400; letter-spacing: 0.2em; }
+.contact-info-card__value {
+  font-family: 'Jost', 'Inter', sans-serif;
+  font-weight: 300;
+  letter-spacing: 0.03em;
+  font-size: clamp(0.95rem, 1.25vw, 1.15rem);
+  line-height: 1.5;
+  color: #4a3a2b;
+}
+@media (max-width: 768px) {
+  .contact-side .contact-info-card__title { letter-spacing: 0.2em; }
+  .contact-side .contact-info-card__value { font-family: 'Jost', 'Inter', sans-serif; font-weight: 300; font-size: 0.82rem; letter-spacing: 0.01em; line-height: 1.5; }
+}
+
+/* 2026-11-21, cerut („da, la fel”): câmpurile formularului de pe Contact ca pe homepage (HomeContactForm.css, .home-contact-modern):
+   textul-ghid, pachetul ales și bifa cu MAJUSCULE fine distanțate; ce scrie omul rămâne normal (fără majuscule forțate), Jost 300. */
+.contact-section-modern .contact-form-modern input::placeholder,
+.contact-section-modern .contact-form-modern textarea::placeholder,
+.contact-section-modern .luxury-select-trigger__content span,
+.contact-section-modern .selected-package-badge__text,
+.contact-section-modern .form-terms-label {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 300;
+}
+.contact-section-modern .contact-form-modern input,
+.contact-section-modern .contact-form-modern textarea,
+.contact-section-modern .luxury-select-trigger { font-weight: 300; letter-spacing: 0.04em; }
+@media (max-width: 768px) {
+  .contact-section-modern .contact-form-modern input::placeholder,
+  .contact-section-modern .contact-form-modern textarea::placeholder,
+  .contact-section-modern .luxury-select-trigger__content span,
+  .contact-section-modern .form-terms-label { letter-spacing: 0.05em; }
+}
+
+/* ═══ 2026-11-21, cerut („textele din formular nu respectă ierarhia”): aceeași ierarhie ca pe homepage ═══
+   textul câmpurilor și al selectului 16 px (selectul era 16,5) > butonul 14 / 13 px > bifa 13 / 12 px (era 18 / 15, mai mare decât câmpurile);
+   pe telefon eticheta cardurilor (13 px) era egală cu valoarea (13,12 px): acum 11,5 px, ca pe desktop (11 px). */
+.contact-section-modern .contact-form-modern .luxury-select-trigger__content span,
+.contact-section-modern .contact-form-modern .selected-package-badge__text { font-size: 16px; }
+.contact-section-modern .contact-form-modern .form-terms-label { font-size: 13px; line-height: 1.5; }
+.contact-section-modern .btn-submit-modern { font-size: 14px; }
+@media (max-width: 768px) {
+  .contact-section-modern .contact-form-modern .form-terms-label { font-size: 12px; }
+  .contact-section-modern .form-actions-row .btn-submit-modern { font-size: 13px !important; } /* regula de telefon de mai sus are !important (11 px) */
+  .contact-section-modern .contact-side .contact-info-card__title { font-size: 11.5px; }
+}
+
+/* 2026-11-21, cerut, telefon: placeholderele din câmpuri la 13 px (textul scris rămâne 16 px, pragul iOS pentru zoom la focus) */
+@media (max-width: 768px) {
+  .contact-layout__form .form-input-modern::placeholder,
+  .contact-layout__form .form-textarea-modern::placeholder,
+  .contact-layout__form .noma-phone-input::placeholder,
+  .contact-layout__form .noma-phone-wrap input::placeholder { font-size: 13px; }
+  .contact-section-modern .contact-form-modern .luxury-select-trigger__content span { font-size: 13px; }
 }

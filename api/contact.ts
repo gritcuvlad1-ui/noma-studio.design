@@ -2,8 +2,8 @@
    POST /api/contact — trimite mesajul din formularele de contact pe email.
 
    Rulează ca funcție serverless Vercel (folderul `api/` din rădăcină). Trimite
-   prin SMTP (implicit Gmail) către `office@noma.md`; `Reply-To` = emailul
-   vizitatorului, deci „Răspunde” merge direct la client.
+   prin SMTP (implicit Gmail) către `office@noma.md`. Fără email de la vizitator
+   (cerut 2026-11-04): clientul e contactat pe telefon.
 
    Din 2026-10-12 NU mai e legat de Zoho (căsuța `office@noma.md` e a companiei,
    parola ei nu e la noi): trimite dintr-un Gmail cu parolă de APLICAȚIE.
@@ -38,7 +38,6 @@ const SMTP_HOST = process.env.SMTP_HOST || process.env.ZOHO_SMTP_HOST || 'smtp.g
 const SMTP_USER = process.env.SMTP_USER || process.env.ZOHO_SMTP_USER || '';
 const MAIL_TO = process.env.CONTACT_TO || 'office@noma.md';
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_ATTACHMENTS = 5;
 /* Vercel taie corpul cererii la 4.5MB; base64 = ~1.37× fișierul. */
 const MAX_TOTAL_BASE64 = 3_800_000;
@@ -51,13 +50,12 @@ const Attachment = z.object({
 
 const Body = z.object({
   name: z.string().trim().min(2).max(120),
-  email: z.string().trim().max(200).regex(EMAIL_RE),
   phone: z
     .string()
     .trim()
     .max(40)
     .refine((v) => v.replace(/\D/g, '').length >= 8),
-  message: z.string().trim().min(10).max(5000),
+  message: z.string().trim().max(5000), /* opțional (2026-11-20) */
   terms: z.literal(true),
   package: z.string().trim().max(200).optional().default(''),
   lang: z.enum(['ro', 'ru', 'en']).catch('ro'),
@@ -143,16 +141,15 @@ export default async function handler(req: Req, res: Res) {
   const name = oneLine(d.name);
   const lines = [
     `Nume: ${name}`,
-    `Email: ${d.email}`,
     `Telefon: ${oneLine(d.phone)}`,
-    d.package ? `Pachet / curs selectat: ${oneLine(d.package)}` : '',
+    d.package ? `Pachet selectat: ${oneLine(d.package)}` : '',
     `Limba site-ului: ${LANG_LABEL[d.lang]}`,
     d.page ? `Pagina: ${oneLine(d.page)}` : '',
     files.length ? `Poze atașate: ${files.length}` : '',
     d.skipped.length ? `Poze care n-au putut fi atașate: ${d.skipped.map(oneLine).join(', ')}` : '',
     '',
     'Mesaj:',
-    d.message,
+    d.message || '(fără comentariu)',
   ].filter((l, i, arr) => l !== '' || arr[i - 1] !== '');
   const text = lines.join('\n');
   const html =
@@ -172,7 +169,6 @@ export default async function handler(req: Req, res: Res) {
     await transporter.sendMail({
       from: { name: 'Site noma.md', address: SMTP_USER },
       to: MAIL_TO,
-      replyTo: { name, address: d.email },
       subject: `Mesaj nou de pe noma.md: ${name}`.slice(0, 150),
       text,
       html,

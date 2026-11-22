@@ -12,8 +12,8 @@
   /* crem deschis pt. panoul de date + fade-ul de sub poză — mai deschis
      decât --c-sandy-bg (cremul de fundal al site-ului), cerut explicit */
   --c-sandy-card-cream: #efe6d1;
-  --font-display:    'Cormorant Garamond', serif;
-  --font-body:       'Inter', sans-serif;
+  --font-display:    'Jost', 'Inter', sans-serif;
+  --font-body:       'Jost', 'Inter', sans-serif;
 }
 
 .portofoliu {
@@ -112,6 +112,10 @@
   background: rgb(178, 148, 118);
   border-radius: 16px;
   overflow: hidden;
+  /* 2026-11-05: într-un rând, cardul cu descriere pe un rând era întins la înălțimea vecinului și
+     lăsa jos o bandă cafenie (fundalul ramei); panoul crem umple acum tot restul cardului */
+  display: flex;
+  flex-direction: column;
   /* FĂRĂ `border` — rama trăiește ca `inset 0 0 0 1px` pe ::before (vezi
      nota de acolo). Un `border` real + `border-radius` se subțiază vizibil
      în arcele colțurilor pe WebKit (raportat: „la margini unde e rotunjit
@@ -217,6 +221,11 @@
 }
 
 .project-info {
+  flex: 1 1 auto;
+  /* acoperă 2px din poză: la poziții fracționare, marginea pozei ieșea ca o linie fină (măsurat cadru cu cadru, 11-05) */
+  position: relative;
+  z-index: 6;
+  margin-top: -2px;
   padding: 24px 32px;
   /* crem deschis, nu --c-sandy-surface (era aproape alb) — cerut explicit */
   background: var(--c-sandy-card-cream);
@@ -231,9 +240,11 @@
 }
 
 .project-name {
-  font-family: var(--font-display);
-  font-size: clamp(1.45rem, 2.6vw, 2.1rem);
-  font-weight: 500;
+  font-family: 'Jost', 'Inter', sans-serif; /* 2026-11-19: titlu arhitectural */
+  font-size: clamp(1.05rem, 1.7vw, 1.35rem);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
   color: var(--c-sandy-dark);
 }
 
@@ -260,7 +271,7 @@
   /* auriu mai cald/adânc, din aceeași familie ca .project-description */
   color: #a3803c;
   font-family: var(--font-body);
-  font-style: italic;
+  font-style: normal;
   font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.12em;
@@ -268,17 +279,9 @@
   margin-bottom: 12px;
 }
 
-.meta-dot {
-  width: 3px;
-  height: 3px;
-  background-color: #a3803c;
-  border-radius: 50%;
-  opacity: 0.5;
-}
-
 .project-description {
   font-family: var(--font-body);
-  font-style: italic;
+  font-style: normal;
   /* cald, din familia --c-sandy-gold/--c-sandy-dark — mai potrivit tonului
      paginii decât gri-maro plat */
   color: #8a6a45;
@@ -338,8 +341,10 @@
     .project-slider { height: 320px; }
     .project-info { padding: 16px 20px; }
     .project-header { flex-wrap: wrap; gap: 6px; }
-    .project-name { font-size: 1.3rem; }
+    .project-name { font-size: 1.1rem; }
     .project-card { border-radius: 12px; }
+    /* 2026-11-21, cerut: textul din card pe aceeași aliniere ca pe desktop (stânga). Ierarhie: nume 17,6 px > locație 11,5 px. */
+    .portofoliu .project-meta { font-size: 0.72rem; }
     /* Hide description on mobile */
     .portofoliu .project-description { display: none; }
   }
@@ -383,4 +388,108 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .project-card--intro { animation: none; }
+}
+
+/* ═══ SPAȚIEREA TITLULUI DE SUS = CA PE HOMEPAGE (2026-10-30, cerut de Vlad: „toate
+   paginile aceleași distanțieri, acasă e super”). Măsurat pe pixeli: homepage are
+   ~59px de la meniu la literele titlului pe desktop și ~47px pe telefon; aici
+   valorile care aduc titlul paginii exact acolo. !important: blocurile vechi de
+   spațiere ale paginii au deja !important în @media. ═══ */
+/* + mai puțin gol între titlu și primul proiect (era ~67px, acum ~48 ca pe homepage) */
+@media (min-width: 769px) {
+  .portofoliu .portofoliu-hero { padding-top: 114px !important; padding-bottom: 1px !important; }
+}
+@media (max-width: 768px) {
+  /* 2026-11-05, cerut: conținutul mai aproape de navbar pe telefon (logoul a devenit mai mic); titlul la 68px de sus */
+.portofoliu .portofoliu-hero { padding-top: 68px !important; padding-bottom: 0 !important; }
+  .portofoliu .projects-section { padding-top: 0 !important; }   /* gol titlu → primul proiect ~32px, ca pe homepage */
+}
+
+
+/* 2026-11-11: subtitlurile de grup („Apartamente și case”, „Spații comerciale”) deasupra grilelor */
+.portfolio-subhead { padding: 8px 24px 28px; }
+.portfolio-subhead .editorial-title { font-size: clamp(1.2rem, 2vw, 1.6rem); }
+.portfolio-subhead--next { padding-top: clamp(56px, 9vh, 96px); }
+/* un singur card (Pegas): centrat, cât o coloană din grilă */
+@media (min-width: 901px) {
+  .projects-grid--few > :only-child {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc((100% - clamp(40px, 6vh, 80px)) / 2);
+  }
+}
+@media (max-width: 768px) {
+  .portfolio-subhead { padding: 4px 16px 18px; }
+  .portfolio-subhead--next { padding-top: 40px; }
+}
+
+/* Trimitere spre cealaltă categorie, sub listă (2026-11-16): text italic în tonul subtitlurilor, doar culoarea se schimbă la hover */
+.portfolio-other {
+  margin: 56px 0 0;
+  text-align: center;
+}
+.portfolio-other a {
+  font-family: 'Jost', 'Inter', sans-serif;
+  font-style: normal;
+  font-size: clamp(1.05rem, 1.5vw, 1.25rem);
+  color: rgba(61, 43, 31, 0.78);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(61, 43, 31, 0.28);
+  padding-bottom: 2px;
+  transition: color 0.4s ease, border-color 0.4s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .portfolio-other a:hover { color: #3d2b1f; border-color: rgba(61, 43, 31, 0.6); }
+}
+@media (hover: none) {
+  .portfolio-other a:active { color: #3d2b1f; border-color: rgba(61, 43, 31, 0.6); transition-delay: 0.1s; }
+}
+
+/* fără subtitlu sub H1 (2026-11-16): lista începe direct sub titlul paginii */
+.portofoliu .projects-section .container > .projects-grid:first-child { margin-top: 20px; }
+@media (max-width: 768px) {
+  .portofoliu .projects-section .container > .projects-grid:first-child { margin-top: 8px; }
+}
+
+/* 2026-11-21: textul de sub titlul paginii de proiecte (vezi Portofoliu.tsx) */
+.portfolio-intro {
+  max-width: 1000px;
+  margin: clamp(22px, 2.7vw, 38px) auto 6px; /* 2026-11-21, cerut: mai departe de titlu (24 → ~40 px), mai aproape de carduri (60 → ~37 px) */
+  text-align: center;
+}
+.portfolio-intro__lead {
+  margin: 0;
+  font-family: 'Jost', 'Inter', sans-serif;
+  font-weight: 400;
+  font-size: 13px;
+  letter-spacing: 0.28em;
+  padding-left: 0.28em; /* compensează spațierea de după ultima literă, ca rândul să fie centrat optic */
+  text-transform: uppercase;
+  color: #a3803c; /* auriul locațiilor de pe carduri */
+}
+.portfolio-intro__dots {
+  display: block;
+  width: 4px;
+  height: 4px;
+  margin: 9px auto 10px; /* 2026-11-21, cerut: spații mai mici (era 16 / 18 px) */
+  border-radius: 50%;
+  background: rgba(163, 128, 60, 0.75);
+  box-shadow: -12px 0 0 rgba(163, 128, 60, 0.75), 12px 0 0 rgba(163, 128, 60, 0.75);
+}
+.portfolio-intro__text {
+  margin: 0;
+  font-family: 'Jost', 'Inter', sans-serif;
+  font-weight: 300;
+  font-size: clamp(22px, 2.1vw, 29px); /* 2026-11-21, cerut: același element ca introducerea de pe /renovare (`p.rv-intro`), deci aceeași mărime (era 16–19 px) */
+  line-height: 1.6;
+  letter-spacing: 0.005em;
+  color: #4a3a2b;
+  text-wrap: pretty;
+}
+@media (max-width: 768px) {
+  .portfolio-intro { padding: 0 4px; margin: 8px auto 24px; }
+  .portofoliu .section-header-luxury { margin-bottom: 8px; } /* 2026-11-21, cerut, telefon: textul mai aproape de titlu (38 → 24 px) și mai departe de carduri (8 → 24 px): echilibrat, 24 / 24 */
+  .portfolio-intro__lead { font-size: 11px; letter-spacing: 0.22em; padding-left: 0.22em; }
+  .portfolio-intro__dots { margin: 7px auto 8px; }
+  .portfolio-intro__text { font-size: 16.5px; line-height: 1.6; } /* = p.rv-intro de pe /renovare, telefon */
 }

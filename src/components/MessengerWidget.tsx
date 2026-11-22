@@ -241,6 +241,19 @@ const MessengerWidget = () => {
           </a>
         ))}
       </div>
+
+      {/* 2026-11-11, cerut: „Nr. de telefon” scris rotunjit, în cerc, în jurul norișorului. Inelul e verde de sticlă ca butonul; textul e pe un traseu circular
+          (textPath) și duce la apel. Dispare lin când se deschide widgetul. */}
+      <a className="noma-number-ring" href="tel:+37362167165" rel="nofollow" aria-label={`${t.messenger.phonePill}: +373 62 167 165`}>
+        <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+          <defs>
+            <path id="noma-ring-path" d="M14.96 60.05A36.45 36.45 0 1 1 85.04 60.05" />
+          </defs>
+          <text className="noma-number-ring__text">
+            <textPath href="#noma-ring-path" startOffset="50%" textAnchor="middle">{t.messenger.phonePill.toUpperCase()}</textPath>
+          </text>
+        </svg>
+      </a>
     </div>
   );
 };

@@ -88,7 +88,7 @@ button {
   backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--noma-border-soft);
   box-shadow:
-    0 4px 20px rgba(0, 0, 0, 0.25),
+    0 10px 24px rgba(0, 0, 0, 0.25),
     inset 0 1px 0 rgba(255, 255, 255, 0.06);
   /* NO transform here — avoids creating a stacking context that traps burger z-index */
   backface-visibility: hidden;
@@ -126,7 +126,7 @@ button {
 /* La scroll navbar-ul PĂSTREAZĂ aceeași nuanță (fără schimbare de fundal) */
 .noma-header.scrolled {
   box-shadow:
-    0 14px 36px rgba(28, 20, 16, 0.32),
+    0 20px 40px rgba(28, 20, 16, 0.32),
     inset 0 1px 0 rgba(255, 255, 255, 0.10);
   border-color: rgba(255, 255, 255, 0.1);
 }
@@ -217,7 +217,7 @@ button {
 }
 
 .brand-name {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: 'Jost', 'Inter', sans-serif;
   font-size: clamp(1.8rem, 3.8vw, 2.7rem);
   font-weight: 500;
   letter-spacing: 0.26em;
@@ -285,7 +285,7 @@ button {
 
 .nav-links-desktop a {
   position: relative;
-  font-family: 'Jost', sans-serif;
+  font-family: 'Jost', 'Inter', sans-serif;
   font-size: clamp(0.78rem, 1vw, 0.88rem);
   font-weight: 400;
   letter-spacing: 0.16em;
@@ -297,34 +297,6 @@ button {
     color 0.4s cubic-bezier(0.16, 1, 0.3, 1),
     transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
     text-shadow 0.4s ease;
-  backface-visibility: hidden;
-}
-
-/* `will-change` mutat pe hover — erau CINCI linkuri, fiecare cu un strat GPU
-   permanent, în bara fixă care se recompune la fiecare cadru de scroll
-   (vezi nota de la .nav-brand a). */
-@media (hover: hover) {
-  .nav-links-desktop a:hover {
-    will-change: transform;
-  }
-}
-
-.nav-links-desktop a::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  bottom: -5px;
-  width: 0;
-  height: 1.5px;
-  background: linear-gradient(
-    90deg,
-    rgba(255, 228, 189, 0),
-    #ffe4bd,
-    rgba(255, 228, 189, 0)
-  );
-  border-radius: 999px;
-  opacity: 0.95;
-  transition: width 0.28s var(--noma-ease);
 }
 
 @media (hover: hover) {
@@ -332,10 +304,6 @@ button {
     color: #ffffff;
     transform: translateY(-2px);
     text-shadow: 0 0 10px rgba(255, 228, 189, 0.4);
-  }
-
-  .nav-links-desktop a:hover::after {
-    width: 100%;
   }
 }
 
@@ -354,7 +322,7 @@ button {
   border-radius: 6px;
   background: rgba(255, 249, 240, 0.07);
   color: rgba(255, 249, 240, 0.88);
-  font-family: 'Jost', sans-serif;
+  font-family: 'Jost', 'Inter', sans-serif;
   font-size: 0.76rem;
   font-weight: 400;
   letter-spacing: 0.1em;
@@ -372,11 +340,6 @@ button {
     transform 0.3s var(--noma-ease);
 }
 
-.lang-toggle:active {
-  transform: scale(0.94) translateZ(0);
-  -webkit-transform: scale(0.94) translateZ(0);
-}
-
 /* Rama existentă se aprinde direct în auriu — fără banda de lumină care
    "mătura" butonul (efect de șablon generic, cerut explicit să dispară). */
 @media (hover: hover) {
@@ -387,7 +350,7 @@ button {
     transform: translateY(-1px) translateZ(0);
     box-shadow:
       0 0 0 1px rgba(255, 228, 189, 0.12),
-      0 6px 18px rgba(255, 214, 165, 0.18),
+      0 4px 14px rgba(255, 214, 165, 0.18),
       0 0 22px rgba(255, 224, 180, 0.14);
   }
 
@@ -426,7 +389,7 @@ button {
   border: 1px solid rgba(255, 249, 240, 0.12);
   border-radius: 8px;
   box-shadow:
-    0 12px 36px rgba(0, 0, 0, 0.4),
+    0 20px 40px rgba(0, 0, 0, 0.4),
     0 2px 8px rgba(0, 0, 0, 0.25);
   overflow: hidden;
   will-change: transform, opacity;
@@ -455,7 +418,7 @@ button {
   border: 0;
   background: transparent;
   color: rgba(255, 249, 240, 0.82);
-  font-family: 'Jost', sans-serif;
+  font-family: 'Jost', 'Inter', sans-serif;
   font-size: 0.8rem;
   font-weight: 400;
   letter-spacing: 0.06em;
@@ -468,19 +431,8 @@ button {
     padding-left 0.35s var(--noma-ease);
   text-align: left;
 }
+/* bara aurie verticală din stânga SCOASĂ (2026-10-29: „arată generic”) */
 
-/* Bară aurie verticală care crește din stânga (accent NOMA) */
-.lang-option::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 50%;
-  width: 2px;
-  height: 0;
-  background: linear-gradient(180deg, transparent, var(--noma-accent-gold), transparent);
-  transform: translateY(-50%);
-  transition: height 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-}
 
 @media (hover: hover) and (pointer: fine) {
   .lang-option:hover {
@@ -508,17 +460,6 @@ button {
   }
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .lang-option:hover::before {
-    height: 60%;
-  }
-}
-@media (hover: none) {
-  .lang-option:active::before {
-    height: 60%;
-    transition-delay: 0.1s; /* atingerile de scroll nu aprind efectul */
-  }
-}
 
 /* Limba selectată rămâne vizibil "mai luminată" tot timpul (nu doar la
    hover) — un glow discret, aceeași direcție (dinspre stânga) ca la hover. */
@@ -532,9 +473,6 @@ button {
   );
 }
 
-.lang-option.active::before {
-  height: 60%;
-}
 
 /* Hover peste limba deja selectată → și mai luminoasă, rămâne aurie (nu
    albă, ca la restul opțiunilor). */
@@ -583,8 +521,6 @@ button {
 }
 
 .burger-btn:active {
-  transform: scale(0.92) translate3d(0, 0, 0);
-  -webkit-transform: scale(0.92) translate3d(0, 0, 0);
   background: rgba(255, 232, 191, 0.15);
 }
 
@@ -837,7 +773,7 @@ button {
    spațiere 0.3em + „Design" italic, auriu, lipit, cu aceeași strălucire. */
 .overlay-brand {
   display: block;
-  font-family: 'Cormorant Garamond', serif;
+  font-family: 'Jost', 'Inter', sans-serif;
   font-size: clamp(2rem, 5.2vw, 2.8rem);
   line-height: 1;
   letter-spacing: 0.3em;
@@ -855,8 +791,18 @@ button {
   transition-delay: 0.04s;
 }
 
+/* 2026-11-21, cerut: în meniul hamburger numele „noma” din logo (desenul vectorial, cu „design” luminat), nu text tastat */
+.overlay-brand { display: flex; justify-content: center; }
+.overlay-brand-logo {
+  display: block;
+  height: clamp(36px, 10vw, 48px);
+  width: auto;
+  color: var(--noma-overlay-text-strong);
+  --nl-design-fill: #76714f; /* „design” în verdele site-ului (2026-11-21, cerut): fondul secțiunii „Despre noi” de pe homepage; ~3,6:1 pe fondul meniului, ok la litere mari */
+}
+
 .overlay-brand-design {
-  font-style: italic;
+  font-style: normal;
   font-weight: 400;
   letter-spacing: 0; /* anulează tracking-ul lat moștenit de la .overlay-brand */
   color: var(--noma-accent-gold-soft);
@@ -901,9 +847,10 @@ button {
 .overlay-location {
   display: block;
   margin-top: 0.6rem;
-  font-family: 'Jost', sans-serif;
+  font-family: 'Jost', 'Inter', sans-serif;
   font-size: clamp(0.72rem, 2vw, 0.82rem);
   font-weight: 300;
+  text-transform: uppercase; /* 2026-11-19: arhitectural, ca linkurile din meniu */
   letter-spacing: 0.28em;
   color: var(--noma-overlay-text-soft);
   opacity: 0.35;
@@ -923,7 +870,8 @@ button {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: clamp(1.1rem, 3vh, 1.8rem);
+  --nav-gap: clamp(1.1rem, 3vh, 1.8rem);
+  gap: var(--nav-gap);
   padding: 0.8rem 0;
   margin: 1.5rem 0 0 0; /* Adăugat margin-top pentru a împinge tot blocul (și linia de sus) mai jos */
   width: 100%;
@@ -960,7 +908,7 @@ button {
 }
 
 .overlay-nav .nav-link {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: 'Jost', 'Inter', sans-serif;
   font-size: clamp(1.15rem, 3.5vw, 1.35rem);
   font-weight: 300;
   letter-spacing: 0.25em;
@@ -1018,8 +966,12 @@ button {
   transition-delay: 0.275s;
 }
 
-.nav-overlay.active .nav-separator:last-child {
+.nav-overlay.active .overlay-nav .nav-link:nth-child(8) {
   transition-delay: 0.31s;
+}
+
+.nav-overlay.active .nav-separator:last-child {
+  transition-delay: 0.345s;
 }
 
 .overlay-cta {
@@ -1039,7 +991,7 @@ button {
 }
 
 .overlay-cta p {
-  font-family: 'Jost', sans-serif;
+  font-family: 'Jost', 'Inter', sans-serif;
   font-size: clamp(0.85rem, 2.4vw, 0.95rem);
   font-weight: 400;
   letter-spacing: 0.28em;
@@ -1062,25 +1014,26 @@ button {
   line-height: 1.35;
   min-width: 200px;
   max-width: 100%;
-  padding: 15px 38px;
-  background: #bda27e;
+  padding: 17px 38px; /* +2px sus/jos: rama nu mai e border (era 1px sus + 3px jos) */
+  /* 2026-11-09, cerut („și la meniul hamburger”): mecanismul navarro, vezi design-premium/references/buton-navarro.md.
+     FĂRĂ border; gradient cu vârful în culoarea ramei (#d9bf9f), 48% mijloc #9c8160, jos #826a4d; rama = inset 0 -.3px 0 1px. */
+  background: linear-gradient(#d9bf9f 0%, #9c8160 48%, #826a4d 100%);
   color: #fff;
+  text-shadow: 0 1px 3px rgba(40, 28, 16, 0.35);
   border-radius: 999px;
-  font-family: 'Jost', sans-serif;
+  font-family: 'Jost', 'Inter', sans-serif;
   font-weight: 700;
   font-size: 14px;
   text-transform: uppercase;
   letter-spacing: 0.1em;
   text-decoration: none;
-  border-style: solid;
-  border-width: 1px 1px 3px;
-  border-color: rgba(255, 255, 255, 0.28);
-  box-shadow: 0 4px 12px rgba(139, 117, 101, 0.2);
+  border: 0;
+  box-shadow:
+    inset 0 -0.3px 0 1px #d9bf9f,
+    -1px 3px 20px 0 rgba(217, 191, 159, 0.2);
   position: relative;
   z-index: 1;
-  transition:
-    background-color 0.3s ease,
-    box-shadow 0.3s ease;
+  transition: box-shadow var(--hv-ease);
 }
 
 .overlay-cta .btn-submit-modern > * {
@@ -1088,10 +1041,11 @@ button {
   z-index: 1;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .overlay-cta .btn-submit-modern:hover {
-    background: #cbb18b;
-    box-shadow: 0 6px 18px rgba(139, 117, 101, 0.3);
+    box-shadow:
+      inset 0 -0.3px 0 1px var(--hv-ring),
+      var(--hv-halo);
   }
 }
 
@@ -1147,7 +1101,7 @@ button {
     background: #a68d71;
     color: #fff;
     transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(139, 117, 101, 0.3);
+    box-shadow: 0 10px 24px rgba(139, 117, 101, 0.3);
   }
 }
 
@@ -1181,22 +1135,21 @@ button {
 
   .nav-overlay.active .overlay-nav .nav-link:active {
     color: #ffffff;
-    transform: scale(0.96) translate3d(0, -1px, 0);
-    -webkit-transform: scale(0.96) translate3d(0, -1px, 0);
     text-shadow: 0 0 15px rgba(255, 228, 189, 0.4);
-    transition: transform 0.1s ease, color 0.1s ease;
+    transition: color 0.1s ease;
   }
 
   .nav-overlay.active .overlay-cta-btn:active {
-    transform: scale(0.97);
     background: #a68d71;
-    transition: transform 0.15s ease, background-color 0.15s ease;
+    transition: background-color 0.15s ease;
   }
 
   .nav-overlay.active .overlay-cta .btn-submit-modern:active {
-    transform: scale(0.97);
-    background: #a68d71;
-    transition: transform 0.15s ease, background-color 0.15s ease;
+    box-shadow:
+      inset 0 -0.3px 0 1px var(--hv-ring),
+      var(--hv-halo);
+    transition: box-shadow var(--hv-ease);
+    transition-delay: 0.1s;
   }
 }
 
@@ -1229,6 +1182,12 @@ button {
 
   .nav-center-right {
     display: flex !important;
+  }
+
+  /* 2026-11-10, raportat de Vlad: „RO” stătea cu ~4,3 px mai jos decât linkurile (butonul de 36 px e centrat în bară, textul
+     linkurilor stă mai sus în cutia lor). Linia de bază a lui „RO” = a linkurilor, măsurat pe pixeli la 1100/1440/1920. */
+  .nav-center-right .lang-toggle {
+    top: -4.3px;
   }
 }
 
@@ -1316,7 +1275,7 @@ button {
     width: auto;
     max-width: 90vw;
     min-width: 220px;
-    padding: 1rem 2.4rem;
+    padding: 1.125rem 2.4rem;
     font-size: 0.82rem;
     letter-spacing: 0.08em;
     white-space: normal;
@@ -1352,7 +1311,8 @@ button {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: clamp(0.9rem, 2.8vh, 1.5rem);
+    --nav-gap: clamp(0.9rem, 2.8vh, 1.5rem);
+    gap: var(--nav-gap);
     padding: 0;
   }
 
@@ -1378,7 +1338,7 @@ button {
   .overlay-cta-btn,
   .overlay-cta .btn-submit-modern {
     min-width: 180px;
-    padding: 0.7rem 1.8rem;
+    padding: 0.825rem 1.8rem;
     font-size: 0.66rem;
     white-space: normal;
     line-height: 1.4;
@@ -1395,7 +1355,7 @@ button {
   .overlay-cta-btn,
   .overlay-cta .btn-submit-modern {
     min-width: 170px;
-    padding: 0.65rem 1.6rem;
+    padding: 0.775rem 1.6rem;
     font-size: 0.62rem;
     white-space: normal;
     line-height: 1.4;
@@ -1412,7 +1372,8 @@ button {
   }
 
   .overlay-nav {
-    gap: 0.55rem;
+    --nav-gap: 0.55rem;
+    gap: var(--nav-gap);
   }
 
   .overlay-nav .nav-link {
@@ -1425,9 +1386,1128 @@ button {
 
   .overlay-cta-btn,
   .overlay-cta .btn-submit-modern {
-    padding: 0.6rem 1.5rem;
+    padding: 0.725rem 1.5rem;
     font-size: 0.7rem;
     white-space: normal;
     line-height: 1.4;
   }
 }
+
+/* ═══ NAVBAR „LOGO LA MIJLOC” (2026-10-30, cerut de Vlad după polyart.design) ═══
+   Pe desktop: [linkuri stânga] [LOGO] [linkuri dreapta ........ limba]. Logo-ul vine din
+   poza trimisă de el (/brand/noma-logo.webp, alb pe transparent), fontul linkurilor
+   rămâne Jost cu spațiere largă. Pe ≤992px rămâne bara clasică: logo stânga, burger dreapta. */
+@media (min-width: 993px) {
+  .nav-container {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 0;
+  }
+  .nav-links-left {
+    justify-self: end;
+    padding-right: clamp(2rem, 4vw, 4.5rem);
+    gap: clamp(1.6rem, 2.8vw, 3rem);
+  }
+  .nav-center-right {
+    display: flex !important;
+    margin-left: 0;          /* regula de bază are margin-left:auto, care împingea grupul în dreapta */
+    width: 100%;
+    justify-content: space-between;
+    align-items: center;
+    padding-left: clamp(2rem, 4vw, 4.5rem);
+    padding-right: 1rem;
+    gap: 1.5rem;
+  }
+  .nav-links-right {
+    gap: clamp(1.6rem, 2.8vw, 3rem);
+  }
+}
+.brand-logo {
+  display: block;
+  height: 40px;   /* doar „noma”, mai mare (2026-10-30): ~179px lățime pe desktop */
+  width: auto;
+  aspect-ratio: 121 / 27;
+  color: #fff;
+  overflow: visible;
+}
+@media (max-width: 992px) {
+  .brand-logo { height: 30px; }
+}
+/* 2026-11-05, cerut: pe telefon logoul mai mic (30 → 24px înălțime, ~107px lățime; reperul lor: 23px) */
+@media (max-width: 768px) {
+  /* 2026-11-18, cerut: pe telefon bara (logo, limba, hamburger) puțin mai jos față de marginea de sus: +6 px peste zona sigură */
+  .noma-header { padding-top: calc(env(safe-area-inset-top) + 6px); }
+  .brand-logo { height: 24px; }
+  /* limba și hamburgerul pe aceeași linie cu logoul (măsurat: logo la 20px, ele la 24px de sus) */
+  .noma-header .lang-switcher,
+  .noma-header .burger-btn {
+    position: relative;
+    top: -4px;
+  }
+}
+
+/* ═══ HOMEPAGE: BARĂ TRANSPARENTĂ + STICLĂ ca butonul plutitor de pe /curs, FĂRĂ ramă ═══
+   (2026-10-30, cerut de Vlad: „efectul de sticlă cum avem la butonul de pe /curs, dar fără
+   rămuță și cu fade frumos unde se termină blurul”; respinse: fum negru, pete cu picături,
+   pastilă cu ramă). Cât sliderul pe tot ecranul stă sub bară (`.home-clear`, pusă din
+   Navbar.tsx), bara nu mai are fundal, iar în spatele logo-ului, al fiecărui link, al limbii
+   și al burger-ului stă o placă de sticlă cu rețeta din `.cl-float-cta` (CursLanding.css):
+   punct specular sus-stânga, reflexie diagonală cu curbură, văl subțire, `backdrop-filter:
+   blur + saturate + brightness + contrast` (refracție, nu doar ceață). FĂRĂ ramă, bordură
+   sau umbră de contur: marginea se topește printr-o mască eliptică, deci blurul dispare
+   treptat în poză. */
+/* 2026-10-31 (cerut: „la scroll și peste tot în site să avem acest navbar”): bara e
+   transparentă și adaptivă PE TOATE PAGINILE și la orice scroll (`.nav-adaptive`, mereu
+   pusă din Navbar.tsx). `.home-clear` a rămas doar pentru coborârea conținutului barei
+   cât stă peste sliderul de pe homepage. Bara maro veche: în git, înainte de 2026-10-31. */
+.noma-header.nav-adaptive {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-bottom-color: transparent;
+  box-shadow: none;
+}
+.noma-header.nav-adaptive::before {
+  display: none; /* extensia de overscroll n-are rost fără fundal */
+}
+
+/* Sticla stă DOAR sub fiecare link / logo / buton (respins 10-30: pe grup se întindea în pete late
+   și „migra" între linkuri). Rețeta valorilor e cea de pe navarro.ro. */
+.nav-links-desktop a,
+.nav-brand a,
+.lang-toggle,
+.burger-btn {
+  position: relative;
+  isolation: isolate;
+}
+.nav-links-desktop a::before,
+.nav-brand a::before,
+.lang-toggle::before,
+.burger-btn::before {
+  content: '';
+  position: absolute;
+  inset: -16px -26px;
+  z-index: -1;
+  /* 2026-10-30: rețeta EXACTĂ de pe navarro.ro (versiunea mobilă, dată de Vlad), valoare cu
+     valoare: văl negru 20%, blur 9px, saturate 200%, mască radială closest-side
+     (#000 0-42%, .42 la 72%, 0 la 100%), apariție 1s ease-in-out. Fără reflexii, fără ramă. */
+  /* 2026-11-04: valorile de sticlă scoase. Nu se aprindea nicăieri (opacitate 0), dar ținea câte un
+     backdrop-filter sub fiecare link, deasupra sliderului animat. Rămâne doar zona de apăsare. */
+  pointer-events: none;
+}
+/* Peste slider sticla de dedesubt e oprită: nu merge cu amestecul „difference” de mai
+   jos (ar ieși pete deschise). */
+
+/* ═══ NAVBAR ADAPTIV peste slider (2026-10-31, după productionportugal.com) ═══
+   Principiul lor: `mix-blend-mode: difference` pe tot header-ul (strat fix = grup
+   propriu, deci pe header, nu pe linkuri), text alb ⇒ pe ecran iese |alb − poză|:
+   deschis pe zone închise, nuanțat după poză, „transparent”. Pe zone deschise ieșea
+   gri-albăstrui, greu de citit; Vlad le vrea verzi. utils/heroTone.ts citește culoarea
+   medie a pozei sub fiecare link/logo/buton: pe deschis pune `data-tone="light"` și
+   `--tone-ink` = poza − kaki, deci prin același amestec pe ecran iese kaki-ul NOMA
+   #62603c, tot cu textura pozei în el. Opacitatea lor: .82 în repaus, 1 la hover
+   (pe verde 1 mereu, pentru lizibilitate). Culorile de hover devin alb pur.
+   Amestecul rămâne și cu lista de limbi deschisă (lista e în același stil, mai jos). */
+.noma-header.nav-adaptive {
+  mix-blend-mode: difference;
+}
+.noma-header.nav-adaptive .nav-links-desktop a {
+  color: #fff;
+  opacity: 0.82;
+  text-shadow: none;
+  transition:
+    color 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.noma-header.nav-adaptive .brand-logo,
+.noma-header.nav-adaptive .lang-toggle,
+.noma-header.nav-adaptive .lang-toggle .lang-chevron {
+  color: #fff;
+  transition: color 0.6s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.6s ease;
+}
+.noma-header.nav-adaptive .burger-line {
+  background: #fff;
+  transition: background 0.6s ease;
+}
+/* verde pe zone deschise */
+.noma-header.nav-adaptive .nav-links-desktop a[data-tone='light'] {
+  color: var(--tone-ink, #fff);
+  opacity: 1;
+}
+.noma-header.nav-adaptive .nav-brand a[data-tone='light'] .brand-logo,
+.noma-header.nav-adaptive .lang-toggle[data-tone='light'],
+.noma-header.nav-adaptive .lang-toggle[data-tone='light'] .lang-chevron {
+  color: var(--tone-ink, #fff);
+}
+.noma-header.nav-adaptive .lang-toggle[data-tone='light'] {
+  border-color: var(--tone-ink, rgba(255, 249, 240, 0.22));
+}
+.noma-header.nav-adaptive:not(.nav-open) .burger-btn[data-tone='light'] .burger-line {
+  background: var(--tone-ink, #fff);
+}
+@media (hover: hover) and (pointer: fine) {
+  .noma-header.nav-adaptive .nav-links-desktop a:hover {
+    color: #fff;
+    opacity: 1;
+    text-shadow: none;
+  }
+  .noma-header.nav-adaptive .nav-links-desktop a[data-tone='light']:hover {
+    color: var(--tone-ink, #fff);
+  }
+  .noma-header.nav-adaptive .lang-toggle:hover,
+  .noma-header.nav-adaptive .lang-toggle:hover .lang-chevron {
+    color: #fff;
+  }
+  .noma-header.nav-adaptive .lang-toggle[data-tone='light']:hover,
+  .noma-header.nav-adaptive .lang-toggle[data-tone='light']:hover .lang-chevron {
+    color: var(--tone-ink, #fff);
+  }
+}
+@media (hover: none) {
+  .noma-header.nav-adaptive .nav-links-desktop a:active {
+    opacity: 1;
+    transition-delay: 0.1s;
+  }
+}
+
+/* Lista de limbi peste slider, în același stil (2026-10-31, cerut): fără cutia maro, fără
+   separatoare și fără auriu; doar textul, scris ca linkurile, sub același amestec, deci tot
+   alb pe închis / verde pe deschis (`.lang-option` e citită și ea de utils/heroTone.ts).
+   Limba aleasă: opacitate 1 și ușor mai groasă; celelalte .82 → 1 la hover. */
+/* chenarul listei = chenarul butonului RO (1px, colțuri 6px; 4px/5px pe tabletă/telefon),
+   cu aceeași culoare adaptivă: verde pe zone deschise, alb-transparent pe închise */
+.noma-header.nav-adaptive .lang-dropdown {
+  background: transparent;
+  border: 1px solid rgba(255, 249, 240, 0.22);
+  border-radius: 6px;
+  box-shadow: none;
+  min-width: 0;
+  padding: 4px 0;
+  transition: border-color 0.6s ease;
+}
+.noma-header.nav-adaptive .lang-dropdown[data-tone='light'] {
+  border-color: var(--tone-ink, rgba(255, 249, 240, 0.22));
+}
+@media (max-width: 992px) {
+  .noma-header.nav-adaptive .nav-center-right .lang-dropdown { border-radius: 4px; }
+}
+@media (max-width: 768px) {
+  .noma-header.nav-adaptive .nav-center-right .lang-dropdown { border-radius: 5px; }
+}
+.noma-header.nav-adaptive .lang-option,
+.noma-header.nav-adaptive .lang-option.active {
+  /* centrate în chenar (11-02, cerut; înainte la dreapta, cu padding 18/14 ⇒ 19–27px
+     stânga contra 15px dreapta). Măsurat după: literele la ±0.1px de centru. */
+  justify-content: center;
+  padding: 7px 16px;
+  background: transparent;
+  border-top: 0;
+  color: #fff;
+  opacity: 0.82;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-align: center;
+  transition: color 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.noma-header.nav-adaptive .lang-option.active {
+  opacity: 1;
+  font-weight: 500;
+}
+.noma-header.nav-adaptive .lang-option[data-tone='light'] {
+  color: var(--tone-ink, #fff);
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .noma-header.nav-adaptive .lang-option:hover,
+  .noma-header.nav-adaptive .lang-option.active:hover {
+    background: transparent;
+    color: #fff;
+    opacity: 1;
+    padding-left: 16px;
+  }
+  .noma-header.nav-adaptive .lang-option[data-tone='light']:hover {
+    color: var(--tone-ink, #fff);
+  }
+}
+@media (hover: none) {
+  .noma-header.nav-adaptive .lang-option:active,
+  .noma-header.nav-adaptive .lang-option.active:active {
+    background: transparent;
+    opacity: 1;
+    padding-left: 16px;
+    transition-delay: 0.1s;
+  }
+}
+
+.nav-brand a { display: block; }
+.nav-brand a::before { inset: -20px -36px; }
+.lang-toggle::before, .burger-btn::before { inset: -14px -20px; }
+
+/* Pe homepage, cât bara e transparentă peste poză, logo-ul și linkurile coboară
+   (2026-10-30, cerut: „mai coborâte”, ca la polyart.design). Coboară DOAR conținutul
+   (`top`, nu `transform`, ca să nu creeze strat nou în bara fixă); la trecerea pe
+   bara cafenie revine lin la locul lui. Pe celelalte pagini bara e neschimbată. */
+.nav-container {
+  position: relative;
+  top: 0;
+  transition: top 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.noma-header.home-clear .nav-container {
+  top: 22px;
+}
+@media (max-width: 992px) {
+  .noma-header.home-clear .nav-container {
+    top: 10px;
+  }
+}
+
+
+/* ═══ LOGO „DANSEAZĂ” la hover (2026-10-31, cerut de Vlad după productionportugal.com) ═══
+   Valorile lor: fiecare literă urcă și se înclină −5° în 0.28s (power2.inOut), revine în
+   0.58s (power3.out), pivot la 50% / 75% din literă, pornire eșalonată după poziția literei
+   (0.3s pe toată lățimea). Săritura: 3.8px pe un logo de 152px = 2.5% din lățime ⇒ 3 unități
+   în desenul nostru (viewBox 121). Clasa `.nl-dance` o pune Navbar.tsx la hover/focus și o
+   scoate după 1.2s; cât e pusă, un nou hover nu repornește (ca `!motion.isActive()` la ei). */
+.nl-letter {
+  transform-box: fill-box;
+  transform-origin: 50% 75%;
+}
+.nl-dance .nl-letter {
+  animation: nl-hop 0.86s var(--d, 0s) both;
+}
+@keyframes nl-hop {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    animation-timing-function: cubic-bezier(0.455, 0.03, 0.515, 0.955);
+  }
+  32.56% {
+    transform: translateY(-3px) rotate(-5deg);
+    animation-timing-function: cubic-bezier(0.215, 0.61, 0.355, 1);
+  }
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nl-dance .nl-letter {
+    animation: none;
+  }
+}
+
+/* ═══ LITERE CU RAMĂ în navbar (2026-10-31, cerut: „ca la VEZI PROIECTUL, litere desenate
+   cu ramcuță, maxim lizibil”; ales: tot navbarul, adică toate linkurile + RO + lista) ═══
+   Aceleași litere ca eticheta cursorului de pe slider și „Înainte/După” de pe /servicii:
+   Cormorant Garamond 600, majuscule, corp crem #f6eddc, contur kaki #62603c desenat SUB
+   umplere (`paint-order: stroke fill`), deci se citesc singure pe orice fundal.
+   Amestecul „difference” e OPRIT: ar fi inversat și rama, și crema. Logo-ul și burgerul
+   (fără ramă) păstrează adaptarea, acum cu culoare plină: kaki pe zone deschise, crem pe
+   zone închise (`data-tone` din utils/heroTone.ts). Blocurile de mai sus cu --tone-ink
+   rămân doar ca istoric al variantei cu amestec; regulile de aici le suprascriu. */
+.noma-header.nav-adaptive {
+  mix-blend-mode: normal;
+}
+.noma-header.nav-adaptive .nav-links-desktop a,
+.noma-header.nav-adaptive .nav-links-desktop a[data-tone],
+.noma-header.nav-adaptive .lang-toggle,
+.noma-header.nav-adaptive .lang-toggle[data-tone],
+.noma-header.nav-adaptive .lang-option,
+.noma-header.nav-adaptive .lang-option.active,
+.noma-header.nav-adaptive .lang-option[data-tone] {
+  font-family: 'Jost', 'Inter', sans-serif;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: #f6eddc;
+  -webkit-text-stroke: 0.8px #62603c; /* = rama finală, ca primul cadru (înainte de citirea tonului) să nu fie mai gros */
+  paint-order: stroke fill;
+  text-shadow: none;
+  opacity: 1;
+}
+.noma-header.nav-adaptive .nav-links-desktop a,
+.noma-header.nav-adaptive .nav-links-desktop a[data-tone] {
+  font-size: clamp(0.92rem, 1.12vw, 1.04rem);
+  letter-spacing: 0.08em;
+}
+.noma-header.nav-adaptive .lang-toggle,
+.noma-header.nav-adaptive .lang-toggle[data-tone] {
+  font-size: 0.86rem;
+  letter-spacing: 0.08em;
+  border-color: rgba(98, 96, 60, 0.85);
+  background: rgba(246, 237, 220, 0.12);
+}
+.noma-header.nav-adaptive .lang-toggle .lang-chevron,
+.noma-header.nav-adaptive .lang-toggle[data-tone] .lang-chevron {
+  color: #62603c;
+}
+.noma-header.nav-adaptive .lang-option,
+.noma-header.nav-adaptive .lang-option.active,
+.noma-header.nav-adaptive .lang-option[data-tone] {
+  font-size: 0.92rem;
+  letter-spacing: 0.08em;
+}
+.noma-header.nav-adaptive .lang-dropdown,
+.noma-header.nav-adaptive .lang-dropdown[data-tone] {
+  border-color: rgba(98, 96, 60, 0.85);
+  background: rgba(246, 237, 220, 0.12);
+}
+@media (hover: hover) and (pointer: fine) {
+  .noma-header.nav-adaptive .nav-links-desktop a:hover,
+  .noma-header.nav-adaptive .nav-links-desktop a[data-tone]:hover,
+  .noma-header.nav-adaptive .lang-option:hover,
+  .noma-header.nav-adaptive .lang-option[data-tone]:hover,
+  .noma-header.nav-adaptive .lang-toggle:hover,
+  .noma-header.nav-adaptive .lang-toggle[data-tone]:hover {
+    color: #fffaf2;
+    opacity: 1;
+  }
+  .noma-header.nav-adaptive .lang-toggle:hover .lang-chevron,
+  .noma-header.nav-adaptive .lang-toggle[data-tone]:hover .lang-chevron {
+    color: #62603c;
+  }
+}
+/* logo + burger: culoare plină după ton */
+.noma-header.nav-adaptive .brand-logo,
+.noma-header.nav-adaptive .nav-brand a[data-tone] .brand-logo {
+  color: #f6eddc;
+}
+.noma-header.nav-adaptive .nav-brand a[data-tone='light'] .brand-logo {
+  color: #62603c;
+}
+.noma-header.nav-adaptive:not(.nav-open) .burger-line,
+.noma-header.nav-adaptive:not(.nav-open) .burger-btn[data-tone] .burger-line {
+  background: #f6eddc;
+}
+.noma-header.nav-adaptive:not(.nav-open) .burger-btn[data-tone='light'] .burger-line {
+  background: #62603c;
+}
+/* Pe fond deschis (bejul paginilor, pereți) corpul crem se pierdea și rămânea doar conturul:
+   acolo literele sunt kaki simplu, fără ramă (măsurat 10-31 pe /servicii). */
+.noma-header.nav-adaptive .nav-links-desktop a[data-tone='light'],
+.noma-header.nav-adaptive .lang-toggle[data-tone='light'],
+.noma-header.nav-adaptive .lang-option[data-tone='light'] {
+  color: #62603c;
+  /* FĂRĂ ramă pe fond deschis (10-31: conturul crem de 1.6px arăta ca un bej gros în jurul
+     literelor kaki, „se vede urât”): kaki simplu. Lățimea 0 + culoarea kaki, ca în
+     trecerea de 0.6s rama să se topească în literă, nu să clipească. */
+  -webkit-text-stroke-width: 0;
+  -webkit-text-stroke-color: #62603c;
+}
+@media (hover: hover) and (pointer: fine) {
+  .noma-header.nav-adaptive .nav-links-desktop a[data-tone='light']:hover,
+  .noma-header.nav-adaptive .lang-option[data-tone='light']:hover,
+  .noma-header.nav-adaptive .lang-toggle[data-tone='light']:hover {
+    color: #4f4d2f;
+  }
+}
+/* „Uneori se îngroașă rama” (raportat 10-31): la schimbarea tonului, corpul trecea în 0.6s,
+   iar conturul instant ⇒ câteva zecimi de secundă corp kaki + contur kaki = literă groasă.
+   Acum corpul și conturul trec împreună (aceeași durată și curbă). */
+.noma-header.nav-adaptive .nav-links-desktop a,
+.noma-header.nav-adaptive .lang-toggle,
+.noma-header.nav-adaptive .lang-option {
+  transition:
+    color 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    -webkit-text-stroke-color 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.6s ease,
+    transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ═══ UN SINGUR TON + RAMĂ SUBȚIRE (2026-10-31, cerut: „avem nevoie de ramcuță, dar
+   subțire-subțire; fond deschis bej ⇒ toate linkurile verzi cu ramcuță bej; fond închis ⇒
+   text bej cu ramcuță verde; toate linkurile într-o culoare, nu haotic”) ═══
+   Tonul e pus pe header (`data-nav-tone`, majoritatea elementelor, Navbar.tsx), nu pe
+   fiecare link; regulile de aici le bat pe cele per-element de mai sus. Rama: 1px cu
+   `paint-order: stroke fill`, deci se vede doar ~0.4px în afara literei (0.8px; era 1.6px).
+   Logo-ul are aceeași ramă, desenată de un filtru SVG (NomaLogo.tsx, --logo-outline). */
+.noma-header.nav-adaptive[data-nav-tone] .nav-links-desktop a,
+.noma-header.nav-adaptive[data-nav-tone] .nav-links-desktop a[data-tone],
+.noma-header.nav-adaptive[data-nav-tone] .lang-toggle,
+.noma-header.nav-adaptive[data-nav-tone] .lang-toggle[data-tone],
+.noma-header.nav-adaptive[data-nav-tone] .lang-option,
+.noma-header.nav-adaptive[data-nav-tone] .lang-option[data-tone] {
+  color: #f6eddc;
+  /* 0.8px (cu paint-order se vede ~0.4px în afara literei): „foarte subțire și fină” */
+  -webkit-text-stroke-width: 0.8px;
+  -webkit-text-stroke-color: #62603c;
+}
+.noma-header.nav-adaptive[data-nav-tone='light'] .nav-links-desktop a,
+.noma-header.nav-adaptive[data-nav-tone='light'] .nav-links-desktop a[data-tone],
+.noma-header.nav-adaptive[data-nav-tone='light'] .lang-toggle,
+.noma-header.nav-adaptive[data-nav-tone='light'] .lang-toggle[data-tone],
+.noma-header.nav-adaptive[data-nav-tone='light'] .lang-option,
+.noma-header.nav-adaptive[data-nav-tone='light'] .lang-option[data-tone] {
+  color: #62603c;
+  -webkit-text-stroke-color: #f6eddc;
+}
+@media (hover: hover) and (pointer: fine) {
+  .noma-header.nav-adaptive[data-nav-tone] .nav-links-desktop a[data-tone]:hover,
+  .noma-header.nav-adaptive[data-nav-tone] .lang-option[data-tone]:hover,
+  .noma-header.nav-adaptive[data-nav-tone] .lang-toggle[data-tone]:hover {
+    color: #fffaf2;
+  }
+  .noma-header.nav-adaptive[data-nav-tone='light'] .nav-links-desktop a[data-tone]:hover,
+  .noma-header.nav-adaptive[data-nav-tone='light'] .lang-option[data-tone]:hover,
+  .noma-header.nav-adaptive[data-nav-tone='light'] .lang-toggle[data-tone]:hover {
+    color: #4f4d2f;
+  }
+}
+/* logo, burger, chenarele RO / listei: același ton pentru toate */
+.noma-header.nav-adaptive[data-nav-tone] .brand-logo,
+.noma-header.nav-adaptive[data-nav-tone] .nav-brand a[data-tone] .brand-logo {
+  color: #f6eddc;
+}
+.noma-header.nav-adaptive[data-nav-tone='light'] .brand-logo,
+.noma-header.nav-adaptive[data-nav-tone='light'] .nav-brand a[data-tone] .brand-logo {
+  color: #62603c;
+}
+.noma-header.nav-adaptive[data-nav-tone]:not(.nav-open) .burger-line,
+.noma-header.nav-adaptive[data-nav-tone]:not(.nav-open) .burger-btn[data-tone] .burger-line {
+  background: #f6eddc;
+}
+.noma-header.nav-adaptive[data-nav-tone='light']:not(.nav-open) .burger-line,
+.noma-header.nav-adaptive[data-nav-tone='light']:not(.nav-open) .burger-btn[data-tone] .burger-line {
+  background: #62603c;
+}
+.noma-header.nav-adaptive[data-nav-tone] .lang-toggle[data-tone],
+.noma-header.nav-adaptive[data-nav-tone] .lang-dropdown[data-tone] {
+  border-color: rgba(246, 237, 220, 0.75);
+}
+.noma-header.nav-adaptive[data-nav-tone='light'] .lang-toggle[data-tone],
+.noma-header.nav-adaptive[data-nav-tone='light'] .lang-dropdown[data-tone] {
+  border-color: rgba(98, 96, 60, 0.85);
+}
+.noma-header.nav-adaptive[data-nav-tone] .lang-toggle[data-tone] .lang-chevron {
+  color: currentColor;
+}
+.noma-header.nav-adaptive[data-nav-tone] .brand-logo,
+.noma-header.nav-adaptive[data-nav-tone] .burger-line {
+  transition: color 0.6s cubic-bezier(0.22, 1, 0.36, 1), background 0.6s ease;
+}
+
+/* rama logo-ului (filtrul din NomaLogo.tsx): opusul culorii logo-ului, ca la linkuri */
+.nl-flood {
+  flood-color: var(--logo-outline, transparent);
+}
+.noma-header.nav-adaptive[data-nav-tone] .brand-logo {
+  --logo-outline: #62603c;
+}
+.noma-header.nav-adaptive[data-nav-tone='light'] .brand-logo {
+  --logo-outline: #f6eddc;
+}
+/* „Când se face în verde, rama pare foarte groasă” (10-31): corpul (bej→verde) și rama
+   (verde→bej) treceau simultan în 0.6s ⇒ la jumătate aveau AMBELE aceeași culoare
+   intermediară = literă îngroșată. Acum rama nu mai trece prin culori: la schimbarea
+   tonului dispare (lățime 0), corpul își schimbă culoarea, iar rama nouă crește înapoi
+   la 0.8px după ce corpul a ajuns (două animații cu nume diferite, ca să repornească la
+   fiecare schimbare de `data-nav-tone`). */
+.noma-header.nav-adaptive[data-nav-tone] .nav-links-desktop a[data-tone],
+.noma-header.nav-adaptive[data-nav-tone] .lang-toggle[data-tone],
+.noma-header.nav-adaptive[data-nav-tone] .lang-option[data-tone] {
+  transition:
+    color 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.6s ease,
+    transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+/* Animația rulează DOAR cât header-ul are `data-ring-swap` (1s după o schimbare reală de
+   ton, Navbar.tsx). Fără gard pornea și la încărcare și la fiecare deschidere a listei de
+   limbi (elemente noi) ⇒ rama apărea abia după ~0.6s (raportat 11-02). */
+.noma-header.nav-adaptive[data-nav-tone][data-ring-swap] .nav-links-desktop a[data-tone],
+.noma-header.nav-adaptive[data-nav-tone][data-ring-swap] .lang-toggle[data-tone],
+.noma-header.nav-adaptive[data-nav-tone][data-ring-swap] .lang-option[data-tone] {
+  animation: nav-ring-dark 1s ease both;
+}
+.noma-header.nav-adaptive[data-nav-tone='light'][data-ring-swap] .nav-links-desktop a[data-tone],
+.noma-header.nav-adaptive[data-nav-tone='light'][data-ring-swap] .lang-toggle[data-tone],
+.noma-header.nav-adaptive[data-nav-tone='light'][data-ring-swap] .lang-option[data-tone] {
+  animation-name: nav-ring-light;
+}
+/* Primul ton după încărcare se pune fără tranziție (altfel pe paginile deschise literele
+   treceau 0.6s din bej în verde, cu rama deja inversată = literă groasă). */
+.noma-header.nav-adaptive:not([data-tone-ready]) :is(.nav-links-desktop a, .lang-toggle, .lang-option, .brand-logo, .burger-line) {
+  transition: none !important;
+}
+@keyframes nav-ring-dark {
+  0%, 60% { -webkit-text-stroke-width: 0; }
+  100% { -webkit-text-stroke-width: 0.8px; }
+}
+@keyframes nav-ring-light {
+  0%, 60% { -webkit-text-stroke-width: 0; }
+  100% { -webkit-text-stroke-width: 0.8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .noma-header.nav-adaptive[data-nav-tone] .nav-links-desktop a[data-tone],
+  .noma-header.nav-adaptive[data-nav-tone] .lang-toggle[data-tone],
+  .noma-header.nav-adaptive[data-nav-tone] .lang-option[data-tone] {
+    animation: none;
+  }
+}
+
+/* ═══ BUTONUL RO: hover lin, ca săgețile sliderului (2026-11-02, cerut: „are un efect urât,
+   nu se mișcă lin”) ═══
+   Măsurat cadru cu cadru: la hover umbra aurie veche (glow, din paleta de dinainte) apărea
+   INSTANT (box-shadow nu era în tranziție), iar butonul urca 1px cu textul cu tot prin pași
+   de sub-pixel; fondul și rama nu se schimbau. Acum: fără urcare și fără glow, doar fondul
+   (.12→.2) și rama (.75→.95) se aprind în 0.6s, aceeași curbă ca restul navbarului. */
+.noma-header.nav-adaptive .lang-toggle,
+.noma-header.nav-adaptive[data-nav-tone] .lang-toggle[data-tone] {
+  transition:
+    color 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: var(--ro-ring, none);
+}
+@media (hover: hover) and (pointer: fine) {
+  .noma-header.nav-adaptive .lang-toggle:hover,
+  .noma-header.nav-adaptive .lang-toggle[data-tone]:hover {
+    transform: none;
+    box-shadow: var(--ro-ring, none);
+  }
+  /* aprinderea bej doar pe tonul închis (peste slider); pe fond deschis rama e verde */
+  .noma-header.nav-adaptive:not([data-nav-tone='light']) .lang-toggle:hover,
+  .noma-header.nav-adaptive:not([data-nav-tone='light']) .lang-toggle[data-tone]:hover {
+    background-color: rgba(246, 237, 220, 0.2);
+    border-color: rgba(246, 237, 220, 0.95);
+  }
+}
+@media (hover: none) {
+  .noma-header.nav-adaptive .lang-toggle:active,
+  .noma-header.nav-adaptive .lang-toggle[data-tone]:active {
+    transform: none;
+    box-shadow: var(--ro-ring, none);
+    transition-delay: 0.1s;
+  }
+  .noma-header.nav-adaptive:not([data-nav-tone='light']) .lang-toggle:active,
+  .noma-header.nav-adaptive:not([data-nav-tone='light']) .lang-toggle[data-tone]:active {
+    background-color: rgba(246, 237, 220, 0.2);
+    border-color: rgba(246, 237, 220, 0.95);
+    transition-delay: 0.1s;
+  }
+}
+
+/* Ramă pe 2 straturi (2026-11-02, ales B: „bej + verde”): rama bej de 1px + un inel verde
+   fin în afară, ca literele (corp bej, ramă verde) și ca ierarhia NOMA (ramă pe 2 straturi).
+   Pe perete deschis o ține verdele, pe lemn închis bejul. Doar pe tonul închis: pe fond
+   deschis rama butonului e deja verde. Lista de limbi = același chenar ca butonul. */
+.noma-header.nav-adaptive:not([data-nav-tone='light']) .lang-toggle,
+.noma-header.nav-adaptive:not([data-nav-tone='light']) .lang-dropdown {
+  --ro-ring: 0 0 0 1px rgba(98, 96, 60, 0.9);
+}
+.noma-header.nav-adaptive:not([data-nav-tone='light']) .lang-dropdown,
+.noma-header.nav-adaptive:not([data-nav-tone='light']) .lang-dropdown[data-tone] {
+  box-shadow: var(--ro-ring);
+}
+
+/* ═══ Dropdown „Servicii” (2026-11-04): Proiecte / Renovare ═══
+   Aceleași clase ca lista de limbi (.lang-dropdown / .lang-option), deci chenarul și tonul
+   adaptiv vin gratis; aici doar poziția și deschiderea la hover/focus. Rămâne în DOM (vizibilitate, nu display), ca utils/heroTone.ts
+   să-i poată citi tonul. */
+.nav-has-sub { position: relative; }
+.nav-has-sub::after {            /* punte invizibilă peste golul de 8px, ca meniul să nu se închidă în drum spre el */
+  content: '';
+  position: absolute;
+  left: 0; right: 0; top: 100%;
+  height: 14px;
+}
+.nav-links-desktop .nav-sub-dropdown {
+  top: calc(100% + 12px);
+  left: 50%;
+  right: auto;
+  translate: -50% 0;
+  min-width: 150px;
+  animation: none;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.28s var(--noma-ease), visibility 0s linear 0.28s;
+}
+.nav-links-desktop .nav-sub-dropdown a.lang-option {
+  display: flex;
+  text-decoration: none;
+  white-space: nowrap;
+}
+@media (hover: hover) and (pointer: fine) {
+  .nav-has-sub:hover .nav-sub-dropdown,
+  .nav-has-sub:focus-within .nav-sub-dropdown {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition-delay: 0s;
+  }
+}
+
+/* ═══ Hover pe linkurile din bară (2026-11-04, cerut de Vlad) ═══
+   Mișcarea stă în useNavActionMotion.ts (curbele de pe giordanobetti.com, timpi scurtați la .6s);
+   aici e doar poziția de repaus, din care pornește. Culorile, ale noastre: pătrățica ia culoarea
+   textului tonului curent; scrisul din ea e kaki închis sau crem.
+   Repausul (2026-11-04, cerut: „ca la titlurile de la proiecte, maxim lizibil”, alb fumuriu):
+   principiile titlului din slider (HeroProjectSlider.module.css): culoare plină fără ramă și
+   voal închis sub text. Voalul stă în sliderul de pe homepage (.overlay, sus); pe fond deschis
+   nu se poate alb, deci scrisul e kaki închis, tot fără ramă.
+   Marginile negative țin linkurile exact unde erau, deși pătrățica are spațiu în jurul textului. */
+/* 2026-11-17, cerut de 2 ori: pătrățica de hover „mai de sticlă, cu colțuri rotunjite, premium”, apoi „mai bej sticla și scrisul verde,
+   aceleași principii ca la hover-ul de dinainte”. Principiile vechi rămân: pătrățica ia culoarea textului tonului curent, scrisul
+   din ea e culoarea opusă (kaki/verde închis `#4f4d2f` sau crem). Nou: sticlă (rețeta sticla.css: culoare 62% opacă + blur 10px +
+   saturație), inel fin 1px + reflexie sus, colțuri 10px. Pe ton închis (hero cu poză): sticlă BEJ + scris verde kaki. Pe ton deschis:
+   sticlă kaki + scris crem. Mișcarea (useNavActionMotion.ts) a rămas neschimbată. */
+.noma-header {
+  --nav-act-square: color-mix(in srgb, #f6eddc 64%, transparent);
+  --nav-act-ink: #4f4d2f;
+  --nav-act-text: #efece6;
+  --nav-act-ring: rgba(255, 246, 228, 0.7);
+  --nav-act-shine: rgba(255, 255, 255, 0.55);
+  --nav-act-radius: 10px;
+}
+.noma-header.nav-adaptive[data-nav-tone='light'] {
+  --nav-act-square: color-mix(in srgb, #4f4d2f 66%, transparent);
+  --nav-act-ink: #f6eddc;
+  --nav-act-text: #4f4d2f;
+  --nav-act-ring: rgba(79, 77, 47, 0.55);
+  --nav-act-shine: rgba(255, 255, 255, 0.3);
+}
+.nav-links-desktop > li > a.nav-act {
+  display: inline-block;
+  opacity: 1;
+}
+.nav-act-wrap {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--nav-act-radius);
+  margin: -0.3em -0.34em -0.3em -0.5em;
+  padding: 0.3em 0.34em 0.3em 0.5em;
+  -webkit-text-stroke-width: 0;
+}
+.nav-act-rel,
+.nav-act-abs,
+.nav-act-abs-text {
+  display: block;
+}
+.nav-act-rel {
+  color: var(--nav-act-text);
+  transition: color 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.nav-act-abs {
+  position: absolute;
+  inset: 0;
+  padding: inherit;
+  background: var(--nav-act-square);
+  -webkit-backdrop-filter: blur(10px) saturate(180%);
+  backdrop-filter: blur(10px) saturate(180%);
+  border-radius: var(--nav-act-radius);
+  box-shadow: inset 0 0 0 1px var(--nav-act-ring), inset 0 1px 0 var(--nav-act-shine);
+  color: var(--nav-act-ink);
+  -webkit-text-stroke-width: 0;
+  transform: translateY(160%) scale(0.2);
+}
+.nav-act-abs-text {
+  transform: translateY(160%);
+}
+@media (hover: hover) and (pointer: fine) {
+  .nav-links-desktop > li > a.nav-act:hover {
+    transform: none;
+    text-shadow: none;
+  }
+}
+/* Până citește tonul fundalului (primul cadru): rama veche, ca linkul să se vadă pe orice
+   fundal; după citire, fără trecere de culoare, ca să nu clipească alb pe paginile deschise. */
+.noma-header.nav-adaptive:not([data-nav-tone]) .nav-act-wrap {
+  -webkit-text-stroke-width: 0.8px;
+}
+.noma-header.nav-adaptive:not([data-tone-ready]) .nav-act-rel {
+  transition: none !important;
+}
+
+/* Butonul RO: aceeași piesă. Aici pătrățica umple tot butonul (se raportează la el, nu la text),
+   deci orice padding are pe tabletă sau telefon rămâne bun; textul urcă mai sus (-200%) ca să iasă
+   din cutia mai înaltă. */
+.lang-toggle.nav-act {
+  overflow: hidden;
+}
+.lang-toggle.nav-act .nav-act-wrap {
+  position: static;
+  overflow: visible;
+  margin: 0;
+  padding: 0;
+}
+.lang-toggle.nav-act .nav-act-wrap {
+  display: contents;
+  gap: inherit; /* spațiul dintre RO și săgeată vine de la buton, care îl schimbă pe tabletă și telefon */
+}
+.lang-toggle.nav-act .nav-act-rel {
+  display: inline-flex;
+  align-items: center;
+  gap: inherit;
+}
+.lang-toggle.nav-act .nav-act-abs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: inherit;
+  gap: inherit;
+}
+.lang-toggle.nav-act .nav-act-abs-text {
+  display: inline-flex;
+  align-items: center;
+  gap: inherit;
+}
+.noma-header.nav-adaptive[data-nav-tone] .lang-toggle .nav-act-wrap .lang-chevron,
+.noma-header.nav-adaptive[data-nav-tone] .lang-toggle[data-tone] .nav-act-wrap .lang-chevron {
+  color: inherit;
+}
+@media (hover: hover) and (pointer: fine) {
+  .noma-header.nav-adaptive[data-nav-tone] .lang-toggle:hover .nav-act-wrap .lang-chevron,
+  .noma-header.nav-adaptive[data-nav-tone] .lang-toggle[data-tone]:hover .nav-act-wrap .lang-chevron {
+    color: inherit;
+  }
+}
+
+/* Meniurile de sub Servicii și RO (2026-11-04, cerut: apar mai lent, iar la hover culoarea rămâne
+   aceeași și apare doar o umbră lină sub litere). Stilul stă pe `.nav-opt`, nu pe rând: rândul
+   are reguli de ton mai vechi și rama animată, care nu ajung la un copil cu valori proprii.
+   Rândul nu mai taie ce iese din el, ca umbra să nu aibă margine dreaptă între rânduri. */
+.noma-header {
+  --nav-opt-shadow: 0 1px 3px rgba(28, 22, 16, 0.6), 0 0 14px rgba(28, 22, 16, 0.75);
+}
+.noma-header.nav-adaptive[data-nav-tone='light'] {
+  --nav-opt-shadow: 0 1px 2px rgba(79, 77, 47, 0.3), 0 0 12px rgba(79, 77, 47, 0.5);
+}
+.noma-header.nav-adaptive .lang-option {
+  overflow: visible;
+}
+.nav-opt {
+  color: var(--nav-act-text);
+  -webkit-text-stroke-width: 0;
+  transition:
+    color 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    text-shadow 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .lang-option:hover .nav-opt {
+    text-shadow: var(--nav-opt-shadow);
+  }
+  .nav-links-desktop .nav-sub-dropdown a.lang-option:hover {
+    transform: none;
+    text-shadow: none;
+  }
+}
+.lang-option:focus-visible .nav-opt {
+  text-shadow: var(--nav-opt-shadow);
+}
+@media (hover: none) {
+  .lang-option:active .nav-opt {
+    text-shadow: var(--nav-opt-shadow);
+    transition-delay: 0.1s;
+  }
+}
+.noma-header.nav-adaptive:not([data-tone-ready]) .nav-opt {
+  transition: none;
+}
+/* Lista de limbi se deschide ca meniul Servicii: stă în DOM, ascunsă, și apare lin la hover sau,
+   pe atingere, când butonul pune `.is-open`. */
+.lang-switcher .lang-dropdown {
+  animation: none;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.28s var(--noma-ease), visibility 0s linear 0.28s;
+}
+.lang-switcher.is-open .lang-dropdown {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.8s ease-in-out, visibility 0s;
+}
+@media (hover: hover) and (pointer: fine) {
+  .nav-has-sub:hover .nav-sub-dropdown,
+  .nav-has-sub:focus-within .nav-sub-dropdown,
+  .lang-switcher:hover .lang-dropdown,
+  .lang-switcher:focus-within .lang-dropdown {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: opacity 0.8s ease-in-out, visibility 0s;
+  }
+  .lang-switcher:hover .lang-chevron,
+  .lang-switcher:focus-within .lang-chevron {
+    transform: rotate(180deg);
+  }
+}
+
+/* Butonul RO fără ramă și fără fond (2026-11-04, cerut), ca linkurile de lângă el; la hover apare
+   doar pătrățica. Rama rămâne transparentă, nu scoasă, ca butonul să nu-și schimbe mărimea.
+   Inelul verde (--ro-ring) rămâne doar pe chenarul listei de limbi. */
+.noma-header.nav-adaptive .lang-switcher .lang-toggle.nav-act,
+.noma-header.nav-adaptive[data-nav-tone] .lang-switcher .lang-toggle.nav-act,
+.noma-header.nav-adaptive[data-nav-tone] .lang-switcher .lang-toggle.nav-act[data-tone],
+.noma-header.nav-adaptive[data-nav-tone] .lang-switcher .lang-toggle.nav-act:hover,
+.noma-header.nav-adaptive[data-nav-tone] .lang-switcher .lang-toggle.nav-act[data-tone]:hover,
+.noma-header.nav-adaptive[data-nav-tone] .lang-switcher .lang-toggle.nav-act:active,
+.noma-header.nav-adaptive[data-nav-tone] .lang-switcher .lang-toggle.nav-act[data-tone]:active {
+  border-color: transparent;
+  border-radius: 0; /* pătrățica are colțuri drepte, ca la linkuri */
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Peste poza mare din capul paginii (2026-11-04, cerut: fără bară verde, linkuri albe care se citesc):
+   voal închis care se pierde spre jos, ca deasupra sliderului de pe homepage. Ton și voal se aleg în
+   Navbar.tsx (`data-nav-photo`). */
+.nav-photo-veil {
+  position: absolute;
+  inset: 0 0 -150px 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.58) 0, rgba(0, 0, 0, 0.5) 70px, transparent);
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+.noma-header[data-nav-photo]:not(.home-clear):not(.nav-open) .nav-photo-veil {
+  opacity: 1;
+}
+
+
+/* ═══ Bara se ridică la scroll în jos și coboară la scroll în sus (2026-11-05, cerut) ═══
+   Mișcare lină (aceeași curbă ca restul barei), `transform` pe tot header-ul: amestecul „difference” e pe
+   header însuși, deci rămâne. Se ridică și peste umbra de jos (−100% − 40px). Rămâne jos cât tastatura e în bară. */
+.noma-header {
+  transition:
+    box-shadow 0.4s var(--noma-ease),
+    border-color 0.4s var(--noma-ease),
+    background 0.5s var(--noma-ease),
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.noma-header.nav-hidden {
+  transform: translate3d(0, calc(-100% - 40px), 0);
+}
+/* DOAR focus de tastatură ține bara jos. `:focus-within` simplu rămânea aprins după un click pe un link
+   (linkul păstrează focusul), deci după ce navigai bara nu se mai ascundea niciodată (2026-11-11). */
+.noma-header.nav-hidden:has(:focus-visible) {
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .noma-header { transition: none; }
+}
+
+/* ═══ „Proiecte” și limba: ACELAȘI meniu (2026-11-16, „fix ca la limbi, tot într-un stil”) ═══
+   Submeniul „Proiecte” trebuie să arate EXACT ca lista de limbi: același chenar, aceeași rază, același fundal translucid al tonului
+   adaptiv (nu un bloc cafeniu/bej propriu), aceeași mărime de litere (0.92rem, spațiere .08em, majuscule), același padding (7px 16px).
+   Singura adăugare, pe AMBELE: blur pe fundal, ca textul paginii de dedesubt să nu treacă prin ele (meniul se deschide peste titluri). */
+.noma-header.nav-adaptive .nav-sub-dropdown,
+.noma-header.nav-adaptive .lang-switcher .lang-dropdown {
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+}
+.noma-header.nav-adaptive .nav-links-desktop .nav-sub-dropdown a.lang-option,
+.noma-header.nav-adaptive .nav-links-desktop .nav-sub-dropdown a.lang-option[data-tone] {
+  font-size: 0.92rem;
+  letter-spacing: 0.08em;
+}
+
+/* „Proiecte” e doar un declanșator (fără adresă): cursor de link și submeniu deschis și la atingere/Enter (`.is-open`), nu doar la hover */
+.nav-links-desktop a.nav-act:not([href]) { cursor: pointer; }
+.nav-has-sub.is-open .nav-sub-dropdown {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+
+/* alegi o opțiune ⇒ submeniul dispare imediat (hover/focus nu-l mai țin deschis până ieși cu mouse-ul) */
+.nav-has-sub.is-hidden .nav-sub-dropdown,
+.nav-has-sub.is-hidden:hover .nav-sub-dropdown,
+.nav-has-sub.is-hidden:focus-within .nav-sub-dropdown {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transition: opacity 0.15s ease, visibility 0s linear 0.15s !important;
+}
+
+/* lista de limbi: alegi limba ⇒ dispare imediat (ca submeniul „Proiecte”) */
+.lang-switcher.is-hidden .lang-dropdown,
+.lang-switcher.is-hidden:hover .lang-dropdown,
+.lang-switcher.is-hidden:focus-within .lang-dropdown {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transition: opacity 0.15s ease, visibility 0s linear 0.15s !important;
+}
+
+/* ═══ Hover vizibil pe opțiunile din dropdown-uri (2026-11-16, „de ce n-au hover?”; apoi „scrisul să lumineze”) ═══
+   Prima variantă (rândul umplut cu pătrățica tonului) a fost RESPINSĂ de Vlad: bloc dreptunghiular, se tăia sus, nu era în ton cu
+   meniul. Gestul cerut: SCRISUL luminează. La hover literele devin albe și primesc un halou cald (aceeași culoare caldă ca hover-ul
+   butonului „Vezi prețurile”: #ffe4bd / 255,214,160), lin, la intrare și la ieșire (.6s). Rândul rămâne transparent. Pe ton deschis
+   (pagini bej) literele se închid spre kaki și haloul auriu rămâne. Pe ORICE dropdown din bară (Proiecte, limbă). Pe touch, pe :active
+   cu întârziere .1s; și la :focus-visible. */
+.noma-header .lang-dropdown .lang-option {
+  transition: color 0.6s cubic-bezier(0.22, 1, 0.36, 1), letter-spacing 0.35s var(--noma-ease);
+}
+.noma-header .lang-dropdown .lang-option .nav-opt {
+  transition: color 0.6s cubic-bezier(0.22, 1, 0.36, 1), text-shadow 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .noma-header.nav-adaptive .lang-dropdown .lang-option:hover .nav-opt,
+  .noma-header.nav-adaptive .lang-dropdown .lang-option.active:hover .nav-opt,
+  .noma-header.nav-adaptive .lang-dropdown .lang-option:focus-visible .nav-opt {
+    color: #fff !important;
+    text-shadow:
+      0 0 8px rgba(255, 228, 189, 0.95),
+      0 0 18px rgba(255, 228, 189, 0.5) !important;
+  }
+  .noma-header.nav-adaptive .lang-dropdown[data-tone='light'] .lang-option:hover .nav-opt,
+  .noma-header.nav-adaptive .lang-dropdown[data-tone='light'] .lang-option:focus-visible .nav-opt {
+    color: #2f2e1b !important;
+    text-shadow:
+      0 0 8px rgba(255, 228, 189, 0.95),
+      0 0 18px rgba(255, 228, 189, 0.6) !important;
+  }
+}
+@media (hover: none) {
+  .noma-header.nav-adaptive .lang-dropdown .lang-option:active .nav-opt {
+    color: #fff !important;
+    transition-delay: 0.1s;
+    text-shadow:
+      0 0 8px rgba(255, 228, 189, 0.95),
+      0 0 18px rgba(255, 228, 189, 0.5) !important;
+  }
+  .noma-header.nav-adaptive .lang-dropdown[data-tone='light'] .lang-option:active .nav-opt {
+    color: #2f2e1b !important;
+    text-shadow: 0 0 8px rgba(255, 228, 189, 0.95), 0 0 18px rgba(255, 228, 189, 0.6) !important;
+  }
+}
+
+/* 2026-11-19, cerut: butonul din meniul hamburger, Jost fin (era 700), ca restul butoanelor */
+.overlay-cta .btn-submit-modern { font-weight: 500; letter-spacing: 0.14em; }
+
+
+/* ═══ 2026-11-21, cerut: meniul mare pe telefon ═══
+   1) „Proiecte” = acordeon: părintele nu navighează, dedesubt „Rezidențiale” și „Comerciale” (ca submeniul din navbarul de desktop);
+   2) butonul de jos, tot mecanismul navarro (fără border, rama = inset ring), dar în VERDELE site-ului #76714f cu rama #aca485 și cremul #f3e8cf
+      (aceleași valori ca la secțiunile pe verde: „Despre noi”, „Hai să vorbim”), nu o nuanță nouă. */
+.nav-acc {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+.overlay-nav .nav-acc-toggle {
+  background: none;
+  border: 0;
+  padding: 0;
+  margin-right: -0.25em; /* ca la celelalte linkuri: anulează spațiul de după ultima literă (letter-spacing) */
+  cursor: pointer;
+  display: inline-flex;
+  align-items: flex-start; /* ca la celelalte linkuri (cutia de 44 px, textul sus), nu centrat vertical ca într-un buton */
+  color: var(--noma-overlay-text-strong);
+}
+.nav-overlay.active .nav-acc .nav-acc-toggle { transition-delay: 0.135s; }
+.overlay-nav .nav-acc-toggle .nav-link-inner { position: relative; display: inline-block; }
+.nav-acc-chevron {
+  /* în afara cuvântului: „Proiecte” rămâne centrat pe aceeași axă ca restul linkurilor */
+  position: absolute;
+  left: calc(100% + 0.5em);
+  top: 50%;
+  margin-top: -7px;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.nav-acc.is-open .nav-acc-chevron { transform: rotate(180deg); }
+.nav-acc-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  width: 100%;
+  visibility: hidden;
+  transition: grid-template-rows 0.4s cubic-bezier(0.16, 1, 0.3, 1), margin-top 0.4s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0.4s;
+}
+.nav-acc.is-open .nav-acc-panel {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition: grid-template-rows 0.4s cubic-bezier(0.16, 1, 0.3, 1), margin-top 0.4s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s;
+}
+.nav-acc-panel-inner {
+  overflow: hidden;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+/* 2026-11-21, cerut: sublinkurile stau lipite de „Proiecte” (text → text ~12 px), ca să se vadă că îi aparțin; după ele revine distanța normală dintre linkurile mari */
+.nav-acc.is-open .nav-acc-panel { margin-top: -10px; }
+.nav-acc.is-open .nav-acc-panel-inner { padding-bottom: 9px; }
+.overlay-nav .nav-link.nav-sublink {
+  font-size: clamp(0.95rem, 3vw, 1.1rem);
+  color: var(--noma-overlay-text-soft);
+  min-height: 0;
+  padding-block: 9px; /* aceeași „aer” în jurul textului ca la linkurile mari (cutie de 44 px − rând de 26 px = 18 px), ca distanțele dintre rânduri să fie egale */
+}
+.overlay-nav .nav-link.nav-sublink[aria-current='page'] { color: var(--noma-overlay-text-strong); }
+
+.overlay-cta .btn-submit-modern {
+  background: linear-gradient(#aca485 0%, #76714f 48%, #76714f 100%);
+  box-shadow:
+    inset 0 -0.3px 0 1px #aca485,
+    -1px 3px 20px 0 rgba(172, 164, 133, 0.2);
+}
+@media (hover: hover) and (pointer: fine) {
+  .overlay-cta .btn-submit-modern:hover {
+    box-shadow:
+      inset 0 -0.3px 0 1px #f3e8cf,
+      0 0 8px 0 #f3e8cf;
+  }
+}
+@media (hover: none) {
+  .nav-overlay.active .overlay-cta .btn-submit-modern:active {
+    box-shadow:
+      inset 0 -0.3px 0 1px #f3e8cf,
+      0 0 8px 0 #f3e8cf;
+  }
+}
+
+/* când acordeonul e deschis blocul crește în jos: stratul de meniu derulează (nu mai încape pe ecrane scunde) */
+.nav-overlay:has(.nav-acc.is-open) { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+
+/* linkurile acordeonului apar lin (abur + o mică întârziere în cascadă, ca la restul meniului), nu brusc */
+.nav-overlay.active .overlay-nav .nav-acc .nav-sublink {
+  opacity: 0;
+  filter: blur(6px);
+  transition: var(--nav-fog-in), color 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.nav-overlay.active .overlay-nav .nav-acc.is-open .nav-sublink { opacity: 1; filter: none; }
+.nav-overlay.active .overlay-nav .nav-acc.is-open .nav-sublink:nth-child(1) { transition-delay: 0.12s; }
+.nav-overlay.active .overlay-nav .nav-acc.is-open .nav-sublink:nth-child(2) { transition-delay: 0.2s; }
+
+/* 2026-11-21, cerut („nu este complet centrat”): spațierea dintre litere lasă un gol și după ultima literă, deci textul stă ~1 px spre stânga.
+   Îl anulez la fiecare text centrat din meniu cu aceeași valoare ca spațierea lui (ca `margin-right` negativ de la linkuri). */
+.overlay-location { padding-left: 0.28em; }
+.overlay-cta p { text-indent: 0.2em; }
+.overlay-cta .btn-submit-modern { text-indent: 0.14em; }
+
+/* 2026-11-21, cerut („nu se vede centrat în sus și în jos”): sus era 83 px până la logo, jos 104 px sub buton (padding 60/32 + 49 px marjă sub buton).
+   Margini egale sus și jos (același padding, fără marja de sub buton): blocul stă pe centrul real al ecranului. */
+@media (max-width: 768px) {
+  .nav-overlay-inner { padding-bottom: calc(60px + env(safe-area-inset-top)); }
+  .overlay-cta { margin-bottom: 0; }
+}
+@media (max-width: 768px) and (max-height: 640px) {
+  .nav-overlay-inner { padding-bottom: calc(50px + env(safe-area-inset-top)); }
+}
+
+/* aceleași distanțe de-o parte și de alta a blocului de linkuri (cutia fiecărui link are 18 px liberi sub text, deci jos ieșea mai departe de linie):
+   text → linie = 26 px sus și jos; logo → linie sus ≈ linie → buton jos */
+@media (max-width: 768px) {
+  .overlay-nav { margin-top: 19px; }
+  .overlay-nav .nav-separator:first-child { margin-bottom: 4px; }
+  .overlay-nav .nav-separator:last-child { margin-top: -15px; }
+  .overlay-cta { padding-top: 32px; }
+}
+
+/* 2026-11-21, cerut: săgeata de lângă „Proiecte” dă iluzia că ce e deasupra stă prea la stânga; logoul, locația, prima linie, „Acasă” și „Despre noi” se mută la dreapta (1 px era invizibil, acum 5 px)
+   (`left`, nu transform: linkurile au deja tranziții pe transform). Axa matematică rămâne 187,5; aici contează cum se vede. */
+.overlay-header,
+.overlay-nav > .nav-separator:first-child,
+.overlay-nav > a.nav-link:nth-of-type(-n+2) { position: relative; left: 5px; }
+
+/* și sublinkurile 5 px spre dreapta, ca rândurile de deasupra: aceeași iluzie de necentrat din cauza săgeții de la „Proiecte” */
+.overlay-nav .nav-link.nav-sublink { position: relative; left: 5px; }

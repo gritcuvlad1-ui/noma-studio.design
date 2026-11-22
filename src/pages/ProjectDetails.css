@@ -7,10 +7,15 @@
   min-height: 100vh;
   background-color: #e8dcc0; /* Editorial Beige */
   color: #3d2b1f;
-  font-family: 'Inter', sans-serif;
+  font-family: 'Jost', 'Inter', sans-serif;
   position: relative;
   overflow-x: hidden; /* Clear scroll lock */
-  padding-top: 64px; /* sub navbar (desktop) — altfel poza e mâncată de navbar */
+  /* Poza urcă SUB navbar (2026-11-02, cerut: „trebuie poza s-o ridicăm”): navbarul e transparent și adaptiv
+     (citește tonul pozei de dedesubt, ca pe homepage), deci pagina începe la y=0, iar hero-ul primește în plus
+     înălțimea navbarului (`--pd-nav`), ca partea vizibilă a pozei să nu se micșoreze. Înainte: padding-top 64px,
+     poza începea sub o bandă bej. */
+  --pd-nav: 64px;
+  padding-top: 0;
   padding-bottom: 120px;
 }
 
@@ -27,90 +32,82 @@
   cursor: pointer;
   pointer-events: auto;
   /* proprietăți explicite, NU `all` — `all` prinde și `top`/`left`/culorile
-     și le animează la fiecare schimbare de breakpoint */
-  transition:
-    opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+     și le animează la fiecare schimbare de breakpoint.
+     FĂRĂ `opacity` pe acest înveliș (2026-11-16, „prea transparent când apare”): un strămoș cu opacitate < 1 sparge `backdrop-filter`
+     al cercului de sticlă (apărea fără blur, transparent, până se termina tranziția). Iese din ecran prin alunecare + `visibility`. */
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0s;
   -webkit-transform: translate3d(0, 0, 0);
   transform: translate3d(0, 0, 0);
 }
 
-/* Retras la scroll în jos — alunecă spre stânga, în afara ecranului, și
-   devine inert (nu poate fi apăsat din greșeală cât e invizibil). */
+/* Retras la scroll în jos — alunecă spre stânga, COMPLET în afara ecranului (100% din lățimea lui + 48px, valabil la orice `left`),
+   și devine inert (nu poate fi apăsat din greșeală cât e ascuns). `visibility` se schimbă abia după alunecare. */
 .pd-floating-back--hidden {
-  opacity: 0;
+  visibility: hidden;
   pointer-events: none;
-  -webkit-transform: translate3d(-24px, 0, 0);
-  transform: translate3d(-24px, 0, 0);
+  -webkit-transform: translate3d(calc(-100% - 48px), 0, 0);
+  transform: translate3d(calc(-100% - 48px), 0, 0);
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0.45s;
 }
 
 .pd-floating-back-circle {
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: rgba(248, 241, 233, 0.85); /* Matches background beige with blur */
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(176, 141, 62, 0.22);
-  color: #3d2b1f;
+  /* 2026-11-05, cerut „mai premium, ca la săgeata butonului mereu prezent”: aceeași sticlă cafenie
+     translucidă, ramă nisip pe jumătate și săgeată crem ca pastila „Vezi prețurile și serviciile” (FloatCta.css) */
+  color: #f6eddc;
+  background:
+    radial-gradient(120% 160% at 12% 0%, rgba(246, 237, 220, 0.2) 0%, transparent 55%),
+    linear-gradient(180deg, rgba(59, 42, 32, 0.55) 0%, rgba(36, 26, 18, 0.5) 100%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid rgba(217, 184, 155, 0.5);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 6px 20px rgba(61, 43, 31, 0.06);
-  transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow:
+    inset 0 1px 0 rgba(246, 237, 220, 0.3),
+    inset 0 -8px 14px -10px rgba(246, 237, 220, 0.18),
+    0 4px 14px rgba(28, 20, 16, 0.22);
+  transition: border-color 0.6s cubic-bezier(0.33, 1, 0.68, 1), box-shadow 0.6s cubic-bezier(0.33, 1, 0.68, 1);
 }
 
 .pd-floating-back-circle svg {
   transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.pd-floating-back-label {
-  font-family: 'Jost', sans-serif;
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  color: #3d2b1f;
-  opacity: 0;
-  transform: translateX(-10px);
-  transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-  white-space: nowrap;
-  pointer-events: none;
-  text-shadow: 0 1px 2px rgba(248, 241, 233, 0.8);
-}
-
-/* Hover Interactivity */
-@media (hover: hover) {
+/* Hover: ramă nisip → #ffe4bd cu lumină caldă (ca pastila din FloatCta); pe touch, pe :active, cu întârziere .1s */
+@media (hover: hover) and (pointer: fine) {
   .pd-floating-back:hover .pd-floating-back-circle {
-    border-color: #b08d3e;
-    background: #3d2b1f;
-    color: #fdf9f3;
-    box-shadow: 0 12px 30px rgba(61, 43, 31, 0.18);
-    transform: scale(1.05);
+    border-color: var(--hv-ring);
+    box-shadow:
+      inset 0 1px 0 rgba(246, 237, 220, 0.3),
+      inset 0 -8px 14px -10px rgba(246, 237, 220, 0.18),
+      0 4px 14px rgba(28, 20, 16, 0.22),
+      var(--hv-halo);
   }
-
   .pd-floating-back:hover .pd-floating-back-circle svg {
     transform: translateX(-3px);
   }
-
-  .pd-floating-back:hover .pd-floating-back-label {
-    opacity: 1;
-    transform: translateX(0);
-  }
 }
-
-/* Active State Tap Response */
-.pd-floating-back:active .pd-floating-back-circle {
-  transform: scale(0.95);
-  background: #3d2b1f;
-  color: #fdf9f3;
+@media (hover: none) {
+  .pd-floating-back:active .pd-floating-back-circle {
+    border-color: var(--hv-ring);
+    transition-delay: 0.1s;
+    box-shadow:
+      inset 0 1px 0 rgba(246, 237, 220, 0.3),
+      inset 0 -8px 14px -10px rgba(246, 237, 220, 0.18),
+      0 4px 14px rgba(28, 20, 16, 0.22),
+      var(--hv-halo);
+  }
 }
 
 /* ── 1. CINEMATIC HERO ── */
 .pd-hero {
   position: relative;
   width: 100%;
-  height: clamp(440px, 60vh, 640px);
+  height: calc(clamp(440px, 60vh, 640px) + var(--pd-nav, 0px));
   /* NU overflow:hidden aici → overlay-ul poate coborî SUB hero, 
      acoperind orice gap cu secțiunea de galerie (fix ca pe mobil) */
   overflow: visible;
@@ -151,6 +148,19 @@
    + vignetă subtilă cinematică sus. Păstrăm bottom:-8px + structura anti-linie
    (hero overflow:visible, bg overflow:hidden, overlap secțiuni) ca linia de 1s
    să NU revină. */
+.pd-hero-veil {
+  /* 2026-11-05: ca voalul de sub titlul din sliderul de pe homepage (.overlay): întunecă fin colțul de jos-stânga,
+     ca titlul amestecat cu poza (.pd-hero-caption) să se citească peste orice poză. Sub fade-ul bej (z-index 2). */
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 62%;
+  height: 58%;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(ellipse 100% 100% at 0 100%, rgba(18, 12, 8, 0.62) 0%, rgba(18, 12, 8, 0.42) 45%, transparent 100%);
+}
+
 .pd-hero-overlay {
   position: absolute;
   top: 0;
@@ -162,12 +172,15 @@
      REALĂ a fundalului de aici (.pd-hero/.pd-hero-bg, #e8dcc0, aceeași
      nuanță de pe tot site-ul). Fade-ul se oprea la un crem mai alb decât
      fundalul de sub el → linie vizibilă exact la marginea de jos. */
+  /* Fade mai scurt și mai transparent (2026-11-02, ales A: „prea accentuat”): înainte 1 → .95 la 10% → .3 la 25% → 0 la 40%;
+     acum 1 → .7 la 4% → .25 la 12% → 0 la 24%. OPAC pe ultimii 18px (12px pe telefon): overlay-ul coboară sub poză (`bottom:-8px` / `-4px`), iar secțiunea galeriei urcă peste hero (`margin-bottom:-4px` / `-2px`), deci marginea VIZIBILĂ a pozei e cu ~14px (~6px pe telefon) mai sus decât fundul gradientului. Un fade care acolo e doar 90–96% bej lasă poza vizibilă și apoi se oprește brusc = linie (măsurat 2026-11-02: salt 8–30; acum <3). */
   background: linear-gradient(
     to top,
-    rgba(232, 220, 192, 1) 0%,
-    rgba(232, 220, 192, 0.95) 10%,
-    rgba(232, 220, 192, 0.3) 25%,
-    rgba(232, 220, 192, 0) 40%,
+    rgba(232, 220, 192, 1) 0,
+    rgba(232, 220, 192, 1) 18px,
+    rgba(232, 220, 192, 0.7) 5%,
+    rgba(232, 220, 192, 0.25) 12%,
+    rgba(232, 220, 192, 0) 24%,
     rgba(0, 0, 0, 0.08) 100%
   );
 }
@@ -178,6 +191,18 @@
   width: 100%;
   max-width: 1400px; /* Wider for premium left-aligned screen footprint */
   margin: 0 auto;
+}
+
+.pd-hero-caption {
+  /* Titlul și detaliile ca pe homepage: italic, în nuanța proiectului (`--pd-hue`, pusă din JS cu `dominantHue`;
+     implicit 57° = kaki NOMA), peste voalul .pd-hero-veil. */
+  --pd-hue: 57;
+  --pd-sat: 42%;
+  display: inline-block;
+  max-width: 100%;
+  /* urcat deasupra fade-ului bej de jos (ultimii ~24% ai pozei), unde textul crem s-ar pierde */
+  margin-bottom: 34px;
+  color: hsl(var(--pd-hue), var(--pd-sat), 90%);
 }
 
 .pd-eyebrow {
@@ -195,19 +220,19 @@
 }
 
 .pd-title {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: clamp(1.8rem, 3.6vw, 2.8rem);
+  font-family: 'Jost', 'Inter', sans-serif; /* 2026-11-19: titlu arhitectural */
+  font-size: clamp(1.8rem, 3.6vw, 3rem);
   font-weight: 300;
-  line-height: 1.15;
-  color: #3d2b1f;
+  font-style: normal;
+  text-transform: uppercase;
+  line-height: 1.2;
+  color: inherit;
+  text-shadow: 0 2px 14px rgba(18, 12, 8, 0.5);
   margin-bottom: 4px;
   max-width: 900px;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.14em;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  text-shadow:
-    0 1px 12px rgba(248, 241, 233, 0.98),
-    0 2px 6px rgba(248, 241, 233, 0.85);
 }
 
 .pd-meta-details {
@@ -215,20 +240,18 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 12px;
-  font-family: 'Jost', sans-serif;
+  font-family: 'Jost', 'Inter', sans-serif;
   font-size: clamp(0.72rem, 1.2vw, 0.82rem);
   font-weight: 500;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: rgba(61, 43, 31, 0.7);
+  color: hsla(var(--pd-hue), var(--pd-sat), 88%, 0.88);
   margin-top: 4px;
-  text-shadow:
-    0 1px 8px rgba(248, 241, 233, 0.98),
-    0 0 4px rgba(248, 241, 233, 0.9);
+  text-shadow: 0 1px 10px rgba(18, 12, 8, 0.5);
 }
 
 .pd-meta-dot {
-  color: #b08d3e;
+  color: inherit;
   font-weight: 700;
   font-size: 1.1rem;
   margin: 0 4px;
@@ -265,7 +288,7 @@
 }
 
 .pd-materials-title {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: 'Jost', 'Inter', sans-serif;
   font-size: clamp(2rem, 4vw, 3.2rem);
   font-weight: 300;
   color: #3d2b1f;
@@ -306,7 +329,7 @@
   background: rgba(253, 250, 245, 0.45);
   border: 1px solid rgba(184, 149, 106, 0.12);
   border-radius: 99px;
-  box-shadow: 0 4px 15px rgba(61, 43, 31, 0.02);
+  box-shadow: 0 4px 14px rgba(61, 43, 31, 0.02);
   transform: translateZ(0);
 }
 
@@ -319,7 +342,7 @@
 }
 
 .pd-material-name {
-  font-family: 'Jost', sans-serif;
+  font-family: 'Jost', 'Inter', sans-serif;
   font-size: 13.5px;
   font-weight: 500;
   letter-spacing: 0.05em;
@@ -382,9 +405,9 @@
 }
 
 .pd-quote-text {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: 'Jost', 'Inter', sans-serif;
   font-size: clamp(0.95rem, 1.8vw, 1.48rem);
-  font-style: italic;
+  font-style: normal;
   line-height: 1.45;
   color: #3d2b1f;
   margin: 0;
@@ -392,7 +415,7 @@
 }
 
 .pd-quote-author {
-  font-family: 'Jost', sans-serif;
+  font-family: 'Jost', 'Inter', sans-serif;
   font-size: clamp(0.55rem, 1vw, 0.78rem);
   font-weight: 600;
   letter-spacing: 0.18em;
@@ -421,7 +444,7 @@
     background: rgba(253, 250, 245, 0.8);
     border: 1px solid rgba(176, 141, 62, 0.28);
     border-radius: 20px 4px;
-    box-shadow: 0 12px 36px rgba(61, 43, 31, 0.04);
+    box-shadow: 0 20px 40px rgba(61, 43, 31, 0.04);
   }
   .pd-quote-text {
     font-size: 1.4rem;
@@ -451,7 +474,7 @@
   background: rgba(253, 250, 245, 0.55);
   border: 1px solid rgba(184, 149, 106, 0.15);
   border-radius: 24px 6px;
-  box-shadow: 0 4px 20px rgba(61, 43, 31, 0.02);
+  box-shadow: 0 10px 24px rgba(61, 43, 31, 0.02);
   transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), 
               box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1), 
               border-color 0.4s cubic-bezier(0.16, 1, 0.3, 1);
@@ -462,14 +485,14 @@
 @media (hover: hover) and (pointer: fine) {
   .pd-concept-card:hover {
     transform: translateY(-5px);
-    box-shadow: 0 16px 36px rgba(61, 43, 31, 0.06);
+    box-shadow: 0 20px 40px rgba(61, 43, 31, 0.06);
     border-color: rgba(184, 149, 106, 0.35);
   }
 }
 @media (hover: none) {
   .pd-concept-card:active {
     transform: translateY(-5px);
-    box-shadow: 0 16px 36px rgba(61, 43, 31, 0.06);
+    box-shadow: 0 20px 40px rgba(61, 43, 31, 0.06);
     border-color: rgba(184, 149, 106, 0.35);
     transition-delay: 0.1s; /* atingerile de scroll nu aprind efectul */
   }
@@ -487,9 +510,9 @@
   position: absolute;
   top: -12px;
   left: 0;
-  font-family: 'Cormorant Garamond', serif;
+  font-family: 'Jost', 'Inter', sans-serif;
   font-size: 2.8rem;
-  font-style: italic;
+  font-style: normal;
   font-weight: 300;
   color: rgba(184, 149, 106, 0.18);
   pointer-events: none;
@@ -524,7 +547,7 @@
 }
 
 .pd-narrative-title {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: 'Jost', 'Inter', sans-serif;
   font-size: clamp(1.6rem, 2.2vw, 2rem);
   font-weight: 500;
   color: #3d2b1f;
@@ -593,9 +616,11 @@
 }
 
 .pd-gallery-title {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: clamp(2rem, 3.5vw, 3rem);
-  font-weight: 400;
+  font-family: 'Jost', 'Inter', sans-serif; /* 2026-11-19: titlu arhitectural */
+  font-size: clamp(1.3rem, 2.6vw, 2rem);
+  font-weight: 300;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
   color: #3d2b1f;
   margin-bottom: 8px;
   text-align: center;
@@ -603,71 +628,10 @@
 
 .pd-gallery-subtitle {
   font-size: clamp(0.85rem, 1.1vw, 0.95rem);
-  color: rgba(61, 43, 31, 0.6);
+  color: rgba(61, 43, 31, 0.85);
+  font-style: normal;
   text-align: center;
   margin-bottom: 20px;
-}
-
-/* ── Room Filter Bar Selector ── */
-.pd-filter-container {
-  display: flex;
-  justify-content: center;
-  /* spațiu deasupra ca meniul de filtre să nu fie lipit de titlu/subtitlu */
-  margin-top: 28px;
-  margin-bottom: 50px;
-  width: 100%;
-}
-
-.pd-filter-bar {
-  display: inline-flex;
-  background: rgba(61, 43, 31, 0.04);
-  border: 1px solid rgba(139, 117, 101, 0.15);
-  padding: 6px;
-  border-radius: 100px;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  gap: 4px;
-}
-
-.pd-filter-btn {
-  background: transparent;
-  border: none;
-  outline: none;
-  padding: 10px 24px;
-  /* Jost, nu Montserrat (2026-10-13): Montserrat nu e încărcat pe site, deci
-     fiecare dispozitiv afișa alt font de sistem. Jost = fontul fără serife al paginii. */
-  font-family: 'Jost', sans-serif;
-  font-size: 0.82rem;
-  font-weight: 500;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  /* 0.73, nu 0.7: pe fundalul barei (#e1d5ba) 0.7 dădea contrast 4.28:1,
-     sub minimul AA de 4.5:1 (Lighthouse). 0.73 = 4.62:1, nuanța practic aceeași. */
-  color: rgba(61, 43, 31, 0.73);
-  border-radius: 100px;
-  cursor: pointer;
-  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .pd-filter-btn:hover {
-    color: #3d2b1f;
-    background: rgba(61, 43, 31, 0.03);
-  }
-}
-@media (hover: none) {
-  .pd-filter-btn:active {
-    color: #3d2b1f;
-    background: rgba(61, 43, 31, 0.03);
-    transition-delay: 0.1s; /* atingerile de scroll nu aprind efectul */
-  }
-}
-
-.pd-filter-btn.active {
-  color: #fdf9f3;
-  background: #3d2b1f; /* Elegant luxury dark café */
-  box-shadow: 0 4px 15px rgba(61, 43, 31, 0.15);
-  font-weight: 600;
 }
 
 /* Clean, symmetric, uniform architectural gallery grid */
@@ -731,7 +695,12 @@
   overflow: hidden;
   border: 1px solid rgba(176, 141, 62, 0.1);
   background-color: #fdf9f3;
+  /* Lupă proprie (2026-10-30, cerută „mai premium” decât lupa sistemului):
+     doar lupa cu „+”, fără disc și fără ramă, kaki adânc de pe /servicii (--ck-deep 62603c), linii pline, halou crem strâns.
+     PNG 1×/2× (un SVG ca cursor iese neclar pe Retina); `zoom-in` = rezervă. */
   cursor: zoom-in;
+  cursor: -webkit-image-set(url('/cursors/zoom-in.png?v=5') 1x, url('/cursors/zoom-in@2x.png?v=5') 2x) 18 18, zoom-in;
+  cursor: image-set(url('/cursors/zoom-in.png?v=5') 1x, url('/cursors/zoom-in@2x.png?v=5') 2x) 18 18, zoom-in;
   width: 100%;
   aspect-ratio: 3 / 2; /* Perfectly aligned, balanced cinematic standard ratio */
   /* Cinematic liquid hover */
@@ -758,14 +727,14 @@
 @media (hover: hover) and (pointer: fine) {
   .pd-gallery-item:hover {
     border-color: rgba(176, 141, 62, 0.45);
-    box-shadow: 0 30px 60px rgba(61, 43, 31, 0.1);
+    box-shadow: 0 20px 40px rgba(61, 43, 31, 0.1);
     transform: translateY(-8px) translateZ(0);
   }
 }
 @media (hover: none) {
   .pd-gallery-item:active {
     border-color: rgba(176, 141, 62, 0.45);
-    box-shadow: 0 30px 60px rgba(61, 43, 31, 0.1);
+    box-shadow: 0 20px 40px rgba(61, 43, 31, 0.1);
     transform: translateY(-8px) translateZ(0);
     transition-delay: 0.1s; /* atingerile de scroll nu aprind efectul */
   }
@@ -808,31 +777,8 @@
   }
 }
 
-.pd-zoom-icon {
-  width: 48px;
-  height: 48px;
-  background: rgba(253, 249, 243, 0.9);
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #b08d3e;
-  box-shadow: 0 8px 24px rgba(61, 43, 31, 0.15);
-  transform: scale(0.85);
-  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .pd-gallery-item:hover .pd-zoom-icon {
-    transform: scale(1);
-  }
-}
-@media (hover: none) {
-  .pd-gallery-item:active .pd-zoom-icon {
-    transform: scale(1);
-    transition-delay: 0.1s; /* atingerile de scroll nu aprind efectul */
-  }
-}
+/* lupa din mijlocul pozei SCOASĂ (2026-10-30): cursorul `zoom-in` arată deja că poza se mărește.
+   Vălul gri fin de la hover (.pd-gallery-overlay) rămâne. */
 
 /* ── 6. DYNAMIC LUXURY CTA FOOTER ── */
 .pd-cta-section {
@@ -849,7 +795,7 @@
   text-align: center;
   position: relative;
   overflow: hidden;
-  box-shadow: 0 20px 60px rgba(61, 43, 31, 0.04);
+  box-shadow: 0 20px 40px rgba(61, 43, 31, 0.04);
 }
 
 .pd-cta-container::before {
@@ -861,7 +807,7 @@
 }
 
 .pd-cta-title {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: 'Jost', 'Inter', sans-serif;
   font-size: clamp(2.2rem, 4vw, 3.6rem);
   font-weight: 400;
   line-height: 1.15;
@@ -886,11 +832,11 @@
   color: #fdf9f3;
   border-radius: 999px;
   font-size: 0.8rem;
-  font-weight: 700;
+  font-weight: 500; /* 2026-11-19: arhitectural (era 700) */
   letter-spacing: 0.18em;
   text-transform: uppercase;
   text-decoration: none;
-  box-shadow: 0 10px 30px rgba(61, 43, 31, 0.15);
+  box-shadow: 0 10px 24px rgba(61, 43, 31, 0.15);
   transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -898,14 +844,14 @@
   .pd-cta-btn:hover {
     background: #b08d3e;
     transform: translateY(-4px) translateZ(0);
-    box-shadow: 0 15px 40px rgba(176, 141, 62, 0.25);
+    box-shadow: 0 20px 40px rgba(176, 141, 62, 0.25);
   }
 }
 @media (hover: none) {
   .pd-cta-btn:active {
     background: #b08d3e;
     transform: translateY(-4px) translateZ(0);
-    box-shadow: 0 15px 40px rgba(176, 141, 62, 0.25);
+    box-shadow: 0 20px 40px rgba(176, 141, 62, 0.25);
     transition-delay: 0.1s; /* atingerile de scroll nu aprind efectul */
   }
 }
@@ -969,7 +915,7 @@
   -webkit-backdrop-filter: blur(14px) saturate(120%);
   backdrop-filter: blur(14px) saturate(120%);
   box-shadow:
-    0 6px 20px rgba(0, 0, 0, 0.28),
+    0 10px 24px rgba(0, 0, 0, 0.28),
     0 0 22px rgba(176, 141, 62, 0.1);
   transition:
     background 0.5s cubic-bezier(0.22, 1, 0.36, 1),
@@ -1029,7 +975,7 @@
     border-color: rgba(232, 220, 192, 0.62);
     color: #fdf9f3;
     box-shadow:
-      0 10px 28px rgba(0, 0, 0, 0.32),
+      0 10px 24px rgba(0, 0, 0, 0.32),
       0 0 26px rgba(176, 141, 62, 0.34),
       0 0 10px rgba(232, 220, 192, 0.22);
   }
@@ -1042,7 +988,7 @@
   background: rgba(34, 28, 23, 0.58);
   border-color: rgba(232, 220, 192, 0.62);
   box-shadow:
-    0 10px 28px rgba(0, 0, 0, 0.32),
+    0 10px 24px rgba(0, 0, 0, 0.32),
     0 0 26px rgba(176, 141, 62, 0.34);
 }
 
@@ -1098,7 +1044,7 @@
   height: auto;
   object-fit: contain;
   /* umbră elegantă, moale și simetrică — efect de „float", nu halou greoi */
-  box-shadow: 0 30px 75px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
   border-radius: 6px;
   cursor: grab;
   user-select: none;
@@ -1127,18 +1073,20 @@
 }
 
 .pd-lightbox-caption-project {
-  font-family: 'Cormorant Garamond', serif;
+  /* nisipos, în tonul NOMA (2026-10-30; era auriu-gălbui #c4a24a→#ffe8a0): caramelul
+     pastilelor din footer (#c9a384) → nisip deschis, aceeași strălucire lentă */
+  font-family: 'Jost', 'Inter', sans-serif;
   font-size: 1rem;
   font-weight: 500;
   letter-spacing: 0.24em;
   text-transform: uppercase;
   background: linear-gradient(
     90deg,
-    #c4a24a 0%,
-    #f5e8b0 35%,
-    #ffe8a0 50%,
-    #f5e8b0 65%,
-    #c4a24a 100%
+    #c9a384 0%,
+    #e6cfb8 35%,
+    #f2e2cf 50%,
+    #e6cfb8 65%,
+    #c9a384 100%
   );
   background-size: 200% auto;
   -webkit-background-clip: text;
@@ -1152,11 +1100,11 @@
 }
 
 .pd-lightbox-counter {
-  font-family: 'Jost', sans-serif;
+  font-family: 'Jost', 'Inter', sans-serif;
   font-size: 0.7rem;
   font-weight: 600;
   letter-spacing: 0.16em;
-  background: linear-gradient(90deg, #c4a24a, #f5e8b0, #c4a24a);
+  background: linear-gradient(90deg, #c9a384, #ecd8c4, #c9a384);
   background-size: 200% auto;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -1203,7 +1151,8 @@
      8px de gol/linie albă sub el. Formula de mai jos e IDENTICĂ cu cea a
      navbarului, deci se potrivește exact, pe orice telefon. */
   .project-details-page {
-    padding-top: calc(48px + env(safe-area-inset-top, 0px));
+    --pd-nav: calc(48px + env(safe-area-inset-top, 0px));
+    padding-top: 0;
     padding-bottom: 24px;
   }
 
@@ -1220,6 +1169,8 @@
   .pd-meta-tag {
     display: none !important;
   }
+  /* 2026-11-20: fără an, rândul începe cu suprafața; punctul de după categoria ascunsă ar rămâne singur în față */
+  .pd-meta-tag + .pd-meta-dot { display: none; }
 
   /* Fade-ul ORIGINAL și pe mobil — același look, culoare corectată (vezi
      nota de la regula de bază, mai sus) */
@@ -1227,10 +1178,13 @@
     bottom: -4px;
     background: linear-gradient(
       to top,
-      rgba(232, 220, 192, 1) 0%,
-      rgba(232, 220, 192, 0.95) 10%,
-      rgba(232, 220, 192, 0.3) 25%,
-      rgba(232, 220, 192, 0) 40%,
+      /* TELEFON: fade 34% (desktop 24%, ales A). Pe telefon hero-ul e scund (~350px), iar titlul stă în zona fade-ului: la 24% „Penthouse Noir” și „Casa Orizont” se citeau greu peste poză (verificat 2026-11-02). Tot mai scurt și mai transparent decât cel vechi (40%). */
+      rgba(232, 220, 192, 1) 0,
+      rgba(232, 220, 192, 1) 12px,
+      rgba(232, 220, 192, 0.85) 7%,
+      rgba(232, 220, 192, 0.45) 17%,
+      rgba(232, 220, 192, 0.12) 27%,
+      rgba(232, 220, 192, 0) 34%,
       rgba(0, 0, 0, 0.08) 100%
     );
   }
@@ -1243,17 +1197,13 @@
   .pd-floating-back-circle {
     width: 36px;
     height: 36px;
-    box-shadow: 0 4px 15px rgba(61, 43, 31, 0.12);
   }
   .pd-floating-back-circle svg {
     width: 18px;
     height: 18px;
   }
-  .pd-floating-back-label {
-    display: none;
-  }
   .pd-hero {
-    height: 320px;
+    height: calc(320px + var(--pd-nav, 0px));
     padding: 96px 14px 0;
     margin-bottom: -2px; /* suprapunere cu galeria → zero linie */
   }
@@ -1262,23 +1212,21 @@
     padding: 5px 13px;
     font-size: 0.62rem;
   }
+  .pd-hero-caption {
+    max-width: 88%;
+    margin-bottom: 22px;
+  }
   .pd-title {
-    font-size: clamp(1.1rem, 5vw, 1.35rem); /* Un pic mai mare, stă în colț */
+    font-size: clamp(0.95rem, 4.2vw, 1.15rem); /* majuscule distanțate, mai late */
     line-height: 1.1;
     margin-bottom: 0;
-    max-width: 75%; /* Nu se întinde pe toată poza */
-    text-shadow:
-      0 1px 10px rgba(248, 241, 233, 0.95),
-      0 1px 2px rgba(248, 241, 233, 0.8); /* Halou bej = lizibil peste poză */
+    max-width: 100%;
   }
   .pd-meta-details {
     gap: 6px;
-    margin-top: -3px; /* Lipit de titlu */
+    margin-top: 0;
     font-size: 0.5rem; /* Mai mic ca titlul */
-    max-width: 80%;
-    text-shadow:
-      0 1px 8px rgba(248, 241, 233, 0.98),
-      0 0 4px rgba(248, 241, 233, 0.9); /* Halou = lizibil peste poză */
+    max-width: 100%;
   }
   .pd-materials-marquee-section {
     padding: 32px 0 20px;
@@ -1339,37 +1287,6 @@
     transform: scale(1.04) translate3d(0, 0, 0);
   }
 
-  /* ── Room filter bar: slim & încadrat, cu scroll lateral de rezervă ── */
-  .pd-filter-container {
-    justify-content: center;
-    margin-top: 18px;
-    margin-bottom: 22px;
-    padding: 0 4px;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none; /* Firefox */
-    -ms-overflow-style: none; /* IE/Edge */
-  }
-  .pd-filter-container::-webkit-scrollbar {
-    display: none; /* Chrome/Safari */
-  }
-  .pd-filter-bar {
-    flex-wrap: nowrap;
-    white-space: nowrap;
-    width: max-content;
-    max-width: 100%;
-    padding: 3px;
-    gap: 2px;
-  }
-  .pd-filter-btn {
-    flex: 0 0 auto;
-    min-height: 0; /* învinge touch-target global (44px) → buton slim */
-    min-width: 0;
-    padding: 6px 12px;
-    font-size: 0.62rem;
-    letter-spacing: 0.03em;
-  }
-
   .pd-gallery-section {
     padding: 24px 14px 24px;
   }
@@ -1388,6 +1305,15 @@
   /* ── Lightbox mobil — experiență premium ── */
   .pd-lightbox {
     padding: 0;
+  }
+
+  /* 2026-11-05, cerut: același fundal peste tot, fără „linii” sus și jos. Vigneta radială ajungea la 37–49 pe margini, iar benzile
+     solide ale barelor Safari (BarScrims, #2c241d) erau în altă nuanță ⇒ se vedeau două dungi. Pe telefon fundalul e UN SINGUR
+     ton, cel al benzilor. */
+  .pd-lightbox-backdrop {
+    background: #2c241d;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 
   /* X mai spre centru, mai mare de nimerit. Fundalul/rama rămân cele din
@@ -1437,15 +1363,16 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 70px 20px 100px; /* 20px lateral = poza nu se lipește de margini */
+    /* 2026-11-05, cerut: poza mai aproape de marginile telefonului (era 20px lateral); sus rămâne loc pentru X, jos pentru titlu și număr */
+    padding: 64px 6px 96px;
   }
 
   .pd-lightbox-img {
     max-width: 100%;
     max-height: 100%;
     object-fit: contain;
-    border-radius: 6px;
-    box-shadow: 0 25px 70px rgba(0, 0, 0, 0.55);
+    border-radius: 4px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.55);
   }
 
   /* Caption premium stil NOMA — gold strălucitor */
@@ -1462,18 +1389,18 @@
     padding: 0 24px;
   }
   .pd-lightbox-caption-project {
-    font-family: 'Cormorant Garamond', serif;
+    font-family: 'Jost', 'Inter', sans-serif;
     font-size: 0.88rem;
     font-weight: 500;
     letter-spacing: 0.22em;
     text-transform: uppercase;
     background: linear-gradient(
       90deg,
-      #c4a24a 0%,
-      #f5e8b0 35%,
-      #ffe8a0 50%,
-      #f5e8b0 65%,
-      #c4a24a 100%
+      #c9a384 0%,
+      #e6cfb8 35%,
+      #f2e2cf 50%,
+      #e6cfb8 65%,
+      #c9a384 100%
     );
     background-size: 200% auto;
     -webkit-background-clip: text;
@@ -1485,7 +1412,7 @@
     display: none;
   }
   .pd-lightbox-caption-detail {
-    font-family: 'Jost', sans-serif;
+    font-family: 'Jost', 'Inter', sans-serif;
     font-size: 0.58rem;
     font-weight: 300;
     letter-spacing: 0.28em;
@@ -1493,11 +1420,11 @@
     color: rgba(217, 184, 155, 0.5);
   }
   .pd-lightbox-counter {
-    font-family: 'Jost', sans-serif;
+    font-family: 'Jost', 'Inter', sans-serif;
     font-size: 0.6rem;
     font-weight: 600;
     letter-spacing: 0.14em;
-    background: linear-gradient(90deg, #c4a24a, #f5e8b0, #c4a24a);
+    background: linear-gradient(90deg, #c9a384, #ecd8c4, #c9a384);
     background-size: 200% auto;
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -1516,12 +1443,12 @@
 
 @media (max-width: 480px) {
   .pd-hero {
-    height: 300px; /* FIX în px — fără vh */
+    height: calc(300px + var(--pd-nav, 0px)); /* FIX în px — fără vh */
     padding: 40px 14px 8px;
   }
   .pd-title {
-    font-size: clamp(1.05rem, 5vw, 1.3rem);
-    max-width: 75%;
+    font-size: clamp(0.9rem, 4vw, 1.1rem);
+    max-width: 100%;
   }
   .pd-gallery-editorial .pd-gallery-item,
   .pd-gallery-grid .pd-gallery-item,
@@ -1547,16 +1474,11 @@
 .pd-intro-gtitle {
   animation: pd-in-22 0.7s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.pd-intro-filter {
-  animation: pd-in-16 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.1s backwards;
-}
 @keyframes pd-in-20 { from { opacity: 0.01; transform: translateY(20px); } }
 @keyframes pd-in-14 { from { opacity: 0.01; transform: translateY(14px); } }
 @keyframes pd-in-22 { from { opacity: 0.01; transform: translateY(22px); } }
-@keyframes pd-in-16 { from { opacity: 0.01; transform: translateY(16px); } }
 @media (prefers-reduced-motion: reduce) {
   .pd-intro-title,
   .pd-intro-meta,
-  .pd-intro-gtitle,
-  .pd-intro-filter { animation: none; }
+  .pd-intro-gtitle { animation: none; }
 }

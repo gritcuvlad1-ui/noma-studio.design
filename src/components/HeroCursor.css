@@ -1,0 +1,109 @@
+/* Cursor peste sliderul homepage-ului (2026-10-31). Pornit de la
+   productionportugal.com (urmărirea etichetei, apariția literelor, curbele),
+   apoi adaptat la cererea lui Vlad: fără colțuri și fără cruce, o lupă mare în
+   kaki-ul NOMA #62603c, eticheta DEASUPRA lupei cu literele de la „Înainte/După”
+   de pe /servicii (.ba-arc: Cormorant Garamond 600, majuscule, corp crem, contur
+   kaki desenat sub umplere). Fără mix-blend-mode: halou crem fin pe lupă. */
+
+.hc-active,
+.hc-active * {
+  cursor: none !important;
+}
+
+/* peste săgeți: lupa dispare, revine mânuța normală */
+.hc-active button,
+.hc-active button * {
+  cursor: pointer !important;
+}
+
+.hc {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 28px;
+  height: 28px;
+  pointer-events: none;
+  z-index: 90;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hc.is-visible {
+  opacity: 1;
+}
+
+.hc.is-interactive {
+  opacity: 0;
+}
+
+.hc-frame {
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(0 0 1px rgba(255, 250, 242, 0.95));
+}
+
+.hc-lupa {
+  display: block;
+  width: 100%;
+  height: 100%;
+  color: #62603c;
+}
+
+/* eticheta: centrată deasupra lupei. `translate` (proprietate separată) face
+   centrarea, `transform` rămâne liber pentru întârzierea scrisă din JS. */
+.hc-text {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 4px);
+  translate: -50% 0;
+  white-space: pre;
+  color: #f6eddc;
+  font-family: 'Jost', 'Inter', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  /* 1.45, nu 1.2: măștile literelor au overflow:hidden, iar conturul + accentele
+     de pe majuscule (Î, Ă) ar fi fost tăiate */
+  line-height: 1.45;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  -webkit-text-stroke: 1.8px #62603c;
+  paint-order: stroke fill;
+  will-change: transform;
+}
+
+.hc-char {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  /* loc pentru contur în lateral, fără să mute literele */
+  padding: 0 1px;
+  margin: 0 -1px;
+}
+
+.hc-char > span {
+  display: block;
+  transform: translateY(110%);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hc-char:nth-child(odd) > span {
+  transform: translateY(-110%);
+}
+
+.hc-text.is-revealed .hc-char > span {
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hc,
+  .hc-char > span {
+    transition: none !important;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .hc {
+    display: none !important;
+  }
+}

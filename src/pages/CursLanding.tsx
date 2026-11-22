@@ -1,3 +1,6 @@
+import VideoCaptions from '../components/VideoCaptions';
+import { useScrollLock } from '../utils/useScrollLock';
+import VideoPlayToggle from '../components/VideoPlayToggle';
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { createPortal } from 'react-dom';
@@ -6,6 +9,7 @@ import { AnimatePresence, m as motion, useInView, useScroll, useTransform } from
 import { Check, ChevronLeft, ChevronRight, Play, X } from 'lucide-react';
 import { Magnetic } from '../components/Magnetic';
 import ResponsivePicture, { PictureSources } from '../components/ResponsivePicture';
+import { COURSE_URL, COURSE_TITLE, COURSE_DESCRIPTION, courseJsonLd } from '../data/courseSchema';
 import './CursLanding.css';
 
 /* direcția de scroll — cerut explicit: elementele trebuie să apară „de sus
@@ -241,19 +245,7 @@ const overlayPanelAnim = {
       scrollbar-ului nu deplasează nimic, iar pe mobil scrollbar-ul e overlay.
    Nu mai e nevoie nici de salvat/restaurat `scrollY`: poziția paginii nu se
    pierde niciodată, fiindcă documentul nu iese din flux. */
-const useScrollLock = (active: boolean) => {
-  useEffect(() => {
-    if (!active) return;
-    const body = document.body.style;
-    const originalOverflow = body.overflow;
-    body.overflow = 'hidden';
-    window.__lenis?.stop();
-    return () => {
-      body.overflow = originalOverflow;
-      window.__lenis?.start();
-    };
-  }, [active]);
-};
+/* hook-ul comun: utils/useScrollLock.ts (aceeași rețetă, acum un singur loc) */
 
 /* ── Eliberarea decodoarelor video cât e deschis un lightbox ──
    2026-09-19, raportat cu screenshot de pe telefon: „la cadrul acesta se
@@ -2212,8 +2204,8 @@ const FounderShowcaseCard = () => {
               playsInline
               preload="none"
             >
-              <source src="/cursuri/ultima-sectiune.webm" type="video/webm" />
-              <source src="/cursuri/ultima-sectiune.mp4" type="video/mp4" />
+              <source src="/cursuri/ultima-sectiune-o.webm" type="video/webm" />
+              <source src="/cursuri/ultima-sectiune-o.mp4" type="video/mp4" />
             </video>
             <span className="cl-video-play-badge" aria-hidden="true">
               <Play size={15} strokeWidth={0} fill="currentColor" />
@@ -2252,9 +2244,10 @@ const FounderShowcaseCard = () => {
                     preload="auto"
                     poster={postersReady ? '/cursuri/ultima-sectiune-poster.webp' : undefined}
                   >
-                    <source src="/cursuri/ultima-sectiune-sound.webm" type="video/webm" />
-                    <source src="/cursuri/ultima-sectiune-sound.mp4" type="video/mp4" />
+                    <source src="/cursuri/ultima-sectiune-sound-o.webm" type="video/webm" />
+                    <source src="/cursuri/ultima-sectiune-sound-o.mp4" type="video/mp4" />
                   </video>
+                  <VideoPlayToggle videoRef={modalVideoRef} />
 
                   <div
                     className={`cl-video-scrub${scrubActive ? ' cl-video-scrub--active' : ''}`}
@@ -2914,6 +2907,8 @@ const CursVideoCard = () => {
                     <source src="/curs-landing/nicu-sound.webm" type="video/webm" />
                     <source src="/curs-landing/nicu-sound-v2.mp4" type="video/mp4" />
                   </video>
+                  <VideoPlayToggle videoRef={modalVideoRef} />
+                  <VideoCaptions videoRef={modalVideoRef} src="/curs-landing/nicu-sound.ro.json" />
 
                   <div
                     className={`cl-video-scrub${scrubActive ? ' cl-video-scrub--active' : ''}`}
@@ -3143,6 +3138,7 @@ const MihaelaVideoCard = () => {
                     <source src="/curs-landing/gains-bg-sound.webm" type="video/webm" />
                     <source src="/curs-landing/gains-bg-sound.mp4" type="video/mp4" />
                   </video>
+                  <VideoPlayToggle videoRef={modalVideoRef} />
 
                   <div
                     className={`cl-video-scrub${scrubActive ? ' cl-video-scrub--active' : ''}`}
@@ -3772,7 +3768,7 @@ const CURRICULUM = [
 const FORMAT_ROWS = [
   { label: 'Start', value: '1 februarie 2027', note: null as string | null, accent: false },
   { label: 'Final', value: '11 iunie 2027', note: null as string | null, accent: false },
-  { label: 'Durată', value: '4 luni', note: null as string | null, accent: false },
+  { label: 'Durată', value: '4–5 luni', note: '+ 2 luni de lucru\nindividual', accent: false }, /* 2026-11-20, cerut: „4-5 luni + 2 luni lucru individual” (înainte: 4 luni) */
   { label: 'Lecții live', value: '17:30–19:30', note: 'luni și vineri', accent: false },
   { label: 'Preț', value: '1500 €', note: 'poți plăti în 2\nsau mai multe tranșe', accent: true },
   { label: 'Rezervare', value: '200 €', note: 'inclusă în preț,\nnu e o sumă adițională', accent: false },
@@ -4614,21 +4610,23 @@ const CursLanding = () => {
     <>
       <Helmet>
         <html lang="ro" />
-        <title>Curs de Design Interior | NOMA School</title>
-        <meta name="description" content="Curs practic de design interior: AutoCAD, 3Ds Max, lucrul cu clienții și furnizorii. De la curs, direct la primul client." />
-        <meta name="robots" content="noindex, nofollow" />
-        {/* noindex la Google, dar link-ul e distribuit direct din bio
-            Instagram — OG/Twitter tot contează, ca preview-ul din
-            aplicația de mesagerie/rețea socială să nu arate „gol". */}
+        <title>{COURSE_TITLE}</title>
+        <meta name="description" content={COURSE_DESCRIPTION} />
+        <meta name="robots" content="index, follow" />
+        <link rel="canonical" href={COURSE_URL} />
+        {/* 2026-11-17: /curs a devenit INDEXABILĂ (era noindex ca să nu se dubleze cu fosta pagină /cursuri din meniu, ștearsă).
+            Rămâne FĂRĂ link în meniu sau subsol; o găsesc motoarele din sitemap, llms.txt și linkul din „Termeni și condiții”.
+            Doar în română (fără /ru, /en), deci fără hreflang. */}
+        <script type="application/ld+json">{JSON.stringify(courseJsonLd('Acasă'))}</script>
         <meta property="og:type" content="website" />
-        <meta property="og:title" content="Curs de Design Interior | NOMA School" />
-        <meta property="og:description" content="Curs practic de design interior: AutoCAD, 3Ds Max, lucrul cu clienții și furnizorii. De la curs, direct la primul client." />
+        <meta property="og:title" content={COURSE_TITLE} />
+        <meta property="og:description" content={COURSE_DESCRIPTION} />
         <meta property="og:url" content="https://noma.md/curs" />
         <meta property="og:image" content="https://noma.md/og-image.jpg" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:url" content="https://noma.md/curs" />
-        <meta name="twitter:title" content="Curs de Design Interior | NOMA School" />
-        <meta name="twitter:description" content="Curs practic de design interior: AutoCAD, 3Ds Max, lucrul cu clienții și furnizorii. De la curs, direct la primul client." />
+        <meta name="twitter:title" content={COURSE_TITLE} />
+        <meta name="twitter:description" content={COURSE_DESCRIPTION} />
         <meta name="twitter:image" content="https://noma.md/og-image.jpg" />
       </Helmet>
 
@@ -4643,8 +4641,8 @@ const CursLanding = () => {
         {/* ── HERO ── */}
         <section className="cl-hero">
           <h1 className="cl-hero-title">
-            <FogLine delay={0.1} as="span">De la curs,</FogLine>
-            <FogLine delay={0.2} as="span">direct la</FogLine>
+            <FogLine delay={0.1} as="span">De la curs,</FogLine>{' '}
+            <FogLine delay={0.2} as="span">direct la</FogLine>{' '}
             <FogLine delay={0.3} as="em"><span className="cl-hero-mark">primul client.</span></FogLine>
           </h1>
 

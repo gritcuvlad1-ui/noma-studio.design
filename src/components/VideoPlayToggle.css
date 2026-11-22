@@ -1,0 +1,116 @@
+/* Strat de atingere peste clip (VideoPlayToggle.tsx): acoperă tot clipul, sub
+   bara de derulare (.cl-video-scrub z-index 15) și sub subtitrare (14).
+   Butonul din centru: triunghi + ramă ca la .cl-video-lightbox-close (roz
+   #f0bcc4, ramă roz 30%, sticlă 6px), fundal închis 42% (vezi mai jos), 48px (44px pe telefon), triunghi ~12x13px (proporție ~1/4, cerut 2026-10-28). */
+.vtoggle {
+  position: absolute;
+  inset: 0;
+  z-index: 13;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  min-height: 0;
+}
+/* regula globală button:active{transform:scale()} nu are voie să mute stratul */
+.vtoggle:active {
+  transform: none;
+  opacity: 1;
+}
+.vtoggle:focus-visible {
+  outline: none;
+}
+.vtoggle:focus-visible .vtoggle-icon {
+  box-shadow: 0 0 0 2px rgba(240, 188, 196, 0.7);
+}
+
+.vtoggle-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  color: #f0bcc4;
+  /* fundal ÎNCHIS (nu roz 8% ca la „X”): „X” stă pe fundalul închis al paginii,
+     butonul ăsta stă peste clip, iar pe cadrele luminoase roz 8% dispărea */
+  background: rgba(20, 14, 11, 0.42);
+  border: 1px solid rgba(240, 188, 196, 0.3);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  opacity: 0;
+  transform: scale(0.88);
+  transition: opacity 0.22s ease, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+.vtoggle-icon svg {
+  display: block; /* fără spațiu de linie sub svg (l-ar decala vertical) */
+}
+.vtoggle.is-paused .vtoggle-icon {
+  opacity: 1;
+  transform: none;
+}
+
+@media (max-width: 600px) {
+  .vtoggle-icon {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vtoggle-icon { transition: none; }
+}
+
+/* Semnul „10 s” la salt (ca pe YouTube): pe jumătatea atinsă, centrat vertical,
+   aceeași sticlă roz; săgețile se întorc spre stânga la −10 s. */
+.vseek {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 14;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 50%;
+  pointer-events: none;
+}
+.vseek--left { left: 0; }
+.vseek--right { right: 0; }
+
+.vseek-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px 9px 12px;
+  border-radius: 999px;
+  color: #f0bcc4;
+  background: rgba(20, 14, 11, 0.42);
+  border: 1px solid rgba(240, 188, 196, 0.3);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  font-family: 'Jost', 'Inter', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  animation: vseek-in 0.75s ease-out both;
+}
+.vseek--left .vseek-arrows {
+  transform: scaleX(-1);
+}
+
+@keyframes vseek-in {
+  0% { opacity: 0; transform: scale(0.9); }
+  18% { opacity: 1; transform: none; }
+  70% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vseek-pill { animation: none; }
+}

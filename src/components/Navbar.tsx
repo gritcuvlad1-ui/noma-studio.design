@@ -5,6 +5,9 @@ import type { Language } from '../i18n/types';
 import { Magnetic } from './Magnetic';
 import { IconChevronDown, IconClose } from './PremiumIcons';
 import BarScrims, { useBarTheme } from './BarScrims';
+import NomaLogo from './NomaLogo';
+import { colorUnder, HERO_SLIDE_EVENT, LIGHT_ABOVE, luminance, sampleTones, solidBg } from '../utils/heroTone';
+import { useNavActionMotion } from './useNavActionMotion';
 import './Navbar.css';
 import './HomeContactForm.css';
 
@@ -14,15 +17,56 @@ const LANGUAGES: { code: Language; label: string }[] = [
   { code: 'en', label: 'English' },
 ];
 
+/* 2026-11-04, cerut de Vlad, după giordanobetti.com: textul iese în sus, iar de jos urcă o
+   pătrățică ușor transparentă cu același text scris invers. Eticheta se repetă, deci
+   copia e ascunsă cititoarelor de ecran. Mișcarea e în useNavActionMotion.ts, aspectul în Navbar.css (`.nav-act`).
+   Aceeași piesă pe linkuri și pe butonul RO; în meniuri se colorează doar literele (`.nav-opt`). */
+const ActionLabel = ({ children }: { children: React.ReactNode }) => (
+  <span className="nav-act-wrap">
+    <span className="nav-act-rel">{children}</span>
+    <span className="nav-act-abs" aria-hidden="true">
+      <span className="nav-act-abs-text">{children}</span>
+    </span>
+  </span>
+);
+
+const NavAction = ({ to, label, current }: { to: string; label: string; current: boolean }) => (
+  <Link to={to} className="nav-act" aria-current={current ? 'page' : undefined}>
+    <ActionLabel>{label}</ActionLabel>
+  </Link>
+);
+
+const TONE_HOLD_MS = 350;
+
 const Navbar: React.FC = () => {
   const [isScrolled, setIsScrolled] = useState(false);
+  /* homepage: bara e TRANSPARENTĂ cât sliderul pe tot ecranul e sub ea (2026-10-30);
+     imediat ce hero-ul iese de sub bară, revine fundalul cafeniu */
+  const [overHero, setOverHero] = useState(true);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   /* barele browserului în culoarea meniului cât e deschis (vezi BarScrims.tsx) */
   useBarTheme(isMobileMenuOpen, '#1c1410');
   const [langOpen, setLangOpen] = useState(false);
+  /* ca la „Proiecte”: după ce alegi limba lista dispare imediat, chiar dacă mouse-ul stă încă peste ea; revine după ce ieși cu mouse-ul */
+  const [langHidden, setLangHidden] = useState(false);
+  /* „Proiecte” nu duce nicăieri (cerut 2026-11-16): doar deschide submeniul (hover/focus pe mouse, atingere pe tabletă) */
+  const [projOpen, setProjOpen] = useState(false);
+  /* după ce alegi o opțiune submeniul dispare ACUM, chiar dacă mouse-ul mai stă peste el sau linkul are focus; revine abia după ce ieși cu mouse-ul */
+  const [projHidden, setProjHidden] = useState(false);
+  const projRef = useRef<HTMLLIElement | null>(null);
+  /* 2026-11-05, cerut: la scroll în jos bara se ridică lin în afara ecranului, iar la scroll în sus (sau când
+     ești sus de tot / ai ajuns la capătul paginii) coboară lin la loc. Nu se ascunde cât meniul sau lista de
+     limbi e deschisă ori cât tastatura e în bară. */
+  const [navHidden, setNavHidden] = useState(false);
+  const navHiddenRef = useRef(false);
+  const lastY = useRef(0);
+  const dirAcc = useRef(0);
 
   const location = useLocation();
   const { language, setLanguage, t } = useLanguage();
+  const isHome = /^\/(ru|en)?\/?$/.test(location.pathname);
+  // pagină nouă = bara revine
+  useEffect(() => { navHiddenRef.current = false; setNavHidden(false); }, [location.pathname]);
 
   const langRef = useRef<HTMLDivElement | null>(null);
   const overlayRef = useRef<HTMLDivElement | null>(null);
@@ -33,10 +77,26 @@ const Navbar: React.FC = () => {
      dispare cum acuma"). Doar `.scrolled` (umbră mai pronunțată) mai
      depinde de scroll. */
   useEffect(() => {
+    lastY.current = window.scrollY;
     const onScroll = () => {
       if (!ticking.current) {
         requestAnimationFrame(() => {
-          setIsScrolled(window.scrollY > 50);
+          const y = Math.max(0, window.scrollY);
+          setIsScrolled(y > 50);
+          setOverHero(y < window.innerHeight - 90);
+          // ascunde / arată (cu histerezis: 14px în jos ca să se ascundă, 6px în sus ca să revină)
+          const dy = y - lastY.current;
+          lastY.current = y;
+          dirAcc.current = Math.sign(dy) === Math.sign(dirAcc.current) ? dirAcc.current + dy : dy;
+          const atTop = y <= 10;
+          const atEnd = y + window.innerHeight >= document.documentElement.scrollHeight - 4;
+          let next = navHiddenRef.current;
+          if (atTop || atEnd || dirAcc.current <= -6) next = false;
+          else if (dirAcc.current >= 14 && y > 90) next = true;
+          if (next !== navHiddenRef.current) {
+            navHiddenRef.current = next;
+            setNavHidden(next);
+          }
           ticking.current = false;
         });
         ticking.current = true;
@@ -45,6 +105,140 @@ const Navbar: React.FC = () => {
 
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  /* Navbar adaptiv PESTE TOT (2026-10-31): fiecare link/logo/buton (și lista de limbi) ia
+     kaki unde dedesubt e deschis și rămâne alb (amestecul „difference”) unde e închis.
+     utils/heroTone.ts citește ce e afișat sub el: poză, clip sau fundal. Recitit la scroll
+     (o dată pe cadru), la resize, la pagină nouă, la slide nou și o dată pe secundă
+     (zoom-ul lent al sliderului, clipuri, poze care tocmai s-au încărcat). */
+  const headerRef = useRef<HTMLElement>(null);
+  useNavActionMotion(headerRef);
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header) return;
+    const run = () => {
+      const els = Array.from(header.querySelectorAll<HTMLElement>('.nav-links-desktop a, .nav-brand a, .lang-toggle, .burger-btn, .lang-option, .lang-dropdown'));
+      sampleTones(header, els);
+      /* 2026-11-04, cerut: peste poza mare din capul paginii linkurile sunt alb-fumurii, iar pe fond
+         simplu kaki. Luminozitatea pozei nu mai decide: pe o poză deschisă ieșea kaki, greu de citit.
+         Peste celelalte poze din pagină (bara n-are fundal): tot alb, în afară de cele foarte deschise,
+         pe care albul nu s-ar citi. `navPhoto` aprinde voalul închis de sub bară (Navbar.css). */
+      const vw = document.documentElement.clientWidth;
+      let photoCount = 0;
+      let visibleCount = 0;
+      for (const e of els) {
+        const r = e.getBoundingClientRect();
+        if (!r.width || getComputedStyle(e).visibility === 'hidden') continue;
+        visibleCount++;
+        for (const n of document.elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2)) {
+          if (header.contains(n)) continue;
+          if (n instanceof HTMLImageElement || n instanceof HTMLVideoElement) {
+            const box = n.getBoundingClientRect();
+            if (box.width >= vw * 0.8 && box.top + window.scrollY < 120) {
+              e.dataset.tone = 'dark';
+              photoCount++;
+              break;
+            }
+            e.dataset.tone = luminance(colorUnder(r, header)) > 0.72 ? 'light' : 'dark';
+            break;
+          }
+          const bg = solidBg(n);
+          if (bg) {
+            e.dataset.tone = luminance(bg) > LIGHT_ABOVE ? 'light' : 'dark';
+            break;
+          }
+        }
+      }
+      if (visibleCount && photoCount / visibleCount > 0.5) header.dataset.navPhoto = '';
+      else delete header.dataset.navPhoto;
+      /* Peste prima secțiune (sliderul de pe homepage) navbarul e MEREU bej cu ramă verde,
+         oricare ar fi poza (10-31, cerut). Ce stă peste slider = ton „închis”; după scroll,
+         când dedesubt ajunge fondul bej, citirea normală îl face verde. */
+      const hero = document.getElementById('hps-container');
+      if (hero && getComputedStyle(hero).visibility !== 'hidden') {
+        for (const e of els) {
+          const r = e.getBoundingClientRect();
+          if (!r.width) continue;
+          const hit = document.elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2).find((n) => !header.contains(n));
+          if (hit && hero.contains(hit)) e.dataset.tone = 'dark';
+        }
+      }
+      /* UN SINGUR ton pentru tot navbarul (10-31, cerut: „toate linkurile într-o culoare, nu
+         haotic”): majoritatea elementelor vizibile. Histerezis: trece pe „deschis” de la 60%
+         din elemente pe fond deschis și revine pe „închis” sub 40%, ca să nu sară. */
+      /* meniurile închise stau în DOM, dar nu se văd: nu votează tonul */
+      const seen = els.filter((e) => e.dataset.tone && e.getBoundingClientRect().width && getComputedStyle(e).visibility !== 'hidden');
+      if (!seen.length) return;
+      const share = seen.filter((e) => e.dataset.tone === 'light').length / seen.length;
+      const was = header.dataset.navTone;
+      const next = was === 'light' ? (share < 0.4 ? 'dark' : 'light') : (share >= 0.6 ? 'light' : 'dark');
+      /* 2026-11-04, licărit: fără fundal pe bară, spațiul de ~40px dintre două rânduri de poze schimba
+         tonul pentru o clipă. Un ton nou se aplică abia dacă ține 350 ms; primul se pune imediat. */
+      if (was && next !== was) {
+        const now = performance.now();
+        if (pendingTone !== next) {
+          pendingTone = next;
+          pendingSince = now;
+          window.clearTimeout(pendingTimer);
+          pendingTimer = window.setTimeout(run, TONE_HOLD_MS + 20);
+          return;
+        }
+        if (now - pendingSince < TONE_HOLD_MS) return;
+      }
+      pendingTone = '';
+      /* Rama dispare și crește la loc DOAR când tonul chiar se schimbă (11-02: la refresh și
+         la deschiderea listei de limbi animația pornea și ea, rama apărea cu ~0.6s întârziere).
+         Prima atribuire nu are tranziție de culoare (`data-tone-ready` vine un cadru după). */
+      if (was && next !== was) {
+        header.dataset.ringSwap = '';
+        window.clearTimeout(swapTimer);
+        swapTimer = window.setTimeout(() => { delete header.dataset.ringSwap; }, 1000);
+      }
+      header.dataset.navTone = next;
+      if (!was) requestAnimationFrame(() => requestAnimationFrame(() => { header.dataset.toneReady = ''; }));
+    };
+    let swapTimer = 0;
+    let pendingTone = '';
+    let pendingSince = 0;
+    let pendingTimer = 0;
+    let raf = 0;
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(() => { raf = 0; run(); });
+    };
+    /* Slide-ul nou intră printr-o trecere de 1.8s (opacitate): culorile se schimbă la
+       ~0.7s, când poza nouă începe să domine, nu la început, când se vede încă cea veche. */
+    let slideTimer = 0;
+    const onSlide = () => {
+      window.clearTimeout(slideTimer);
+      slideTimer = window.setTimeout(run, 700);
+    };
+    run();
+    const late = window.setTimeout(run, 550);
+    const tick = window.setInterval(() => { if (!document.hidden) run(); }, 1000);
+    window.addEventListener(HERO_SLIDE_EVENT, onSlide);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.clearTimeout(late);
+      window.clearTimeout(slideTimer);
+      window.clearTimeout(swapTimer);
+      window.clearTimeout(pendingTimer);
+      window.clearInterval(tick);
+      window.removeEventListener(HERO_SLIDE_EVENT, onSlide);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, [location.pathname, langOpen]);
+
+  /* Logo-ul „dansează” la hover/focus (Navbar.css, `.nl-dance`): nu repornește cât încă
+     rulează; 1.2s acoperă cea mai întârziată literă (0.24s + 0.86s). */
+  const danceLogo = useCallback((e: React.SyntheticEvent<HTMLElement>) => {
+    const svg = e.currentTarget.querySelector('svg');
+    if (!svg || svg.classList.contains('nl-dance')) return;
+    svg.classList.add('nl-dance');
+    window.setTimeout(() => svg.classList.remove('nl-dance'), 1200);
   }, []);
 
   // Add 'nav-closing' class for coordinated CSS navbar fade-in
@@ -107,7 +301,7 @@ const Navbar: React.FC = () => {
      folosită NICĂIERI"), dar uitată aici. Efectul: la overscroll pe telefon
      (scroll jos, apoi înapoi sus), se vedea fundalul întunecat prin spatele
      paginii — bug găsit și reparat explicit („ecranul se face cafeniu
-     închis"). `.safe-scrim-top` (bara de sus) își are propriul element,
+     închis"). Vechea bandă de sus avea propriul element,
      neafectat de asta. */
 
   useEffect(() => {
@@ -117,14 +311,30 @@ const Navbar: React.FC = () => {
       }
     };
 
+    const onOutsideProj = (e: MouseEvent) => {
+      if (projRef.current && !projRef.current.contains(e.target as Node)) setProjOpen(false);
+    };
+    const onEsc = (e: KeyboardEvent) => { if (e.key === 'Escape') setProjOpen(false); };
+
     document.addEventListener('mousedown', onOutside);
-    return () => document.removeEventListener('mousedown', onOutside);
+    document.addEventListener('mousedown', onOutsideProj);
+    document.addEventListener('keydown', onEsc);
+    return () => {
+      document.removeEventListener('mousedown', onOutside);
+      document.removeEventListener('mousedown', onOutsideProj);
+      document.removeEventListener('keydown', onEsc);
+    };
   }, []);
+
+  // la pagină nouă submeniul se închide
+  useEffect(() => { setProjOpen(false); }, [location.pathname]);
 
   const handleLangSelect = useCallback(
     (lang: Language) => {
       setLanguage(lang);
       setLangOpen(false);
+      setLangHidden(true);
+      (document.activeElement as HTMLElement | null)?.blur?.();
     },
     [setLanguage],
   );
@@ -144,82 +354,182 @@ const Navbar: React.FC = () => {
 
   // Linkurile din meniu rămân pe limba curentă la navigare internă (ex. pe
   // /ru/, „Portofoliu" duce la /ru/portofoliu, nu la /portofoliu).
+  /* 2026-11-11, cerut: ordinea Acasă, Despre noi, Proiecte, Renovări, Prețuri, Contact. Blogul rămâne doar în footer.
+     „Prețuri” duce la /servicii (pachetele cu prețuri), „Renovări” la /renovare, „Proiecte” la /portofoliu. 3 + 3 de-o parte și de alta a logoului. */
   const navLinks = [
     { to: withLang('/', language), label: t.nav.home, i: 1 },
-    { to: withLang('/servicii', language), label: t.nav.services, i: 3 },
-    { to: withLang('/portofoliu', language), label: t.nav.portfolio, i: 4 },
-    { to: withLang('/cursuri', language), label: t.nav.courses, i: 5 },
+    { to: withLang('/despre', language), label: t.nav.about, i: 2 },
+    { to: withLang('/portofoliu', language), label: t.nav.navProjects, i: 3 },
+    { to: withLang('/renovare', language), label: t.nav.navRenovations, i: 4 },
+    { to: withLang('/servicii', language), label: t.nav.navPrices, i: 5 },
     { to: withLang('/contact', language), label: t.nav.contact, i: 6 },
   ];
+  /* 2026-11-16, cerut: „Proiecte” are două pagini, design rezidențial și design comercial, nu una cu ambele. Pe desktop, submeniu la hover/focus
+     (clasele din .nav-has-sub, Navbar.css: aceleași ca lista de limbi, deci tonul adaptiv vine gratis); pe telefon, două linkuri în meniul mare. */
+  const projectsTo = withLang('/portofoliu', language);
+  const projectLinks = [
+    { to: projectsTo, label: t.nav.navResidential },
+    { to: withLang('/portofoliu/comercial', language), label: t.nav.navCommercial },
+  ];
+  /* acordeonul „Proiecte” din meniul mare: se deschide singur doar dacă ești deja pe o pagină de proiecte; se închide odată cu meniul */
+  const [mobProjOpen, setMobProjOpen] = useState(false);
+  /* 2026-11-21, cerut: la acordeon, linkurile de deasupra rămân pe loc, doar cele de sub el coboară. Meniul e centrat vertical, deci o creștere ar fi urcat totul.
+     La deschiderea meniului (acordeon închis) măsor unde stă antetul și fixez blocul de sus la exact acea poziție (`pinTop`): aspectul închis e identic, dar blocul crește doar în jos. */
+  const [pinTop, setPinTop] = useState<number | null>(null);
+  const overlayHeaderRef = useRef<HTMLElement | null>(null);
+  /* fixează blocul exact unde îl vede acum utilizatorul (centrat), chiar în clipa deschiderii acordeonului: nicio săritură */
+  const pinNow = useCallback(() => {
+    const el = overlayHeaderRef.current;
+    if (el) setPinTop((cur) => (cur === null ? Math.round(el.getBoundingClientRect().top) : cur));
+  }, []);
+  useEffect(() => {
+    setPinTop(null);
+    if (!isMobileMenuOpen) { setMobProjOpen(false); return undefined; }
+    if (!projectLinks.some((p) => p.to === location.pathname)) return undefined;
+    /* pe o pagină de proiecte acordeonul se deschide singur, după ce meniul s-a așezat */
+    const id = window.setTimeout(() => { pinNow(); setMobProjOpen(true); }, 250);
+    return () => window.clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isMobileMenuOpen]);
 
   return (
     <>
       <header
+        ref={headerRef}
         className={[
           'noma-header',
           isScrolled ? 'scrolled' : '',
+          // navbar transparent și adaptiv pe toate paginile (Navbar.css, `.nav-adaptive`)
+          'nav-adaptive',
+          // doar coborârea conținutului barei cât stă peste sliderul de pe homepage
+          isHome && overHero ? 'home-clear' : '',
           isMobileMenuOpen ? 'nav-open' : '',
+          navHidden && !isMobileMenuOpen && !langOpen ? 'nav-hidden' : '',
         ]
           .filter(Boolean)
           .join(' ')}
       >
+        <div className="nav-photo-veil" aria-hidden="true" />
         <nav className="noma-nav-shell" aria-label={t.nav.mainNavAria}>
           <div className="nav-container">
+            {/* VARIANTA „logo la mijloc” (2026-10-30, după polyart.design): linkurile
+                împărțite 3 + 3 de-o parte și de alta a logo-ului, limba la capătul din
+                dreapta. Varianta clasică (NOMA în stânga, linkurile în dreapta) e
+                arhivată în ~/tools/arhiva-noma/navbar-clasic. */}
+            <ul className="nav-links-desktop nav-links-left">
+              {navLinks.slice(0, 3).map(({ to, label }) => (
+                <li
+                  key={to}
+                  className={to === projectsTo ? `nav-has-sub${projOpen ? ' is-open' : ''}${projHidden ? ' is-hidden' : ''}` : undefined}
+                  ref={to === projectsTo ? projRef : undefined}
+                  onMouseLeave={to === projectsTo ? () => setProjHidden(false) : undefined}
+                >
+                  {to === projectsTo ? (
+                    /* fără href: nu navighează; același aspect ca celelalte linkuri (`.nav-links-desktop a`) */
+                    <a
+                      className="nav-act"
+                      role="button"
+                      tabIndex={0}
+                      aria-haspopup="menu"
+                      aria-expanded={projOpen}
+                      aria-current={projectLinks.some((p) => p.to === location.pathname) ? 'page' : undefined}
+                      onClick={(e) => { e.preventDefault(); setProjHidden(false); setProjOpen((o) => !o); }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setProjOpen((o) => !o); }
+                      }}
+                    >
+                      <ActionLabel>{label}</ActionLabel>
+                    </a>
+                  ) : (
+                    <NavAction to={to} label={label} current={location.pathname === to} />
+                  )}
+                  {to === projectsTo && (
+                    <div className="lang-dropdown nav-sub-dropdown" role="menu" aria-label={label}>
+                      {projectLinks.map((p) => (
+                        <Link
+                          key={p.to}
+                          to={p.to}
+                          className="lang-option"
+                          role="menuitem"
+                          aria-current={location.pathname === p.to ? 'page' : undefined}
+                          onClick={(e) => { setProjOpen(false); setProjHidden(true); e.currentTarget.blur(); }}
+                        >
+                          <span className="nav-opt">{p.label}</span>
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+
             <div className="nav-brand">
               <Link
                 to={withLang('/', language)}
+                aria-label="NOMA Design"
                 onClick={e => {
                   if (window.location.pathname === withLang('/', language)) {
                     e.preventDefault();
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }
                 }}
+                onMouseEnter={danceLogo}
+                onFocus={danceLogo}
               >
-                <span className="brand-name">NOMA</span>
+                <NomaLogo className="brand-logo" />
               </Link>
             </div>
 
             <div className="nav-center-right">
-              <ul className="nav-links-desktop">
-                {navLinks.map(({ to, label }) => (
+              <ul className="nav-links-desktop nav-links-right">
+                {navLinks.slice(3).map(({ to, label }) => (
                   <li key={to}>
-                    <Link to={to}>{label}</Link>
+                    <NavAction to={to} label={label} current={location.pathname === to} />
                   </li>
                 ))}
               </ul>
 
-              <div className="lang-switcher" ref={langRef}>
+              {/* 2026-11-04, cerut: lista se deschide la trecerea mouse-ului, ca meniul Servicii
+                  (CSS: .lang-switcher). `langOpen` rămâne pentru atingere, unde nu există hover. */}
+              <div
+                className={`lang-switcher nav-has-sub${langOpen ? ' is-open' : ''}${langHidden ? ' is-hidden' : ''}`}
+                ref={langRef}
+                onMouseLeave={() => setLangHidden(false)}
+              >
                 <button
-                  className="lang-toggle"
+                  className="lang-toggle nav-act"
                   type="button"
-                  onClick={() => setLangOpen(prev => !prev)}
+                  onClick={() => {
+                    setLangHidden(false);
+                    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) setLangOpen(prev => !prev);
+                  }}
                   aria-label={`${language.toUpperCase()}, Select language`}
                   aria-expanded={langOpen}
                 >
-                  <span className="lang-code">{language.toUpperCase()}</span>
-                  <IconChevronDown
-                    className={`lang-chevron ${langOpen ? 'open' : ''}`}
-                    size={12}
-                    strokeWidth={2.2}
-                  />
+                  <ActionLabel>
+                    <span className="lang-code">{language.toUpperCase()}</span>
+                    <IconChevronDown
+                      className={`lang-chevron ${langOpen ? 'open' : ''}`}
+                      size={12}
+                      strokeWidth={2.2}
+                    />
+                  </ActionLabel>
                 </button>
 
-                {langOpen && (
-                  <div className="lang-dropdown" role="listbox">
-                    {LANGUAGES.map(l => (
-                      <button
-                        key={l.code}
-                        className={`lang-option ${language === l.code ? 'active' : ''}`}
-                        type="button"
-                        role="option"
-                        aria-selected={language === l.code}
-                        onClick={() => handleLangSelect(l.code)}
-                      >
-                        {l.label}
-                      </button>
-                    ))}
-                  </div>
-                )}
+                <div className="lang-dropdown" role="listbox">
+                  {LANGUAGES.map(l => (
+                    <button
+                      key={l.code}
+                      className={`lang-option ${language === l.code ? 'active' : ''}`}
+                      type="button"
+                      role="option"
+                      aria-selected={language === l.code}
+                      onClick={() => handleLangSelect(l.code)}
+                    >
+                      <span className="nav-opt">{l.label}</span>
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
 
@@ -254,7 +564,7 @@ const Navbar: React.FC = () => {
         <BarScrims top="#1c1410" bottom="#241a12" />
         <div
           className="nav-overlay-inner"
-          style={{ contain: 'layout style' }}
+          style={{ contain: 'layout style', ...(pinTop !== null ? { justifyContent: 'flex-start', paddingTop: pinTop } : null) }}
         >
           <button
             className="overlay-close"
@@ -265,25 +575,61 @@ const Navbar: React.FC = () => {
           >
             <IconClose size={24} strokeWidth={1.6} simple />
           </button>
-          <header className="overlay-header" aria-hidden="true">
+          <header ref={overlayHeaderRef} className="overlay-header" aria-hidden="true">
             {/* lockup ca „NOMA School” de pe /curs; nume de brand, identic în toate limbile */}
-            <span className="overlay-brand">NOMA<span className="overlay-brand-design">Design</span></span>
+            <span className="overlay-brand"><NomaLogo design className="overlay-brand-logo" /></span>
             <span className="overlay-location">{t.overlay.location}</span>
           </header>
 
           <nav className="overlay-nav" aria-label={t.nav.mainMenuAria}>
             <div className="nav-separator" aria-hidden="true" />
-            {navLinks.map(({ to, label, i }) => (
-              <Link
-                key={to}
-                to={to}
-                className="nav-link"
-                style={{ '--i': i } as React.CSSProperties}
-                tabIndex={isMobileMenuOpen ? 0 : -1}
-              >
-                <span className="nav-link-inner">{label}</span>
-              </Link>
-            ))}
+            {navLinks.map(({ to, label, i }, k) =>
+              to === projectsTo ? (
+                /* 2026-11-21, cerut: „Proiecte” = acordeon (ca submeniul din navbarul de desktop): părintele nu navighează, dedesubt Rezidențiale și Comerciale */
+                <div key={`${to}-${k}`} className={`nav-acc${mobProjOpen ? ' is-open' : ''}`}>
+                  <button
+                    type="button"
+                    className="nav-link nav-acc-toggle"
+                    style={{ '--i': i } as React.CSSProperties}
+                    aria-expanded={mobProjOpen}
+                    aria-controls="overlay-projects-sub"
+                    aria-current={projectLinks.some((p) => p.to === location.pathname) ? 'page' : undefined}
+                    onClick={() => { pinNow(); setMobProjOpen((o) => !o); }}
+                    tabIndex={isMobileMenuOpen ? 0 : -1}
+                  >
+                    <span className="nav-link-inner">
+                      {label}
+                      <IconChevronDown className="nav-acc-chevron" size={14} strokeWidth={1.8} />
+                    </span>
+                  </button>
+                  <div className="nav-acc-panel" id="overlay-projects-sub" aria-hidden={!mobProjOpen}>
+                    <div className="nav-acc-panel-inner">
+                      {projectLinks.map((p) => (
+                        <Link
+                          key={p.to}
+                          to={p.to}
+                          className="nav-link nav-sublink"
+                          aria-current={location.pathname === p.to ? 'page' : undefined}
+                          tabIndex={isMobileMenuOpen && mobProjOpen ? 0 : -1}
+                        >
+                          <span className="nav-link-inner">{p.label}</span>
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <Link
+                  key={`${to}-${k}`}
+                  to={to}
+                  className="nav-link"
+                  style={{ '--i': i } as React.CSSProperties}
+                  tabIndex={isMobileMenuOpen ? 0 : -1}
+                >
+                  <span className="nav-link-inner">{label}</span>
+                </Link>
+              ),
+            )}
             <div className="nav-separator" aria-hidden="true" />
           </nav>
 

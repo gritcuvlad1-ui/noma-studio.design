@@ -31,17 +31,18 @@
 }
 
 .notfound-title {
-  font-family: 'Playfair Display', serif;
-  font-size: clamp(2.2rem, 3.8vw, 3.6rem);
-  font-weight: 400;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
+  font-family: 'Jost', 'Inter', sans-serif; /* 2026-11-19: titlu arhitectural */
+  font-size: clamp(2rem, 3.8vw, 3.4rem);
+  font-weight: 300;
+  text-transform: uppercase;
+  line-height: 1.2;
+  letter-spacing: 0.14em;
   color: var(--nf-ink);
   margin: 0 0 20px;
 }
 
 .notfound-text {
-  font-family: 'Inter', sans-serif;
+  font-family: 'Jost', 'Inter', sans-serif;
   font-size: clamp(16px, 1.2vw, 19px);
   line-height: 1.6;
   color: rgba(61, 43, 31, 0.75); /* ~5.2:1 pe #e8dcc0 */
@@ -59,12 +60,13 @@
   border-radius: 999px;
   background: #d9b89b;
   color: #4a3a2b;
-  font-family: 'Jost', sans-serif;
+  font-family: 'Jost', 'Inter', sans-serif;
   font-size: 0.95rem;
   font-weight: 500;
   letter-spacing: 0.04em;
   text-decoration: none;
-  transition: background 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  /* hover comun (index.css, --hv-*): ramă + halou, fără schimbare de fundal */
+  transition: box-shadow var(--hv-ease);
 }
 
 .notfound-links {
@@ -78,7 +80,7 @@
 }
 
 .notfound-links a {
-  font-family: 'Jost', sans-serif;
+  font-family: 'Jost', 'Inter', sans-serif;
   font-size: 1rem;
   font-weight: 500;
   letter-spacing: 0.04em;
@@ -102,7 +104,7 @@
   line-height: 0;
   box-shadow:
     0 0 0 1px rgba(var(--nf-ring), 0.45),
-    0 10px 26px rgba(28, 20, 16, 0.16),
+    0 10px 24px rgba(28, 20, 16, 0.16),
     0 0 10px rgba(var(--nf-ring), 0),
     0 0 14px rgba(var(--nf-ring), 0.05);
   transition: box-shadow 0.7s cubic-bezier(0.22, 1, 0.36, 1);
@@ -120,7 +122,7 @@
 .notfound-photo-caption {
   display: block;
   margin-top: 14px;
-  font-family: 'Jost', sans-serif;
+  font-family: 'Jost', 'Inter', sans-serif;
   font-size: 0.95rem;
   letter-spacing: 0.04em;
   color: #4a3a2b;
@@ -133,7 +135,7 @@
   top: 28px;
   left: 50%;
   transform: translateX(-50%);
-  font-family: 'Playfair Display', serif;
+  font-family: 'Jost', 'Inter', sans-serif;
   font-size: 1.4rem;
   letter-spacing: 0.35em;
   text-indent: 0.35em;
@@ -149,7 +151,7 @@
 /* hover doar cu mouse real (pe touch ar rămâne „lipit” după tap) */
 @media (hover: hover) and (pointer: fine) {
   .notfound-cta:hover {
-    background: #e2c5ae;
+    box-shadow: 0 0 0 1px var(--hv-ring), var(--hv-halo);
   }
   .notfound-links a:hover {
     color: #725c42;
@@ -157,7 +159,7 @@
   .notfound-photo:hover .notfound-photo-frame {
     box-shadow:
       0 0 0 1px rgba(var(--nf-ring), 0.9),
-      0 10px 26px rgba(28, 20, 16, 0.16),
+      0 10px 24px rgba(28, 20, 16, 0.16),
       0 0 10px rgba(var(--nf-ring), 0.35),
       0 0 28px rgba(var(--nf-ring), 0.28);
   }
@@ -167,13 +169,13 @@
    atingerile de scroll să nu-l facă să clipească) */
 @media (hover: none) {
   .notfound-cta:active {
-    background: #e2c5ae;
-    transition: background 0.3s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
+    box-shadow: 0 0 0 1px var(--hv-ring), var(--hv-halo);
+    transition-delay: 0.1s;
   }
   .notfound-photo:active .notfound-photo-frame {
     box-shadow:
       0 0 0 1px rgba(var(--nf-ring), 0.9),
-      0 10px 26px rgba(28, 20, 16, 0.16),
+      0 10px 24px rgba(28, 20, 16, 0.16),
       0 0 10px rgba(var(--nf-ring), 0.35),
       0 0 28px rgba(var(--nf-ring), 0.28);
     transition: box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
@@ -208,3 +210,6 @@
     transition: none;
   }
 }
+
+/* 2026-11-19, cerut: butoane arhitecturale */
+.notfound-cta { font-size: 0.8rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; }

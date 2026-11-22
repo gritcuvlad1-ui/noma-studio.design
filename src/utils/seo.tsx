@@ -68,9 +68,9 @@ const FOUNDER_MIHAELA_JOB_TITLE: Record<Language, string> = {
    („Transformăm spațiile în experiențe unice…”), pe care Google AI nu-l poate
    folosi ca informație. Acum spune ce face firma, unde și pentru cine. */
 const ORG_DESCRIPTION: Record<Language, string> = {
-  ro: 'Design interior și exterior în Chișinău: proiecte pentru apartamente, case și spații comerciale, consultații de design și cursuri de design interior NOMA School.',
-  ru: 'Дизайн интерьера и экстерьера в Кишинёве: проекты для квартир, домов и коммерческих помещений, консультации по дизайну и курсы дизайна интерьера NOMA School.',
-  en: 'Interior and exterior design in Chisinau: projects for apartments, houses and commercial spaces, design consultations and NOMA School interior design courses.',
+  ro: 'Design interior și exterior în Chișinău: proiecte pentru apartamente, case și spații comerciale.',
+  ru: 'Дизайн интерьера и экстерьера в Кишинёве: проекты для квартир, домов и коммерческих помещений.',
+  en: 'Interior and exterior design in Chisinau: projects for apartments, houses and commercial spaces.',
 };
 
 /* Pachetele publicate pe /servicii (aceleași prețuri ca în paginile Servicii și
@@ -152,7 +152,7 @@ export function organizationSchema(language: Language): Record<string, any> {
       availableLanguage: ['Romanian', 'Russian', 'English'],
     })),
     founder: [{ '@id': FOUNDER_ID }, { '@id': FOUNDER_MIHAELA_ID }],
-    knowsAbout: ['design interior', 'design exterior', 'randări 3D', 'plan tehnic', 'supraveghere de șantier', 'cursuri de design interior'],
+    knowsAbout: ['design interior', 'design exterior', 'randări 3D', 'plan tehnic', 'supraveghere de șantier'],
     hasOfferCatalog: {
       '@type': 'OfferCatalog',
       name: 'Pachete design interior',

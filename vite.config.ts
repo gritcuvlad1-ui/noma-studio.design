@@ -12,9 +12,8 @@ import { renderNotFoundHtml } from './scripts/notFoundPage';
    indexezi pagini care ajung înapoi la HTML gol. La orice pagină nouă se
    modifică AMBELE fișiere.
 
-   EXCEPȚIE de la regula cu sitemap-ul: /curs se PREGENEREAZĂ, dar NU e în
-   sitemap (rămâne noindex prin <meta robots> din Helmet-ul paginii, care
-   ajunge acum chiar în HTML-ul static). Motiv (2026-09-26): nepregenerată,
+   NOTĂ /curs: se PREGENEREAZĂ separat și, din 2026-11-17, e și în sitemap (RO,
+   indexabilă, fără link în meniu; înainte era noindex). Motiv pregenerare (2026-09-26): nepregenerată,
    Vercel îi servea index.html = HTML-ul HOMEPAGE-ului, deci la prima intrare
    pe link se vedea ~1s site-ul principal înainte ca JS-ul să comute pe
    /curs (+ erori de hidratare #418/#423, HTML home vs randare curs).
@@ -24,8 +23,9 @@ import { renderNotFoundHtml } from './scripts/notFoundPage';
    Rămâne funcțional ca SPA: Vercel îi servește shell-ul (vezi rewrite-ul
    din vercel.json) și randează în browser. */
 const LANG_PREFIXES = ['', '/ru', '/en'];
-const PAGES = ['', '/portofoliu', '/cursuri', '/servicii', '/contact', '/blog', '/privacy', '/terms'];
-const PROJECT_IDS = [1, 2, 3, 4, 5, 6, 7];
+const PAGES = ['', '/portofoliu', '/portofoliu/comercial', '/servicii', '/renovare', '/despre', '/contact', '/blog', '/privacy', '/cookies', '/terms', '/intrebari-frecvente'];
+/* adresele proiectelor (slug, 2026-10-28) — aceleași ca `slug` din src/data/projects.ts și ca în public/sitemap.xml */
+const PROJECT_SLUGS = ["casa-noma-signature", "penthouse-noir", "vila-serenity", "casa-orizont", "casa-avangarde", "penthouse-lumina", "resedinta-armonia", "hyth", "resedinta-nuc", "pegas", "garsoniera-maslina", "apartament-travertin", "satul-german", "noma", "ikrystal", "pegas-2"];
 
 /* Articolele de blog, per LIMBĂ — nu toate există în toate limbile
    (traducerile din src/data/blogPosts.ts sunt opționale). Pregenerăm doar
@@ -35,8 +35,6 @@ const PROJECT_IDS = [1, 2, 3, 4, 5, 6, 7];
 const BLOG_SLUGS_BY_LANG: Record<string, string[]> = {
   '': [
     'cat-costa-un-proiect-de-design-interior',
-    'ghid-curs-design-interior-noma',
-    'ce-poti-face-dupa-un-curs-de-design-interior',
   ],
   '/ru': ['cat-costa-un-proiect-de-design-interior'],
   '/en': ['cat-costa-un-proiect-de-design-interior'],
@@ -46,7 +44,7 @@ const PRERENDERED_ROUTES = LANG_PREFIXES.flatMap((prefix) => [
   // rădăcina limbii FĂRĂ slash final (/ru, nu /ru/) — identic cu ce
   // generează withLang()/canonicalUrl() în i18n și utils/seo.tsx
   ...PAGES.map((p) => `${prefix}${p}` || '/'),
-  ...PROJECT_IDS.map((id) => `${prefix}/portofoliu/${id}`),
+  ...PROJECT_SLUGS.map((slug) => `${prefix}/portofoliu/${slug}`),
   ...(BLOG_SLUGS_BY_LANG[prefix] ?? []).map((slug) => `${prefix}/blog/${slug}`),
 ]).concat(['/curs']);
 

@@ -27,7 +27,7 @@
 }
 
 .page-title {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: 'Jost', 'Inter', sans-serif;
   font-size: clamp(40px, 6vw, 64px);
   font-weight: 300;
   color: #1a1a1a;
@@ -68,7 +68,7 @@
 }
 
 .page-subtitle {
-  font-family: 'Inter', sans-serif;
+  font-family: 'Jost', 'Inter', sans-serif;
   font-size: clamp(14px, 1.2vw, 17px);
   color: #4a4a4a;
   max-width: 520px;
@@ -127,7 +127,6 @@
   }
 }
 
-
 /* =========================================================
    PRICING SECTION
  ========================================================= */
@@ -137,16 +136,16 @@
   background-color: #e8dcc0;
 }
 
-/* Răspuns-întâi (Faza 3) — aceeași rețetă tipografică ca .consult-lead
-   (italic, cald), ca secțiunea de prețuri să nu mai sară direct la carduri
+/* Răspuns-întâi (Faza 3) — aceeași rețetă tipografică (italic, cald) ca
+   fostul text de sub „Consultații”, ca secțiunea de prețuri să nu mai sară direct la carduri
    fără nicio propoziție introductivă. */
 .pricing-intro {
   max-width: 600px;
   margin: 0 auto clamp(24px, 3vw, 34px);
   padding: 0 24px;
   text-align: center;
-  font-family: 'Inter', sans-serif;
-  font-style: italic;
+  font-family: 'Jost', 'Inter', sans-serif;
+  font-style: normal;
   font-size: clamp(14px, 1.15vw, 16px);
   line-height: 1.6;
   font-weight: 300;
@@ -167,7 +166,7 @@
  ========================================================= */
 
 .pricing-card {
-  background: #fdf9f3;
+  background: #f5ecda; /* același bej ca cardurile din Consultații */
   padding: 32px 38px 28px;
   border-radius: 18px;
   border: 1px solid rgba(94, 61, 34, 0.14);
@@ -179,11 +178,11 @@
   /* NU `transition: all` — prindea transform/opacity animate de framer → vibrație.
      Doar proprietățile de hover (border, shadow). */
   transition:
-    border-color 0.8s cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    border-color 0.8s cubic-bezier(0.33, 1, 0.68, 1),
+    box-shadow 0.8s cubic-bezier(0.33, 1, 0.68, 1);
   overflow: visible;
   box-shadow:
-    0 2px 10px rgba(0, 0, 0, 0.01),
+    0 2px 8px rgba(0, 0, 0, 0.01),
     0 0 0 1px rgba(255, 255, 255, 0.9) inset;
   will-change: box-shadow;
   /* Premium stability */
@@ -196,7 +195,7 @@
     transform: translateY(-8px);
     border-color: rgba(94, 61, 34, 0.4);
     box-shadow:
-      0 6px 14px rgba(94, 61, 34, 0.1),
+      0 4px 14px rgba(94, 61, 34, 0.1),
       0 0 0 1px rgba(255, 255, 255, 1) inset;
   }
 }
@@ -205,7 +204,7 @@
     transform: translateY(-8px);
     border-color: rgba(94, 61, 34, 0.4);
     box-shadow:
-      0 6px 14px rgba(94, 61, 34, 0.1),
+      0 4px 14px rgba(94, 61, 34, 0.1),
       0 0 0 1px rgba(255, 255, 255, 1) inset;
     transition-delay: 0.1s; /* atingerile de scroll nu aprind efectul */
   }
@@ -214,7 +213,7 @@
 .pricing-card.featured {
   border: 1px solid rgba(94, 61, 34, 0.3);
   box-shadow:
-    0 3px 10px rgba(94, 61, 34, 0.07),
+    0 2px 8px rgba(94, 61, 34, 0.07),
     0 0 0 1px rgba(255, 255, 255, 0.9) inset;
 }
 
@@ -222,7 +221,7 @@
   .pricing-card.featured:hover {
     border-color: rgba(94, 61, 34, 0.55);
     box-shadow:
-      0 7px 16px rgba(94, 61, 34, 0.13),
+      0 4px 14px rgba(94, 61, 34, 0.13),
       0 0 0 1px rgba(255, 255, 255, 1) inset;
   }
 }
@@ -230,7 +229,7 @@
   .pricing-card.featured:active {
     border-color: rgba(94, 61, 34, 0.55);
     box-shadow:
-      0 7px 16px rgba(94, 61, 34, 0.13),
+      0 4px 14px rgba(94, 61, 34, 0.13),
       0 0 0 1px rgba(255, 255, 255, 1) inset;
     transition-delay: 0.1s; /* atingerile de scroll nu aprind efectul */
   }
@@ -278,7 +277,7 @@
 }
 
 .pricing-title {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: 'Jost', 'Inter', sans-serif;
   font-size: 32px;
   font-weight: 500;
   color: #1a1a1a;
@@ -287,7 +286,7 @@
 }
 
 .pricing-price {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: 'Jost', 'Inter', sans-serif;
   font-size: 29px;
   font-weight: 600;
   color: #b08d3e;
@@ -314,7 +313,7 @@
   border-radius: 4px;
   white-space: nowrap;
   z-index: 10;
-  box-shadow: 0 4px 15px rgba(196, 175, 152, 0.25);
+  box-shadow: 0 4px 14px rgba(196, 175, 152, 0.25);
   border: 1px solid rgba(255, 255, 255, 0.3);
   transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -322,13 +321,13 @@
 @media (hover: hover) and (pointer: fine) {
   .pricing-card.featured:hover .popular-badge {
     transform: translateX(-50%) translateY(-5px);
-    box-shadow: 0 8px 25px rgba(176, 141, 62, 0.4);
+    box-shadow: 0 10px 24px rgba(176, 141, 62, 0.4);
   }
 }
 @media (hover: none) {
   .pricing-card.featured:active .popular-badge {
     transform: translateX(-50%) translateY(-5px);
-    box-shadow: 0 8px 25px rgba(176, 141, 62, 0.4);
+    box-shadow: 0 10px 24px rgba(176, 141, 62, 0.4);
     transition-delay: 0.1s; /* atingerile de scroll nu aprind efectul */
   }
 }
@@ -351,7 +350,7 @@
   font-size: 11px;
   color: var(--color-medium, #5a4a3b);
   text-align: center;
-  font-style: italic;
+  font-style: normal;
   margin-bottom: 14px;
 }
 
@@ -463,36 +462,7 @@
   list-style: none;
 }
 
-.pricing-warning {
-  margin: 12px 0 8px;
-  padding: 6px 12px;
-  background: rgba(201, 178, 156, 0.05);
-  /* 2026-10-25 (cerut: „toată cu rămuțe cafenii ca la cristalele noastre”):
-     ramă de jur împrejur în culoarea diamantelor din listă (.feature-item svg,
-     rgb(94,61,34)), cu aceeași strălucire la hover/atingere pe card. Înainte:
-     doar bară aurie pe stânga (tipar generic). */
-  border: 1px solid rgb(94, 61, 34);
-  font-size: 11px;
-  color: var(--color-medium, #5a4a3b);
-  border-radius: 4px;
-  line-height: 1.4;
-  text-align: center;
-  width: 100%;
-  box-sizing: border-box;
-  transition: box-shadow 0.4s ease;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .pricing-card:hover .pricing-warning {
-    box-shadow: 0 0 4px rgba(94, 61, 34, 0.6);
-  }
-}
-@media (hover: none) {
-  .pricing-card:active .pricing-warning {
-    box-shadow: 0 0 4px rgba(94, 61, 34, 0.6);
-    transition-delay: 0.1s; /* atingerile de scroll nu aprind efectul */
-  }
-}
+/* .pricing-warning (nota cu ramă) SCOASĂ 2026-10-30: e acum un punct obișnuit din listă */
 
 /* =========================================================
    CTA BUTON
@@ -524,19 +494,7 @@
   );
 }
 
-/* Luxury Diamond in the middle of the line */
-.pricing-card-footer::after {
-  content: "";
-  position: absolute;
-  top: -3px;
-  left: 50%;
-  transform: translateX(-50%) rotate(45deg);
-  width: 6px;
-  height: 6px;
-  background: #b8956a;
-  box-shadow: 0 0 8px rgba(184, 149, 106, 0.3);
-  z-index: 1;
-}
+/* rombul din mijlocul liniei SCOS (2026-10-29: „arată generic”); linia rămâne */
 
 /* Buton simplu — dreaptă, un singur chenar, fără înclinare/glow (cerut
    explicit: „nu înclinate, nu ramcuțe, nu hover efect" — era copiat 1:1
@@ -546,57 +504,43 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 9px 26px;
-  background: #d8c3a5;
-  color: #5e3d22;
+  /* mai aerat (cerut 2026-11-19), cu mărimea din skill (buton-navarro.md, ca .inquiry-cta-btn): 12px 33px; era 9px 26px */
+  padding: 12px 33px;
+  /* mecanismul butonului din meniul hamburger (buton-navarro.md): fără chenar, gradient cu vârful în culoarea inelului,
+     inel fin jos; la hover doar inelul + haloul #ffe4bd (index.css, --hv-*) */
+  background: linear-gradient(#d9bf9f 0%, #9c8160 48%, #826a4d 100%);
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(40, 28, 16, 0.35);
+  border: 0;
   border-radius: 50px;
-  font-family: 'Inter', sans-serif;
+  font-family: 'Jost', 'Inter', sans-serif;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 500; /* 2026-11-19: arhitectural (era 600) */
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  border-style: solid;
-  border-width: 1px 1px 2.5px;
-  border-color: rgba(94, 61, 34, 0.3);
-  box-shadow: 0 4px 12px rgba(189, 159, 129, 0.25);
-  transition:
-    background-color 0.3s ease,
-    border-color 0.3s ease,
-    box-shadow 0.3s ease,
-    text-shadow 0.4s ease-out,
-    transform 0.3s ease;
+  box-shadow:
+    inset 0 -0.3px 0 1px #d9bf9f,
+    -1px 3px 20px 0 rgba(217, 191, 159, 0.2);
+  transition: box-shadow var(--hv-ease);
   position: relative;
   z-index: 2;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .pricing-card:hover .pricing-card__link {
-    background: #c9b28f;
-    border-color: rgba(94, 61, 34, 0.55);
-    transform: translateY(-2px);
+  .pricing-card:hover .pricing-card__link,
+  .pricing-card__link:hover {
     box-shadow:
-      0 6px 20px rgba(189, 159, 129, 0.35),
-      0 0 24px rgba(216, 195, 165, 0.5);
+      inset 0 -0.3px 0 1px var(--hv-ring),
+      var(--hv-halo);
   }
 }
 @media (hover: none) {
   .pricing-card:active .pricing-card__link {
-    background: #c9b28f;
-    border-color: rgba(94, 61, 34, 0.55);
-    transform: translateY(-2px);
     box-shadow:
-      0 6px 20px rgba(189, 159, 129, 0.35),
-      0 0 24px rgba(216, 195, 165, 0.5);
+      inset 0 -0.3px 0 1px var(--hv-ring),
+      var(--hv-halo);
     transition-delay: 0.1s; /* atingerile de scroll nu aprind efectul */
   }
-}
-
-.pricing-card:active .pricing-card__link {
-  background: #c9b28f;
-  border-color: rgba(94, 61, 34, 0.55);
-  box-shadow:
-    0 6px 20px rgba(189, 159, 129, 0.35),
-    0 0 24px rgba(216, 195, 165, 0.5);
 }
 
 .pricing-cta-overlay {
@@ -648,7 +592,6 @@
     padding-top: 20px;
     padding-bottom: 2px;
   }
-
 
   .page-subtitle {
     font-size: 13px;
@@ -737,7 +680,7 @@
   .pricing-card__link {
     font-size: 10px;
     letter-spacing: 0.12em;
-    padding: 7px 20px;
+    padding: 11px 32px; /* ca .inquiry-cta-btn pe telefon (Home.css); era 7px 20px */
     /* bate capcana globală min-height:44px (touch-target) → buton chiar slim */
     min-height: 0;
     line-height: 1.1;
@@ -809,7 +752,9 @@
   /* tap target mai mare (mai ușor de apăsat cu orice deget) + previne mis-tap-ul
      pe overlay-ul-link al cardului care ducea la formular */
   padding: 9px 0;
-  margin: -3px 0;
+  /* −9px = exact padding-ul: zona de apăsare rămâne 40px, dar rândul ocupă în
+     listă cât un punct obișnuit (înainte −3px ⇒ +12px gol sus și jos, 2026-10-30) */
+  margin: -9px 0;
   touch-action: manipulation;
 }
 
@@ -890,63 +835,89 @@
   justify-content: center;
 }
 
-.servicii-quote-sketch-svg {
+/* OBIECT CU OBIECT: fiecare obiect 3D poziționat separat în container
+   (procentele = decupajul din randarea de 1840×782, aceeași cameră pentru toate). */
+.servicii-obj {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
+  height: auto;
   pointer-events: none;
+  user-select: none;
 }
 
+/* Parchetul (cerut 2026-10-29): randat cu aceeași cameră, banda 78%–93.5% din container
+   (fostele linii de ghidaj, scoase, cădeau la 80% și 91%). Imaginea e de 1.75× containerul și se întinde pe orizontală
+   la lățimea ecranului minus o margine de 8vw pe fiecare parte; scândurile merg pe x, deci întinderea
+   doar le lungește, nu strică perspectiva. Capetele rândurilor sunt în trepte. */
+.servicii-parchet {
+  position: absolute;
+  /* margine față de ecran: 88px la 1100, 115px la 1440, 154px la 1920 */
+  left: calc(50% - 50vw + clamp(60px, 8vw, 200px));
+  width: calc(100vw - 2 * clamp(60px, 8vw, 200px));
+  max-width: none; /* regula globală img{max-width:100%} l-ar opri la lățimea containerului */
+  top: 78%;
+  height: 15.5%;
+  object-fit: fill;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* lampa readusă 2026-10-30 în cafeniul ghiveciului (cea din alamă e în ~/tools/blender/arhiva-servicii) */
+.servicii-obj--lampa { left: 1.25%; top: 10.36%; width: 20.16%; z-index: 1; }
+/* fotoliu de catifea verde + măslin în urnă (2026-10-30, refăcute FIDEL după referința lui Vlad: spătar-bandă,
+   brațe-panou până la podea, chenille; ~/tools/blender/mobilier_verde.py) */
+.servicii-obj--fotoliu-verde { left: 2.77%; top: 54.86%; width: 14.29%; z-index: 2; }
+.servicii-obj--tablou { left: 24.02%; top: 12.92%; width: 51.96%; z-index: 1; }
+/* măslinul = model scanat Poly Haven island_tree_01 (CC0), recolorat spre referință */
+.servicii-obj--ghiveci { left: 82.55%; top: 19.18%; width: 15.54%; z-index: 1; }
+
+.servicii-obj-tablou-img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Scris „de mână” pe pânză (cerut 2026-10-29, ca în skill-ul /caiet): Patrick Hand
+   (OFL) pentru latină + ă ș ț, Caveat (OFL) doar pentru literele rusești, pe care
+   Patrick Hand nu le are. O singură familie; browserul alege fișierul după literă
+   (unicode-range), deci pe RO/EN nu se descarcă fișierul rusesc și invers. Caveat
+   are literele mai mici: size-adjust îl aduce la înălțimea lui Patrick Hand. */
+@font-face { font-family: 'NOMA Hand'; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/patrick-hand-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'NOMA Hand'; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/patrick-hand-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'NOMA Hand'; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/caveat-cyrillic.woff2) format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; size-adjust: 108%; }
+
+/* Citatul stă PE pânza tabloului: procente raportate la imaginea tabloului
+   decupat (pânza = CADRU din scena Blender, recalculat față de decupaj). */
 .servicii-quote-overlay {
   position: absolute;
-  left: 20%;
-  right: 20%;
-  top: 29%;
-  bottom: 37%;
+  /* fără paspartu (2026-10-29): pânza umple deschiderea ramei cafenii */
+  left: 2.85%;
+  right: 2.98%;
+  top: 8.86%;
+  bottom: 8.56%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 0 clamp(12px, 2vw, 24px);
+  padding: 0 clamp(8px, 1vw, 14px); /* fără paspartu, pânza e deja la distanță de ramă */
   z-index: 2;
   gap: clamp(6px, 1vw, 12px); /* Centering helper */
 }
 
 .servicii-quote-text {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: clamp(0.95rem, 1.8vw, 1.48rem);
-  font-style: italic;
-  line-height: 1.45;
+  font-family: 'NOMA Hand', 'Jost', sans-serif;
+  font-size: clamp(0.9rem, 1.75vw, 1.4rem);
+  font-style: normal;
+  line-height: 1.4;
+  text-wrap: balance; /* dacă textul trece pe 2 rânduri, nu lasă un cuvânt singur jos */
   color: #3d2b1f;
   margin: 0;
   font-weight: 400;
 }
 
-.servicii-quote-author {
-  font-family: 'Jost', sans-serif;
-  font-size: clamp(0.55rem, 1vw, 0.78rem);
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: #b08d3e;
-}
-
 /* Responsive optimization for tablet & mobile layouts */
 @media (max-width: 680px) {
-  .quote-furniture-left,
-  .quote-furniture-right,
-  .quote-dimensions {
-    display: none;
-  }
-  
-  .servicii-quote-sketch-svg {
-    transform-origin: 50% 55%; /* Origin closer to frame center */
-    transform: scale(1.6);
-  }
-  
   .servicii-quote-drawing-container {
     overflow: hidden;
   }
@@ -963,877 +934,11 @@
     font-size: clamp(1.2rem, 5.5vw, 1.6rem);
     line-height: 1.35;
   }
-  
-  .servicii-quote-author {
-    font-size: clamp(0.45rem, 1.5vw, 0.6rem);
-    opacity: 0.8;
-    margin-top: 4px;
-  }
-}
-
-/* =========================================================
-   CONSULTAȚII
-========================================================= */
-
-.consultatii-section {
-  background-color: #e8dcc0;
-  padding: clamp(6px, 1.2vw, 16px) 0 clamp(32px, 4.5vw, 56px);
-  position: relative;
-  /* clip (NU hidden) — taie elementele care intră din afara ecranului
-     fără să creeze scroll orizontal sau container de scroll imbricat */
-  overflow-x: clip;
-  /* Accent secundar — verde kaki/oliv de designer (DOAR în această secțiune),
-     în armonie cu auriul cald. Two-tone, nu monocrom. */
-  --ck: #7c7a4e;
-  --ck-light: #8d8a59;
-  --ck-deep: #62603c;
-  --ck-soft: rgba(124, 122, 78, 0.1);
-  --ck-border: rgba(124, 122, 78, 0.3);
-  --ck-glow: rgba(124, 122, 78, 0.28);
-}
-
-/* Eyebrow „CONSULTAȚII" — kaki */
-.consultatii-section .section-eyebrow {
-  color: var(--ck);
-}
-
-/* Primul cuvânt al titlului — gradient auriu→kaki (leagă cele 2 accente, nu generic) */
-/* Titlu „Consultații de design": italic, fade de la negru (primul cuvânt) → kaki */
-.consult-title-accent {
-  background: linear-gradient(100deg,
-    #1a1a1a 0%,
-    #1a1a1a 38%,
-    var(--ck-deep) 70%,
-    var(--ck) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-  font-style: italic;
-}
-
-/* Gol mare titlu→subtitlu (rămas de când exista divider-ul) → lead-ul stă LIPIT de titlu */
-.consultatii-section .editorial-title {
-  margin-bottom: 4px;
-}
-
-.consultatii-section .section-header-luxury {
-  margin-bottom: 2px;
-}
-
-/* Linie delimitatoare NOMA între sub-secțiuni — FĂRĂ cristal, doar o linie cu glow.
-   Marginile ei controlează spațierea (egală sus/jos) → ritm în concordanță. */
-.consult-divider {
-  width: 100%;
-  margin: clamp(24px, 3vw, 38px) auto;
-  display: flex;
-  justify-content: center;
-}
-
-/* Liniile stau LA DISTANȚĂ de buline și mai departe de secțiunile adiacente. */
-.consult-divider--top {
-  margin: clamp(36px, 4.5vw, 58px) auto clamp(32px, 3.8vw, 50px);
-}
-
-.consult-divider--bottom {
-  margin: clamp(32px, 3.8vw, 50px) auto clamp(36px, 4.5vw, 58px);
-}
-
-/* Linia de la începutul secțiunii (deasupra titlului „Consultații de design") */
-.consult-divider--section {
-  margin: clamp(6px, 1.2vw, 14px) auto clamp(22px, 3vw, 34px);
-}
-
-.consult-divider-line {
-  display: block;
-  width: clamp(220px, 64vw, 720px);
-  height: 1px;
-  background: linear-gradient(90deg,
-    transparent 0%,
-    rgba(184, 149, 106, 0.45) 28%,
-    var(--ck) 50%,
-    rgba(184, 149, 106, 0.45) 72%,
-    transparent 100%);
-  box-shadow: 0 0 8px rgba(184, 149, 106, 0.18);
-}
-
-/* Subtitlul: doar înclinat (italic), nuanță caldă care se leagă de titlu */
-.consult-lead {
-  max-width: 600px;
-  margin: 6px auto 0;
-  text-align: center;
-  font-family: 'Inter', sans-serif;
-  font-style: italic;
-  font-size: clamp(14px, 1.15vw, 16px);
-  line-height: 1.6;
-  font-weight: 300;
-  color: #5a4a3b;
-}
-
-/* ── FORMATE ── */
-.consult-formats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 22px;
-  max-width: 1180px;
-  margin: clamp(24px, 3vw, 38px) auto 0;
-}
-
-.consult-format-card {
-  background: #fdf9f3;
-  border: 1px solid rgba(110, 91, 74, 0.16); /* fine coffee frame */
-  border-radius: 18px;
-  padding: 30px 28px 28px;
-  text-align: center;
-  position: relative;
-  box-shadow:
-    0 4px 14px rgba(110, 91, 74, 0.04), /* fine fade shadow */
-    0 0 0 1px rgba(255, 255, 255, 0.9) inset;
-  transition:
-    transform 0.7s cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 0.7s cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 0.7s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .consult-format-card:hover {
-    transform: translateY(-8px);
-    border-color: rgba(110, 91, 74, 0.35); /* coffee border highlight on hover */
-    box-shadow:
-      0 8px 20px rgba(110, 91, 74, 0.07),
-      0 0 0 1px rgba(255, 255, 255, 1) inset;
-  }
-}
-@media (hover: none) {
-  .consult-format-card:active {
-    transform: translateY(-8px);
-    border-color: rgba(110, 91, 74, 0.35); /* coffee border highlight on hover */
-    box-shadow:
-      0 8px 20px rgba(110, 91, 74, 0.07),
-      0 0 0 1px rgba(255, 255, 255, 1) inset;
-    transition-delay: 0.1s; /* atingerile de scroll nu aprind efectul */
-  }
-}
-
-/* Iconiță în bulină — centrată garantat (principiu NOMA) */
-.consult-format-pill {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 54px;
-  height: 54px;
-  margin: 0 auto 16px;
-  border-radius: 50%;
-  color: #8a6c4c; /* cafeniu cald (nu verde) */
-  background: radial-gradient(circle at 50% 35%, rgba(138, 108, 76, 0.18), rgba(138, 108, 76, 0.07));
-  border: 1px solid rgba(138, 108, 76, 0.3);
-  box-shadow: 0 3px 9px rgba(138, 108, 76, 0.12);
-  transition: box-shadow 0.6s cubic-bezier(0.16, 1, 0.3, 1), color 0.6s ease;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .consult-format-card:hover .consult-format-pill {
-    color: #6f5640;
-    box-shadow: 0 4px 14px rgba(138, 108, 76, 0.22);
-  }
-}
-@media (hover: none) {
-  .consult-format-card:active .consult-format-pill {
-    color: #6f5640;
-    box-shadow: 0 4px 14px rgba(138, 108, 76, 0.22);
-    transition-delay: 0.1s; /* atingerile de scroll nu aprind efectul */
-  }
-}
-
-.consult-format-title {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 23px;
-  font-weight: 500;
-  color: #705a46; /* luxury coffee design color */
-  letter-spacing: 0.01em;
-  margin-bottom: 10px;
-  transition: color 0.4s ease;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .consult-format-card:hover .consult-format-title {
-    color: #5c4c3b; /* darker coffee color on card hover */
-  }
-}
-@media (hover: none) {
-  .consult-format-card:active .consult-format-title {
-    color: #5c4c3b; /* darker coffee color on card hover */
-    transition-delay: 0.1s; /* atingerile de scroll nu aprind efectul */
-  }
-}
-
-.consult-format-desc {
-  font-family: 'Inter', sans-serif;
-  font-size: 13.5px;
-  line-height: 1.6;
-  font-weight: 300;
-  color: #5a4a3b;
-  margin: 0;
-}
-
-/* ── CE ANALIZĂM ── */
-.consult-topics-block {
-  max-width: 1180px;
-  margin: clamp(8px, 1.2vw, 16px) auto 0;
-  text-align: center;
-}
-
-.consult-topics-clip {
-  overflow: hidden;
-  padding: 0.14em 0;
-  margin: -0.14em 0;
-  display: inline-block;
-}
-
-.consult-topics-title {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: clamp(22px, 3vw, 30px);
-  font-weight: 400;
-  color: #1a1a1a;
-  letter-spacing: -0.01em;
-  margin: 0;
-}
-
-/* Bandă cu elemente împrăștiate care intră din afara ecranului.
-   Pe desktop: NU full-width — contenită până la lățimea cardurilor, centrată. */
-.consult-scatter {
-  position: relative;
-  width: 100%;
-  max-width: 1180px;
-  margin: 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: clamp(12px, 1.6vw, 28px);
-  padding: clamp(8px, 1.1vw, 14px) 0;
-  box-sizing: border-box;
-}
-
-.consult-scatter-slot {
-  position: relative; /* `top` = decalaj vertical (nu intră în conflict cu transform-ul framer) */
-  flex: 0 0 auto;
-  display: flex;
-}
-
-/* Diferit de bulinele formatelor de mai sus: fundal cald + iconiță în cerc
-   kaki PLIN cu glif alb (inversul cardurilor de formate, care au cerc soft + glif kaki). */
-.consult-scatter-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 13px;
-  padding: 14px 26px 14px 16px;
-  background: #faf6ec;
-  border: 1px solid rgba(124, 122, 78, 0.22);
-  border-radius: 50px;
-  box-shadow: 0 4px 12px rgba(124, 122, 78, 0.08);
-  font-family: 'Inter', sans-serif;
-  font-size: 15.5px;
-  font-weight: 500;
-  color: #44402c;
-  white-space: nowrap;
-  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.5s ease, border-color 0.5s ease;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .consult-scatter-item:hover {
-    transform: translateY(-5px) scale(1.04);
-    border-color: rgba(124, 122, 78, 0.4);
-    box-shadow: 0 9px 20px rgba(124, 122, 78, 0.16);
-  }
-}
-@media (hover: none) {
-  .consult-scatter-item:active {
-    transform: translateY(-5px) scale(1.04);
-    border-color: rgba(124, 122, 78, 0.4);
-    box-shadow: 0 9px 20px rgba(124, 122, 78, 0.16);
-    transition-delay: 0.1s; /* atingerile de scroll nu aprind efectul */
-  }
-}
-
-.consult-scatter-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 38px;
-  height: 38px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  color: #ffffff;
-  background: linear-gradient(135deg, var(--ck-light), var(--ck-deep));
-  box-shadow: 0 2px 6px rgba(124, 122, 78, 0.25);
-}
-
-.consult-scatter-label {
-  line-height: 1.3;
-}
-
-/* ── STUDIU DE CAZ ── */
-.consult-case {
-  max-width: 1180px;
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: 1.05fr 1fr;
-  gap: clamp(28px, 3vw, 46px);
-  align-items: center;
-  background: #fdf9f3;
-  border: 1px solid rgba(150, 128, 103, 0.12);
-  border-radius: 22px;
-  padding: clamp(22px, 2.4vw, 34px);
-  text-align: left;
-  box-shadow:
-    0 2px 10px rgba(139, 117, 101, 0.05),
-    0 0 0 1px rgba(255, 255, 255, 0.9) inset;
-}
-
-.consult-case-body {
-  /* No display: contents on desktop so it acts as the right grid cell */
-}
-
-.consult-case-media {
-  display: flex;
-  align-items: stretch;
-  gap: 14px;
-}
-
-.ba-frame {
-  position: relative;
-  flex: 1;
-  margin: 0;
-  border-radius: 14px;
-  overflow: hidden;
-  aspect-ratio: 3 / 4;
-  background: #efe7dc;
-  box-shadow: 0 5px 14px rgba(61, 43, 31, 0.07);
-  cursor: pointer;
-}
-
-.consult-zoom-overlay {
-  position: absolute;
-  inset: 0;
-  background: rgba(45, 36, 28, 0.4);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  z-index: 2;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .ba-frame:hover .consult-zoom-overlay {
-    opacity: 1;
-  }
-}
-@media (hover: none) {
-  .ba-frame:active .consult-zoom-overlay {
-    opacity: 1;
-    transition-delay: 0.1s; /* atingerile de scroll nu aprind efectul */
-  }
-}
-
-.consult-zoom-icon {
-  color: #3d2b1f;
-  background: rgba(253, 249, 243, 0.95);
-  border-radius: 50%;
-  width: 42px;
-  height: 42px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 4px 16px rgba(61, 43, 31, 0.22);
-  transform: scale(0.8);
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .ba-frame:hover .consult-zoom-icon {
-    transform: scale(1);
-  }
-}
-@media (hover: none) {
-  .ba-frame:active .consult-zoom-icon {
-    transform: scale(1);
-    transition-delay: 0.1s; /* atingerile de scroll nu aprind efectul */
-  }
-}
-
-.ba-frame img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.ba-label {
-  position: absolute;
-  bottom: 10px;
-  left: 10px;
-  padding: 5px 13px;
-  font-family: 'Jost', 'Inter', sans-serif;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  border-radius: 50px;
-  color: #ffffff;
-  backdrop-filter: blur(4px);
-}
-
-.ba-label--before {
-  background: rgba(61, 43, 31, 0.62);
-}
-
-.ba-label--after {
-  background: linear-gradient(135deg, rgba(141, 138, 89, 0.94), rgba(98, 96, 60, 0.94));
-}
-
-.ba-arrow {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  flex-shrink: 0;
-  align-self: center;
-  border-radius: 50%;
-  color: var(--ck);
-  background: #ffffff;
-  border: 1px solid var(--ck-border);
-  box-shadow: 0 2px 8px rgba(124, 122, 78, 0.16);
-}
-
-.consult-case-eyebrow {
-  display: block;
-  font-family: 'Jost', 'Inter', sans-serif;
-  font-style: italic;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.26em;
-  text-transform: uppercase;
-  color: var(--ck);
-  margin-bottom: 4px;
-  text-align: center;
-}
-
-.consult-case-title {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: clamp(28px, 3vw, 38px);
-  font-weight: 500;
-  line-height: 1.15;
-  color: #1a1a1a;
-  letter-spacing: -0.01em;
-  margin: 0 0 16px;
-  text-align: center;
-}
-
-.consult-case-text {
-  font-family: 'Inter', sans-serif;
-  font-size: 15px;
-  line-height: 1.65;
-  font-weight: 300;
-  color: #5a4a3b;
-  margin: 0 0 20px;
-  text-align: left;
-}
-
-/* Paleta — coloristică, coduri reale */
-.consult-palette {
-  width: 100%;
-}
-.consult-palette-label {
-  display: block;
-  font-family: 'Inter', sans-serif;
-  font-size: 11px;
-  font-weight: 400;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #9e9689; /* gri-bej cald — distinct de kaki/auriu/brun */
-  -webkit-text-stroke: 0.3px rgba(0, 0, 0, 0.7); /* contur negru subtire fin */
-  text-shadow: 0 0 1px rgba(0, 0, 0, 0.2); /* o mica umbra pentru a completa conturul */
-  margin-bottom: 14px;
-  text-align: left;
-}
-
-.consult-palette-row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-start;
-  gap: 16px;
-  margin-bottom: 30px;
-}
-
-.consult-swatch {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-}
-
-.consult-swatch-chip {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  border: 1px solid rgba(0, 0, 0, 0.18);
-  box-shadow:
-    0 2px 7px rgba(61, 43, 31, 0.1),
-    0 0 0 1px rgba(255, 255, 255, 0.6) inset;
-  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .consult-swatch:hover .consult-swatch-chip {
-    transform: scale(1.12);
-  }
-}
-@media (hover: none) {
-  .consult-swatch:active .consult-swatch-chip {
-    transform: scale(1.12);
-    transition-delay: 0.1s; /* atingerile de scroll nu aprind efectul */
-  }
-}
-
-.consult-swatch-code {
-  font-family: 'Jost', 'Inter', sans-serif;
-  font-size: 10px;
-  letter-spacing: 0.04em;
-  color: #6e5a43;
-}
-
-/* CTA */
-.consult-cta-wrap {
-  display: flex;
-  justify-content: flex-start;
-  margin-top: auto;
-}
-
-.consult-cta-magnetic {
-  display: inline-flex;
-}
-
-/* Buton simplu — dreaptă, un singur chenar, fără înclinare/glow (cerut
-   explicit: „nu înclinate, nu ramcuțe, nu hover efect" — era copiat 1:1
-   după .course-visual-go de pe homepage, tratament prea încărcat aici). */
-.consult-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  padding: 13px 32px;
-  background: linear-gradient(135deg, var(--ck-light) 0%, var(--ck-deep) 100%);
-  color: #ffffff;
-  border-radius: 50px;
-  font-family: 'Inter', sans-serif;
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  box-shadow: 0 3px 10px rgba(124, 122, 78, 0.16);
-  transition: background 0.5s cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.consult-cta svg {
-  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .consult-cta:hover {
-    background: linear-gradient(135deg, var(--ck) 0%, #4f4d2f 100%);
-    box-shadow: 0 5px 16px rgba(124, 122, 78, 0.26);
-  }
-}
-@media (hover: none) {
-  .consult-cta:active {
-    background: linear-gradient(135deg, var(--ck) 0%, #4f4d2f 100%);
-    box-shadow: 0 5px 16px rgba(124, 122, 78, 0.26);
-    transition-delay: 0.1s; /* atingerile de scroll nu aprind efectul */
-  }
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .consult-cta:hover svg {
-    transform: translateX(4px);
-  }
-}
-@media (hover: none) {
-  .consult-cta:active svg {
-    transform: translateX(4px);
-    transition-delay: 0.1s; /* atingerile de scroll nu aprind efectul */
-  }
-}
-
-/* ── TABLET ── */
-@media (max-width: 1024px) {
-  .consult-formats {
-    grid-template-columns: 1fr;
-    max-width: 480px;
-    gap: 16px;
-  }
-
-  .consult-case {
-    grid-template-columns: 1fr;
-    max-width: 560px;
-    gap: 26px;
-  }
-
-  .consult-case-media {
-    order: -1;
-  }
-
-  .ba-frame {
-    aspect-ratio: 4 / 5;
-  }
-}
-
-/* ── MOBIL ── */
-@media (max-width: 768px) {
-  .consultatii-section {
-    padding-top: 10px;
-    padding-bottom: 36px;
-  }
-
-  .consult-lead {
-    font-size: 13px;
-    padding: 0 10px;
-    margin-top: 8px;
-  }
-
-  /* Carduri formate pe mobil → centrate în mod luxury */
-  .consult-formats {
-    gap: 12px;
-    margin-top: 18px;
-  }
-
-  .consult-format-card {
-    display: block;
-    position: relative;
-    text-align: center;
-    /* stânga mai mare → textul/titlul se mută spre dreapta, departe de iconiță
-       (iconița se termină la ~62px; lăsăm ~16px spațiu) */
-    padding: 18px 58px 16px 78px;
-    min-height: 64px;
-  }
-
-  /* iconița în stânga, centrată pe verticală */
-  .consult-format-pill {
-    position: absolute;
-    left: 16px;
-    top: 50%;
-    transform: translateY(-50%);
-    margin: 0;
-    width: 46px;
-    height: 46px;
-  }
-
-  .consult-format-title {
-    text-align: center;
-    font-size: 18px;
-    margin-bottom: 6px;
-  }
-
-  .consult-format-desc {
-    text-align: center;
-    font-size: 12.8px;
-    line-height: 1.5;
-  }
-
-  .consult-topics-block {
-    margin-top: 4px;
-  }
-
-  .consult-topics-title {
-    font-size: clamp(19px, 5.5vw, 24px);
-  }
-
-  .consult-divider {
-    margin: 13px auto;
-  }
-
-  .consult-divider--top {
-    margin: 28px auto 4px;
-  }
-
-  .consult-divider--bottom {
-    margin: 4px auto 28px;
-  }
-
-  .consult-divider-line {
-    width: clamp(120px, 46vw, 220px);
-  }
-
-  .consult-scatter {
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0;
-    padding: 1px 16px;
-    margin-top: 0;
-  }
-
-  /* spațierea rândurilor/coloanelor pe mobil (gap=0, controlăm cu margin) */
-  .consult-scatter-slot {
-    margin: 5px 3px;
-  }
-
-  /* forțează rând nou: ocupă toată lățimea, înălțime 0 */
-  .consult-scatter-break {
-    flex-basis: 100%;
-    width: 100%;
-    height: 0;
-    margin: 0;
-  }
-
-  /* Pe mobil renunțăm la decalajul vertical → cluster compact centrat */
-  .consult-scatter-slot {
-    top: 0 !important;
-  }
-
-  .consult-scatter-item {
-    font-size: 12px !important;
-    padding: 7px 13px 7px 7px !important;
-    gap: 6px !important;
-    white-space: nowrap;
-  }
-
-  .consult-scatter-icon {
-    width: 26px;
-    height: 26px;
-  }
-
-  /* ── STUDIU DE CAZ (before/after) — MOBIL ── */
-
-  /* Card: flex coloana — permite order pe toti copiii inclusiv din body */
-  .consult-case {
-    display: flex;
-    flex-direction: column;
-    margin-top: 0;
-    padding: 20px 16px 24px;
-    border-radius: 18px;
-    gap: 0;
-    max-width: 100%;
-    text-align: center;
-  }
-
-  /* display:contents face copiii lui .consult-case-body sa participe
-     direct in flex-ul parintelui → putem folosi order pe fiecare */
-  .consult-case-body {
-    display: contents;
-  }
-
-  /* Ordinea dorita: eyebrow → titlu → text → POZE → paleta → CTA */
-  .consult-case-eyebrow  { order: 1; text-align: center; margin-bottom: 6px; }
-  .consult-case-title    { order: 2; text-align: center; font-size: clamp(26px, 7.5vw, 30px); line-height: 1.15; margin-bottom: 10px; }
-  .consult-case-text     { order: 3; text-align: center; font-size: 13px; line-height: 1.6; margin-bottom: 0; max-width: 300px; margin-left: auto; margin-right: auto; }
-  .consult-case-media    { order: 4; }
-  .consult-palette       { order: 5; width: 100%; text-align: left; }
-  .consult-cta-wrap      { order: 6; justify-content: flex-start; width: 100%; margin-top: 5px; }
-
-  /* Imaginile — portret, centrate, cu spatiu sus si jos fata de paleta */
-  .consult-case-media {
-    gap: 10px;
-    width: 100%;
-    max-width: 320px;
-    margin: 18px auto 20px;
-    align-items: stretch;
-  }
-
-  /* Imagini portret */
-  .ba-frame {
-    aspect-ratio: 3 / 4;
-    border-radius: 12px;
-  }
-
-  /* Sageta */
-  .ba-arrow {
-    width: 26px;
-    height: 26px;
-    flex-shrink: 0;
-  }
-
-  /* Eticheta Inainte / Dupa - mai slim pe mobil */
-  .ba-label {
-    font-size: 8px;
-    padding: 2px 8px;
-    bottom: 6px;
-    left: 6px;
-    border-radius: 12px;
-  }
-
-  /* Paleta aliniată la stânga pentru a se potrivi cu butonul */
-  .consult-palette-label {
-    margin-bottom: 10px;
-    text-align: left;
-    color: #9e9689; /* fortat explicit pe mobil */
-    -webkit-text-stroke: 0.3px rgba(0, 0, 0, 0.7);
-    text-shadow: 0 0 1px rgba(0, 0, 0, 0.2);
-  }
-
-  .consult-palette-row {
-    justify-content: flex-start;
-    gap: 8px;
-    margin-bottom: 20px;
-    flex-wrap: wrap;
-  }
-
-  .consult-swatch {
-    gap: 5px;
-  }
-
-  .consult-swatch-chip {
-    width: 28px;
-    height: 28px;
-  }
-
-  .consult-swatch-code {
-    font-size: 8.5px;
-    letter-spacing: 0;
-  }
-
-  /* CTA */
-  .consult-cta {
-    font-size: 10px !important;
-    letter-spacing: 0.14em !important;
-    padding: 6px 22px !important;
-    /* bate capcana globală min-height:44px (touch-target) → buton chiar slim */
-    min-height: 0 !important;
-    line-height: 1.1 !important;
-  }
 }
 
 /* Ecran foarte mic: cele 2 buline lungi nu mai încap împreună → renunțăm la
    aranjamentul forțat 1-2-1 și lăsăm wrap natural (2 pe rând, umplând spațiul
    orizontal) ca să NU se stivuiască toate 4 una sub alta. */
-@media (max-width: 370px) {
-  .consult-scatter-break {
-    display: none;
-  }
-
-  .consult-scatter-item {
-    font-size: 11.5px !important;
-    padding: 6px 12px 6px 6px !important;
-  }
-
-  .consult-scatter-icon {
-    width: 24px;
-    height: 24px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .consult-format-card,
-  .consult-scatter-item,
-  .consult-swatch-chip,
-  .consult-cta,
-  .consult-cta svg {
-    transition: none !important;
-  }
-}
 
 /* Hide the entire manifesto quote drawing on tablet and mobile when cards stack */
 @media (max-width: 1024px) {
@@ -1842,161 +947,29 @@
   }
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   FAQ (Faza 3, AEO) — acordeon +/- (stil NOMA, preluat de pe /curs
-   .cl-faq-*), 2 coloane pe desktop. Răspunsul rămâne complet în HTML
-   (doar `max-height:0; overflow:hidden`, nu condiționat în JS) — un
-   crawler tot îl găsește randat, plus schema FAQPage separată conține
-   oricum tot textul, indiferent de starea vizuală a acordeonului. */
-.faq-section {
-  background-color: #e8dcc0;
-  padding: clamp(8px, 1.5vw, 20px) 0 clamp(48px, 6vw, 80px);
+/* ═══ SPAȚIEREA TITLULUI DE SUS = CA PE HOMEPAGE (2026-10-30, cerut de Vlad: „toate
+   paginile aceleași distanțieri, acasă e super”). Măsurat pe pixeli: homepage are
+   ~59px de la meniu la literele titlului pe desktop și ~47px pe telefon; aici
+   valorile care aduc titlul paginii exact acolo. !important: blocurile vechi de
+   spațiere ale paginii au deja !important în @media. ═══ */
+@media (min-width: 769px) {
+  .servicii .servicii-hero { padding-top: 114px !important; }
 }
-
-.faq-list {
-  max-width: 820px;
-  margin: clamp(28px, 3.5vw, 44px) auto 0;
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 14px;
-  align-items: start;
-}
-
-.faq-item {
-  background: #fdf9f3;
-  border: 1px solid rgba(110, 91, 74, 0.16);
-  border-radius: 16px;
-  padding: 4px 24px;
-  box-shadow:
-    0 4px 14px rgba(110, 91, 74, 0.04),
-    0 0 0 1px rgba(255, 255, 255, 0.9) inset;
-  transition: border-color 0.4s ease;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .faq-item:hover {
-    border-color: rgba(110, 91, 74, 0.32);
-  }
-}
-@media (hover: none) {
-  .faq-item:active {
-    border-color: rgba(110, 91, 74, 0.32);
-    transition-delay: 0.1s; /* atingerile de scroll nu aprind efectul */
-  }
-}
-
-.faq-item--open {
-  border-color: rgba(176, 141, 62, 0.5);
-}
-
-.faq-summary {
-  width: 100%;
-  cursor: pointer;
-  background: none;
-  border: none;
-  padding: 18px 0;
-  margin: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  text-align: left;
-}
-
-.faq-summary:active {
-  transform: none;
-}
-
-.faq-item--open .faq-summary {
-  padding-bottom: 8px;
-}
-
-.faq-question {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: clamp(18px, 1.5vw, 21px);
-  font-weight: 500;
-  color: #705a46;
-  letter-spacing: 0.01em;
-  margin: 0;
-  transition: color 0.4s ease;
-}
-
-.faq-item--open .faq-question {
-  color: #b08d3e;
-}
-
-/* iconița +/x — două bare, nu caracterul text (mai curat la rotație) */
-.faq-icon {
-  position: relative;
-  flex: none;
-  width: 15px;
-  height: 15px;
-}
-
-.faq-icon::before,
-.faq-icon::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  width: 15px;
-  height: 1.5px;
-  border-radius: 2px;
-  background: rgba(112, 90, 70, 0.55);
-  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), background 0.4s ease;
-}
-
-.faq-icon::after {
-  transform: rotate(90deg);
-}
-
-.faq-item--open .faq-icon::before {
-  transform: rotate(135deg);
-  background: #b08d3e;
-}
-
-.faq-item--open .faq-icon::after {
-  transform: rotate(45deg);
-  background: #b08d3e;
-}
-
-/* max-height la o valoare FIXĂ, nu grid-template-rows 0fr→1fr — un 1fr
-   flexibil se re-rezolvă la orice invalidare de layout din pagină și
-   poate „vibra" vizibil pe WebKit cât cardul stă deschis. */
-.faq-panel-wrap {
-  max-height: 0;
-  overflow: hidden;
-  transition: max-height 0.38s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.faq-item--open .faq-panel-wrap {
-  max-height: 220px;
-}
-
-.faq-answer {
-  font-family: 'Inter', sans-serif;
-  font-size: clamp(14px, 1.1vw, 15px);
-  line-height: 1.65;
-  font-weight: 300;
-  color: #5a4a3b;
-  margin: 0;
-  padding-bottom: 20px;
-}
-
 @media (max-width: 768px) {
-  .faq-list {
-    grid-template-columns: 1fr;
-  }
+  .servicii .servicii-hero { padding-top: 68px !important; } /* 2026-11-05: mai aproape de navbar */
+}
 
-  .faq-item {
-    padding: 2px 20px;
-    border-radius: 14px;
-  }
-
-  /* fără tranziție de max-height pe mobil — pe un card cu text, animarea
-     unei proprietăți de layout pe WebKit mobil produce un tremur vizibil
-     al textului din jur; instant e mai curat aici. */
-  .faq-panel-wrap {
-    transition: none;
-  }
+/* ═══ 2026-11-19, cerut: pachetele „arhitecturale”, ca restul site-ului: Jost fin, MAJUSCULE distanțate ═══ */
+.pricing-title { font-weight: 300; letter-spacing: 0.12em; font-size: 28px; }
+.pricing-price { font-weight: 300; letter-spacing: 0.04em; }
+.pricing-features li {
+  font-weight: 300;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 14px;
+  line-height: 1.5;
+}
+@media (max-width: 768px) {
+  .pricing-title { font-size: 22px; letter-spacing: 0.1em; }
+  .pricing-features li { font-size: 12.5px; letter-spacing: 0.05em; }
 }

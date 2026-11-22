@@ -33,7 +33,7 @@
     border-color: rgba(196, 162, 74, 0.22);
     background: rgba(255, 255, 255, 0.9);
     box-shadow: 
-      0 4px 15px rgba(196, 162, 74, 0.08),
+      0 4px 14px rgba(196, 162, 74, 0.08),
       0 0 0 1px rgba(255, 255, 255, 0.9);
     transform: translateY(-2px);
   }
@@ -43,7 +43,7 @@
     border-color: rgba(196, 162, 74, 0.22);
     background: rgba(255, 255, 255, 0.9);
     box-shadow: 
-      0 4px 15px rgba(196, 162, 74, 0.08),
+      0 4px 14px rgba(196, 162, 74, 0.08),
       0 0 0 1px rgba(255, 255, 255, 0.9);
     transform: translateY(-2px);
     transition-delay: 0.1s; /* atingerile de scroll nu aprind efectul */
@@ -56,7 +56,7 @@
   background: #ffffff;
   box-shadow: 
     0 0 0 3px rgba(196, 162, 74, 0.15),
-    0 8px 20px rgba(196, 162, 74, 0.08);
+    0 10px 24px rgba(196, 162, 74, 0.08);
   transform: none;
 }
 
@@ -307,11 +307,6 @@
   border-radius: 50%;
   background: var(--phone-accent);
   vertical-align: middle;
-}
-
-.noma-phone-wrap:active {
-  transform: translateY(0) scale(0.98);
-  -webkit-transform: translateY(0) scale(0.98);
 }
 
 .noma-phone-flag-cell {

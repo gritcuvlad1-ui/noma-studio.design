@@ -1,0 +1,274 @@
+
+/* =========================================================
+   CONSULTAȚII
+========================================================= */
+
+.consultatii-section {
+  background-color: #e8dcc0;
+  padding: clamp(6px, 1.2vw, 16px) 0 clamp(32px, 4.5vw, 56px);
+  position: relative;
+  /* clip (NU hidden) — taie elementele care intră din afara ecranului
+     fără să creeze scroll orizontal sau container de scroll imbricat */
+  overflow-x: clip;
+  /* Accent secundar — verde kaki/oliv de designer (DOAR în această secțiune),
+     în armonie cu auriul cald. Two-tone, nu monocrom. */
+  --ck: #7c7a4e;
+  --ck-light: #8d8a59;
+  --ck-deep: #62603c;
+  --ck-soft: rgba(124, 122, 78, 0.1);
+  --ck-border: rgba(124, 122, 78, 0.3);
+  --ck-glow: rgba(124, 122, 78, 0.28);
+}
+
+/* Eyebrow „CONSULTAȚII" — kaki */
+
+/* Primul cuvânt al titlului — gradient auriu→kaki (leagă cele 2 accente, nu generic) */
+/* Titlu „Consultații de design": „Consultații” drept și negru (.consult-title-plain),
+   „de design” italic în kaki, cu fade de la kaki adânc la kaki (2026-10-30) */
+
+/* partea dreaptă a titlului („Consultații”): aceeași culoare cu care începe gradientul */
+
+/* Gol mare titlu→subtitlu (rămas de când exista divider-ul) → lead-ul stă LIPIT de titlu */
+
+/* Linia de la începutul secțiunii (deasupra titlului „Consultații de design") */
+
+/* ── FORMATE ── */
+
+/* Iconiță în bulină — centrată garantat (principiu NOMA) */
+
+/* ── CE ANALIZĂM ── */
+
+/* ── STUDIU DE CAZ ── */
+.consult-case {
+  /* 2026-11-18, cerut: FĂRĂ cardul care unește pozele și textul („să fie separat textul și imaginile”): nicio ramă, fundal, umbră sau
+     umplutură în jurul lor. Pozele stau deasupra, mari și centrate, textul dedesubt, centrat, pe fundalul paginii. */
+  max-width: 1100px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: clamp(36px, 4vw, 56px);
+  justify-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  text-align: center;
+  box-shadow: none;
+}
+
+.consult-case-body {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Fără paletă și buton (scoase 2026-10-30) cardul are exact înălțimea pozelor,
+   iar arcurile „Înainte/După" (absolute, deasupra pozelor) ajungeau lipite de
+   rama cardului: le facem loc în coloana pozelor. Mobilul are spațierea lui. */
+
+/* Hover pe poză: voal GRI pal care apare lin și dispare lin (cerut 2026-10-29,
+   în locul lupei, care părea generică și veche). Aceeași curbă pe intrare și pe
+   ieșire, ca să nu „sară" la plecarea mouse-ului. Fără iconiță. */
+
+/* Titlul-arc stă DEASUPRA pozei, fără s-o atingă (2026-10-29; înainte stătea pe
+   jumătate pe ea, ca `.cl-format-arc-pos` de pe /curs cu `translateY(-55%)`). Wrapper-ul plain ține
+   poziția statică; stă în afara figurii, care taie cu `overflow:hidden`. */
+
+/* titlu-arc: ACELEAȘI principii ca .cl-founder-arc de pe /curs. Lățime 100% (ca
+   .cl-format-arc-pos); se scalează cu lățimea pozei (viewBox 320), deci pe mobil scade singur. */
+
+/* rămcuța verde a secțiunii (kaki), fără umbră/halou, pe AMBELE etichete
+   (cerut: „la Înainte tot așa cu verde, să fie mai lizibil") */
+
+.consult-case-title {
+  font-family: 'Jost', 'Inter', sans-serif;
+  font-size: clamp(30px, 3.2vw, 50px); /* mai mare decât textul (31 px), dar cu rezervă de ~10% în coloana de ~511 px, ca „Echipă proprie de meșteri” să încapă pe primul rând pe orice lățime de ecran */
+  font-weight: 500;
+  line-height: 1.12;
+  color: #62603c; /* verdele ramei de la „Înainte/După” (2026-11-18, cerut) */
+  letter-spacing: -0.01em;
+  margin: 0 0 0.6em;
+  text-align: center;
+  text-wrap: wrap; /* rândul de sus mai lung decât cel de jos (cerut 2026-11-18); fără balance, care le făcea egale / invers */
+  max-width: 14em; /* titlurile lungi se rup MEREU pe 2 rânduri, niciodată pe unul (cerut 2026-11-18) */
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Textul informativ: ACELAȘI font ca „Despre noi” (a2 de pe homepage): Inter 400, spațiere -0.035em, centrat, fără bold.
+   Mărime ușor sub a2 (care e pe fundal verde, cu 3 rânduri), ca să încapă în coloana de lângă poze. */
+.consult-case-title em {
+  font-style: normal;
+  /* „luminat ca la /curs” (2026-11-18): cuvintele-cheie italic, culoare solidă mai vie + lumină moale (text-shadow static, ca .cl-h2 em).
+     Pe fundal bej lumina e în aceeași familie verde, ca să se vadă. */
+  color: #7d7b3a;
+  text-shadow: 0 0 14px rgba(125, 123, 58, 0.55), 0 0 30px rgba(125, 123, 58, 0.3);
+}
+
+.consult-case-text,
+.consult-case-list {
+  font-family: 'Jost', 'Inter', sans-serif;
+  font-weight: 400;
+  font-size: clamp(1.25rem, 1.9vw, 2.1rem);
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+  color: #1c1410;
+  text-align: center;
+  margin: 0;
+  text-wrap: balance; /* fără rând cu un singur cuvânt */
+}
+.consult-case-text { max-width: 30em; }
+.consult-case-list { list-style: none; padding: 0; margin-top: 0.4em; max-width: 30em; }
+.consult-case-list li + li { margin-top: 0.4em; } /* 2026-11-18, cerut: același mic spațiu între paragraf și cele două puncte (0,4em peste tot), nu goluri mari */
+
+/* ── DESKTOP (≥1025): pozele în stânga, informația în dreapta, fără card ── */
+@media (min-width: 1025px) {
+  .consult-case {
+    max-width: 1560px;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); /* 1.7 → 1.55 (2026-11-19): coloana textului mai lată, ca titlul mai mare să încapă pe 2 rânduri */
+    column-gap: clamp(32px, 3.5vw, 64px);
+    row-gap: 0;
+    align-items: center;
+    justify-items: stretch;
+  }
+  /* 2026-11-19, cerut: pozele și informația împreună, ca un CARD (aceeași rețetă ca vechiul card înainte/după, arhivat 11-18):
+     fond crem, ramă pe 2 straturi verde în exterior / alb în interior, colțuri 22 px. Sus padding mai mare: acolo stau etichetele Înainte/După. */
+  .consult-case {
+    max-width: 1440px;
+    background: #f5ecda;
+    border: 1px solid rgba(124, 122, 78, 0.55);
+    border-radius: 22px;
+    padding: 50px clamp(28px, 3vw, 44px) clamp(28px, 3vw, 40px); /* 76 → 50 px (2026-11-19, cerut: prea mult gol sus); literele Înainte/După ajung la ~aceeași distanță de ramă ca pozele de margine */
+    box-shadow:
+      0 0 0 2px rgba(255, 255, 255, 0.95) inset,
+      0 2px 8px rgba(139, 117, 101, 0.05),
+      0 0 30px rgba(124, 122, 78, 0.1),
+      0 0 8px rgba(124, 122, 78, 0.14);
+  }
+  .consult-case-body { width: auto; align-items: center; }
+  .consult-case-text,
+  .consult-case-list { font-size: 23px; line-height: 1.3; max-width: none; } /* 2026-11-18, cerut: 23 px pe desktop (era ~31 px), ca textul „Cine suntem noi?” de pe homepage */ /* 2026-11-18: text +2 px; blocul coboară, să ajungă la nivelul butoanelor de sub poze (padding-top) */
+}
+
+/* ── TABLET ── */
+@media (max-width: 1024px) {
+
+  .consult-case {
+    grid-template-columns: 1fr;
+    max-width: 760px;
+    gap: 26px;
+    /* 2026-11-19: card (cerut), ca pe desktop; sus loc pentru etichetele Înainte/După */
+    background: #f5ecda;
+    border: 1px solid rgba(124, 122, 78, 0.55);
+    border-radius: 20px;
+    padding: 72px 28px 28px;
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.95) inset, 0 0 26px rgba(124, 122, 78, 0.1);
+  }
+}
+
+/* ── TELEFON (2026-11-18, „imaginile mari”): înainte și după una sub alta, pe toată lățimea, nu două cadre de 157px ── */
+
+/* ── MOBIL ── */
+@media (max-width: 768px) {
+  .consultatii-section {
+    padding-top: 10px;
+    padding-bottom: 36px;
+  }
+
+  /* Carduri formate pe mobil → centrate în mod luxury */
+
+  /* iconița în stânga, centrată pe verticală */
+
+  /* ── STUDIU DE CAZ (before/after) — MOBIL ── */
+
+  /* Card: flex coloana — permite order pe toti copiii inclusiv din body */
+  .consult-case {
+    display: flex;
+    flex-direction: column;
+    margin-top: 0;
+    /* 2026-11-19: din nou card (cerut), ca pe desktop: fond crem, ramă verde + alb */
+    padding: 22px 16px 18px;
+    border-radius: 18px;
+    background: #f5ecda;
+    border: 1px solid rgba(124, 122, 78, 0.55);
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.95) inset, 0 0 22px rgba(124, 122, 78, 0.1);
+    gap: 0;
+    max-width: 100%;
+    text-align: center;
+  }
+
+  /* display:contents face copiii lui .consult-case-body sa participe
+     direct in flex-ul parintelui → putem folosi order pe fiecare */
+  .consult-case-body {
+    display: contents;
+  }
+
+  /* Ordinea: titlu → text (pozele scoase 2026-11-19) */
+  .consult-case-title    { order: 2; font-size: clamp(26px, 7.5vw, 30px); line-height: 1.15; margin-bottom: 10px; }
+  .consult-case-text,
+  .consult-case-list     { order: 3; text-align: center; font-size: 1rem; line-height: 1.35; max-width: 340px; margin-left: auto; margin-right: auto; }
+  .consult-case-list     { margin-top: 0.4em; }
+
+}
+
+
+
+/* 2026-11-19, cerut: în cardul „Echipă proprie…” între alineate cele 3 puncte (în loc de spațiu), ca la celelalte texte în ramă */
+.consult-case-body .consult-case-list { margin-top: 0; }
+.consult-case-body .consult-case-list li + li { margin-top: 0; }
+.consult-case-body .consult-case-text::after,
+.consult-case-body .consult-case-list li::after { /* 2026-11-19: și sub ultimul alineat (cerut) */
+  content: '';
+  display: block;
+  width: 4px;
+  height: 4px;
+  margin: 10px auto 8px;
+  border-radius: 50%;
+  background: rgba(98, 96, 60, 0.75);
+  box-shadow: -12px 0 0 rgba(98, 96, 60, 0.75), 12px 0 0 rgba(98, 96, 60, 0.75);
+}
+
+/* titlul cardului: primul rând ținut împreună, restul pe rândul 2 (rândul de sus mai lung), ca pe /curs */
+.consult-case-title-line { white-space: nowrap; display: block; } /* rând propriu, mereu: ruperea e fixă pe orice lățime (altfel „ȘI” urca pe rândul 1 când era loc) */
+@media (min-width: 1025px) {
+  .consult-case-body .consult-case-title { font-size: clamp(30px, 2.95vw, 44px); }
+}
+
+/* 2026-11-19, cerut: titlul cardului „Echipă proprie…” ARHITECTURAL, ca cuvintele verticale de pe homepage: Jost Light, majuscule, spațiere largă,
+   fără cuvinte evidențiate; aceeași culoare verde. Două rânduri fixe (primul ținut împreună). */
+.consult-case-body .consult-case-title {
+  font-family: 'Jost', 'Inter', sans-serif;
+  font-weight: 500; /* 2026-11-19, ales de Vlad dintre 3 variante (A Cormorant 600, B Playfair 500, C Jost 500): C, mai gros decât Jost 300 */
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding-left: 0.06em; /* compensează spațierea de după ultima literă, ca rândurile să fie centrate optic */
+  line-height: 1.3;
+  font-size: clamp(22px, 2.2vw, 32px); /* 2026-11-19: mai mare (25 → 29 → 32 px), la fel ca titlul cardului cu clipul */
+  max-width: none; /* fără limita de 14em: primul rând (nowrap) ieșea din cutie spre dreapta și rândul 2 părea necentrat (măsurat: centre 504 vs 465 px) */
+}
+@media (max-width: 768px) {
+  .consult-case-body .consult-case-title { font-size: 18px; letter-spacing: 0.05em; padding-left: 0.05em; }
+}
+
+/* 2026-11-20, cerut („mai jos”): al doilea clip (mobilierul gata) în cardul „Echipă proprie…”, OGLINDĂ față de cardul cu primul clip:
+   pe desktop clipul în stânga (aceeași lățime 0,68fr, cadru 4:5, același padding), textul în dreapta; pe tabletă și telefon textul, apoi clipul,
+   ca în primul card. Clipul folosește componenta și stilurile din RenovareClips (.rv-clip*). */
+@media (min-width: 1025px) {
+  .consult-case.consult-case--clip {
+    grid-template-columns: minmax(0, 0.68fr) minmax(0, 1fr);
+    column-gap: clamp(32px, 3.5vw, 56px);
+    padding: clamp(28px, 3vw, 44px);
+  }
+  .consult-case--clip .rv-clip { width: 100%; }
+  .consult-case--clip .rv-clip-frame { aspect-ratio: 4 / 5; }
+}
+@media (max-width: 1024px) {
+  .consult-case.consult-case--clip { padding-top: 28px; }
+  .consult-case--clip .consult-case-body { order: 1; }
+  .consult-case--clip .rv-clip { order: 4; margin: 0 auto; }
+}
+@media (max-width: 768px) {
+  .consult-case.consult-case--clip { padding-top: 22px; }
+  .consult-case--clip .rv-clip { margin-top: 20px; }
+}

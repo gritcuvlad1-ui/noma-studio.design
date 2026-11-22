@@ -1,0 +1,62 @@
+import { ORG_ID, SITE_URL, organizationSchema, breadcrumbSchema } from '../utils/seo';
+
+/* Schema JSON-LD pentru pagina /curs (2026-11-17, când /curs a devenit indexabilă): Course cu seria, programul
+   săptămânal, prețul și locurile limitate, plus WebPage + breadcrumb. Datele sunt ale seriei de pe pagină
+   (CursLanding.tsx: FORMAT_ROWS). La serie nouă sau preț nou se schimbă AICI, în Helmet-ul din CursLanding.tsx
+   (titlu/descriere), în „Termeni și condiții” §6 (src/data/legalContent.ts), în public/llms.txt și `lastmod` din sitemap. */
+
+export const COURSE_URL = `${SITE_URL}/curs`;
+export const COURSE_TITLE = 'Curs de design interior în Chișinău | NOMA School';
+export const COURSE_DESCRIPTION =
+  'Curs avansat de design interior cu lecții live: AutoCAD, 3Ds Max, moodboard, lucrul cu clienții. 4–5 luni (plus 2 luni de lucru individual) din 1 februarie 2027, 1500 €, certificat.';
+
+export function courseJsonLd(homeLabel: string) {
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      organizationSchema('ro'),
+      {
+        '@type': 'WebPage',
+        '@id': `${COURSE_URL}#webpage`,
+        url: COURSE_URL,
+        name: COURSE_TITLE,
+        description: COURSE_DESCRIPTION,
+        inLanguage: 'ro',
+        breadcrumb: breadcrumbSchema('ro', homeLabel, [{ name: 'Curs de design interior', path: '/curs' }]),
+      },
+      {
+        '@type': 'Course',
+        '@id': `${COURSE_URL}#course`,
+        name: 'Curs avansat de design interior NOMA School',
+        description: COURSE_DESCRIPTION,
+        url: COURSE_URL,
+        inLanguage: 'ro',
+        provider: { '@id': ORG_ID },
+        educationalCredentialAwarded: 'Certificat de absolvire',
+        timeRequired: 'P4M',
+        hasCourseInstance: {
+          '@type': 'CourseInstance',
+          courseMode: 'online',
+          startDate: '2027-02-01',
+          endDate: '2027-06-11',
+          courseSchedule: {
+            '@type': 'Schedule',
+            repeatFrequency: 'P1W',
+            byDay: ['https://schema.org/Monday', 'https://schema.org/Friday'],
+            startTime: '17:30',
+            endTime: '19:30',
+            scheduleTimezone: 'Europe/Chisinau',
+          },
+          offers: {
+            '@type': 'Offer',
+            category: 'Paid',
+            price: 1500,
+            priceCurrency: 'EUR',
+            availability: 'https://schema.org/LimitedAvailability',
+            url: COURSE_URL,
+          },
+        },
+      },
+    ],
+  };
+}

@@ -1,0 +1,142 @@
+/* Secțiunea „NOMA Design” de pe homepage (2026-11-04; refăcută 2026-11-11 „fix în fix” după a doua secțiune de pe arshawnarbabi.com).
+   Verde-nisipos #76714f (mai pal din 2026-11-18; înainte #62603c); text crem #f6eddc. Poza: lățime `calc(39vw - 44px)` pe desktop, pătrată; textul (Inter 400) e static, într-o ramă de aceeași
+   înălțime cu poza (2026-11-18; fostul efect de colorare literă cu literă e păstrat în skill). */
+.noma-about {
+  background-color: #76714f; /* 2026-11-18, cerut: „un pic mai pal”, apoi „un pic mai spre bej, mai nisipos” (era #62603c → #706e4b → #76714f); text #faf3e4 pe el ≈ 4.5:1 */
+  color: #f6eddc;
+  padding: clamp(80px, 12vh, 140px) 0 clamp(72px, 12vh, 140px);
+  --lo: rgba(246, 237, 220, 0.26); /* literă neaprinsă */
+  --hi: #faf3e4;                   /* text aprins; puțin mai deschis (2026-11-18) ca să țină contrastul pe verdele mai nisipos */
+}
+.noma-about-wrap {
+  width: min(1480px, 100% - 48px);
+  margin: 0 auto;
+}
+
+/* ── textul care se colorează ── */
+.noma-copy-p {
+  margin: 0;
+  /* 2026-11-18: 'Inter Tight' exista DOAR în varianta 700 (index.html), deci orice greutate cerută ieșea tot bold (Vlad: „tot atât de gros”).
+     Acum 'Inter' variabil (300–700, deja self-hosted), cu spațierea strânsă a lui Inter Tight. */
+  font-family: 'Jost', 'Inter', sans-serif; /* 2026-11-19, cerut: font arhitectural (geometric), ca cuvântul vertical; era Inter */
+  font-weight: 300; /* 2026-11-19, cerut (varianta B): Jost 300, MAJUSCULE distanțate, ca literele de pe planurile de arhitect; înainte Jost 400 minuscule */
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  text-align: center; /* 2026-11-18, cerut: centrat (era stânga) */
+  color: var(--hi); /* static: crem aprins, fără efectul pe litere */
+  text-wrap: pretty; /* fără un singur cuvânt pe ultimul rând al unui alineat (cerut 2026-11-18) */
+  -webkit-hyphens: none;
+  hyphens: none;
+}
+.noma-about-intro-copy .noma-copy-p,
+.noma-about-where-copy .noma-copy-p { text-indent: 0; } /* alineatul de 1.6em (2026-11-17) scos 2026-11-18: textul e centrat, un indent nu mai are sens */
+/* efectul de colorare literă cu literă nu se mai folosește în proiect (2026-11-18); codul e păstrat în ~/.claude/skills/design-premium/assets/text-la-scroll/ */
+
+/* ── poza (cardul) ── */
+.noma-about-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  aspect-ratio: 4 / 5; /* 2026-11-11: vertical, ca subiectul să încapă întreg (pătratul tăia picioarele) */
+  width: 100%;
+  background: transparent;
+  /* Rama (varianta A aleasă de Vlad: rama secțiunii verzi pe 2 straturi, catalog 5b): bej deschis 1px + bej-verzui 2px, pe muchia EXTERIOARĂ.
+     Tăierea (`clip-path`) e pe poză, NU pe card: ar tăia și rama (box-shadow-ul exterior). Rama apare odată cu poza, în aceeași durată. */
+  box-shadow: 0 0 0 1px rgba(243, 232, 207, 0), 0 0 0 2px rgba(172, 164, 133, 0);
+  transition: box-shadow 2s cubic-bezier(0.77, 0, 0.18, 1);
+}
+.noma-about-card.is-in { box-shadow: 0 0 0 1px rgba(243, 232, 207, 0.92), 0 0 0 2px #aca485; }
+.noma-about-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 100%; /* subiectul întreg: baza pozei rămâne întotdeauna în cadru, se taie doar tavanul gol de sus */
+}
+/* 2026-11-20, cerut: efectul „cade frumos” de pe /work (productionportugal.com): perdea + așezare cu rotație/blur; vezi FallPhoto.css (clasa `fall-box` pe card) */
+
+/* derulare rapidă: același efect, dar scurt (0,75 s), ca să nu rămână în urma utilizatorului */
+
+/* ── ramă pentru text (2026-11-18, cerut): aceeași ramă pe 2 straturi ca poza, aceeași înălțime cu poza, ceva mai lată ── */
+.noma-about-intro-copy {
+  box-sizing: border-box;
+  border-radius: 16px;
+  box-shadow: 0 0 0 1px rgba(243, 232, 207, 0.92), 0 0 0 2px #aca485;
+  padding: 26px 20px;
+}
+
+.noma-about-side { display: none; } /* doar pe desktop, în golul dintre poză și ramă */
+
+/* 3 puncte la mijloc, sub fiecare alineat (2026-11-18, cerut; înainte: linie scurtă); nu și după ultimul. Aceeași culoare cu rama (crem). */
+.noma-about-intro-copy .noma-copy-p:not(:last-child)::after {
+  content: '';
+  display: block;
+  width: 4px;
+  height: 4px;
+  margin: 7px auto 5px;
+  border-radius: 50%;
+  background: rgba(243, 232, 207, 0.75);
+  box-shadow: -12px 0 0 rgba(243, 232, 207, 0.75), 12px 0 0 rgba(243, 232, 207, 0.75);
+}
+
+/* ── telefon: poza pe toată lățimea, apoi textul ── */
+.noma-about-intro { display: block; }
+.noma-about-intro-copy { margin-top: 28px; }
+.noma-about-intro-copy .noma-copy-p { font-size: 12px; line-height: 1.75; } /* telefon: 13 px (cerut 2026-11-18; era 23 px). Desktop: regula din @media (min-width: 1024px) */
+/* fără spațiu între alineate (cerut 2026-11-18): textul curge continuu, alineatele se lipesc */
+
+/* ── desktop (≥1024): poza stânga (39vw − 44px), textul în dreapta ── */
+@media (min-width: 1024px) {
+  /* 2026-11-18, cerut: poza și rama textului la ACEEAȘI distanță de marginile ecranului (câte clamp(40px, 4.5vw, 84px) pe fiecare parte), ambele mai spre interior */
+  .noma-about-wrap { width: min(1480px, 100% - 2 * clamp(40px, 4.5vw, 84px)); }
+  .noma-about-intro {
+    display: grid;
+    grid-template-columns: calc(39vw - 44px) minmax(0, 1fr);
+    column-gap: clamp(40px, 5vw, 96px);
+    align-items: center; /* 2026-11-11, cerut: textul stă la mijlocul pozei, nu începe de la marginea ei de sus */
+  }
+  /* ramă cu ACEEAȘI înălțime ca poza (rândul grilei e dat de poză; `stretch`), puțin mai lată decât ea (poza ~518 px, rama ~620 px), textul centrat în ea */
+  .noma-about-intro-copy {
+    margin-top: 0;
+    align-self: stretch;
+    justify-self: end; /* lipită de marginea dreaptă a conținutului: aceeași distanță de la marginea ecranului ca poza de la stânga */
+    width: min(100%, 620px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 26px 36px;
+  }
+  .noma-about-intro-copy .noma-copy-p { font-size: 16px; line-height: 1.8; } /* 2026-11-18, cerut: 23 px (după 20 px) (era 2.75vw / 3.3rem) */
+}
+
+/* ── ≥1200: în golul dintre poză și ramă, „birou de design” pe verticală (2026-11-18, cerut): de sus în jos, „picioarele” literelor spre stânga,
+   cam cât înălțimea pozei. Sub 1200 nu încape (golul se micșorează), deci acolo rămâne grila pe 2 coloane. ── */
+@media (min-width: 1200px) {
+  .noma-about-intro { grid-template-columns: calc(39vw - 44px) minmax(0, 1fr) minmax(0, 620px); }
+  .noma-about-side {
+    display: block;
+    justify-self: center;
+    align-self: stretch;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg); /* de JOS ÎN SUS, „picioarele” literelor spre DREAPTA, ca la cotoarele cărților din Europa (cerut 2026-11-18) */
+    white-space: nowrap;
+    text-align: center; /* centrat pe verticală față de poză (cerut „și centrat”, după ce cuvântul a devenit mai mic decât poza); pe orizontală e centrat în gol (justify-self) */
+    font-family: 'Jost', 'Inter', sans-serif; /* sans geometric, aer de plan de arhitect (cerut: nu italic, font mai arhitectural) */
+    font-style: normal;
+    font-weight: 300;
+    text-transform: uppercase;
+    font-size: calc((39vw - 44px) * 0.075); /* ~39 px la 1440: ocupă ~555 din 647 px înălțimea pozei; mai mic ca să nu intre sub butonul plutitor „Vezi prețurile și serviciile” (2026-11-18, cerut) */
+    line-height: 1;
+    letter-spacing: 0.34em;
+    padding-top: 0.34em; /* compensează spațiul de după ultima literă (letter-spacing), ca cuvântul să fie centrat optic */
+    color: var(--hi);
+    user-select: none;
+  }
+  .noma-about-side-q { font-size: 1.3em; font-weight: 300; line-height: 0.6; letter-spacing: 0; margin-top: 0.05em; } /* semnul de întrebare mai mare (cerut 2026-11-18) */
+  .noma-about-intro-copy { width: 100%; }
+}
+
+/* 2026-11-21, cerut („și aici să fie totul bine”, ca pe /renovare și la „Serviciile noastre”): cuvintele evidențiate (`*…*` în i18n) = aceeași
+   grosime, italic și o nuanță puțin mai caldă (unt, #fff0c4) decât cremul textului; aceeași luminozitate, deci contrastul pe verde rămâne ~4,4:1
+   ca al textului; fără bold, fără subliniere. Punctele „…” rămân între paragrafe (aici nu e nicio enumerare). */
+.noma-about-intro-copy .nm-hl { font-weight: inherit; font-style: italic; color: #fff0c4; text-decoration: none; }

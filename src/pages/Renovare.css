@@ -1,0 +1,308 @@
+/* ═══════════════════════════════════════════════════════════════
+   RENOVARE (2026-11-05) — pagină bej, titlu ca pe celelalte pagini (SectionHeader h1, cssIntro),
+   carduri de clip în stilul cardurilor din Portofoliu: ramă cafenie 1px + glow, panou crem dedesubt.
+═══════════════════════════════════════════════════════════════ */
+.renovare {
+  --rv-bg: #e8dcc0;
+  --rv-cream: #efe6d1;
+  --rv-dark: #3d2b1f;
+  --rv-frame: 178, 148, 118;
+  min-height: 100svh;
+  background: var(--rv-bg);
+  position: relative;
+  overflow: hidden;
+}
+.renovare::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(196, 162, 74, 0.08) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+.renovare-hero {
+  padding: 114px 24px 20px; /* ca la celelalte pagini */
+  text-align: center;
+  position: relative;
+}
+@media (max-width: 768px) {
+  .renovare-hero { padding-top: 68px; padding-bottom: 8px; }
+}
+.renovare .portfolio-header .line {
+  max-width: 140px !important;
+}
+
+.renovare-section {
+  padding: 0 0 100px;
+  position: relative;
+}
+
+/* ── Lightbox-ul clipului (2026-11-21, după /work: ecran plin, bară discretă jos, „Înapoi” în stânga-jos; vezi RenovareClips.tsx) ── */
+.rv-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 99999; /* acoperă și norișorul de contact (10000) */
+  overflow: hidden;
+  background: #120d09;
+  touch-action: none;
+  animation: rv-fade 0.4s ease both;
+}
+.rv-lightbox.is-closing { animation: rv-fade-out 0.32s ease both; }
+@keyframes rv-fade { from { opacity: 0; } }
+@keyframes rv-fade-out { to { opacity: 0; } }
+/* fundal: posterul clipului, mărit, estompat și întunecat (static, deci nu costă la redare) */
+.rv-lb-ambient {
+  position: absolute;
+  inset: -80px;
+  background-size: cover;
+  background-position: center;
+  filter: blur(46px) brightness(0.42) saturate(0.9);
+  transform: scale(1.08);
+}
+/* desktop: clipul vertical pe toată înălțimea, centrat */
+.rv-lightbox-video {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  aspect-ratio: 9 / 16;
+  object-fit: contain;
+  background: transparent;
+  box-shadow: 0 0 90px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+}
+/* ecran vertical (telefon, tabletă în portret): clipul acoperă tot ecranul */
+@media (max-aspect-ratio: 3 / 4) {
+  .rv-lightbox-video { width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; box-shadow: none; }
+}
+/* bara de jos: degradeu doar cât să se citească textul, fără sticlă (backdrop-filter peste video = recalcul la fiecare cadru) */
+.rv-lb-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 72px clamp(18px, 3vw, 40px) calc(clamp(14px, 2.2vw, 28px) + env(safe-area-inset-bottom));
+  background: linear-gradient(to top, rgba(18, 13, 9, 0.72) 0%, rgba(18, 13, 9, 0.35) 55%, rgba(18, 13, 9, 0) 100%);
+  pointer-events: none;
+}
+.rv-lb-progress {
+  height: 1px;
+  background: rgba(250, 243, 228, 0.22);
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+.rv-lb-progress span {
+  display: block;
+  height: 100%;
+  background: #faf3e4;
+  transform-origin: left center;
+  transition: transform 0.25s linear;
+}
+.rv-lb-row {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+}
+.rv-lb-text {
+  all: unset;
+  box-sizing: border-box;
+  pointer-events: auto;
+  cursor: pointer;
+  padding: 12px 0;
+  font-family: 'Jost', 'Inter', sans-serif;
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 1;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(250, 243, 228, 0.78);
+  transition: color 0.3s ease-in-out;
+  -webkit-tap-highlight-color: transparent;
+}
+.rv-lb-text:focus-visible { outline: 1px solid #faf3e4; outline-offset: 4px; }
+.rv-lb-back { justify-self: start; }
+.rv-lb-sound { justify-self: end; }
+.rv-lb-state { color: #faf3e4; letter-spacing: 0.12em; }
+.rv-lb-count {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-family: 'Jost', 'Inter', sans-serif;
+  font-weight: 400;
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  color: #faf3e4;
+  pointer-events: auto;
+}
+.rv-lb-count .rv-lb-text { font-size: 16px; letter-spacing: 0; padding: 8px 4px; }
+@media (hover: hover) and (pointer: fine) {
+  .rv-lb-text:hover { color: #fff; }
+}
+@media (hover: none) {
+  .rv-lb-text:active { color: #fff; transition-delay: 0.1s; }
+}
+.rv-lb-paused {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: 'Jost', 'Inter', sans-serif;
+  font-size: 13px;
+  letter-spacing: 0.3em;
+  padding-left: 0.3em;
+  text-transform: uppercase;
+  color: #faf3e4;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+}
+@media (max-width: 699px) {
+  .rv-lb-text, .rv-lb-count { font-size: 11px; letter-spacing: 0.16em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rv-lightbox, .rv-lightbox.is-closing { animation: none; }
+}
+
+/* ── Serviciul „la cheie” (2026-11-17): text lung, o singură coloană citibilă, același fond bej, titluri Playfair ca „Înainte și după” ── */
+.renovare-section.rv-service { padding-bottom: 64px; }
+.rv-service-wrap { margin: 0 auto; }
+.rv-service-outro {
+  font-family: 'Jost', 'Inter', sans-serif;
+  font-size: 1.06rem;
+  line-height: 1.75;
+  color: rgba(61, 43, 31, 0.82);
+  margin: 0;
+}
+/* 2026-11-17, cerut: blocurile una lângă alta (orizontal), nu stivuite: 3 pe primul rând, 2 mai late pe al doilea */
+.rv-service-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  column-gap: clamp(28px, 3.4vw, 56px);
+  row-gap: 8px;
+}
+.rv-service-block { grid-column: span 2; }
+.rv-service-block:nth-child(n + 4) { grid-column: span 3; }
+@media (max-width: 1024px) {
+  .rv-service-block,
+  .rv-service-block:nth-child(n + 4) { grid-column: span 3; }
+  .rv-service-block:last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 699px) {
+  .rv-service-grid { grid-template-columns: 1fr; }
+  .rv-service-block,
+  .rv-service-block:nth-child(n + 4),
+  .rv-service-block:last-child { grid-column: 1 / -1; }
+}
+.rv-service-block {
+  padding: 34px 0;
+  border-top: 1px solid rgba(var(--rv-frame), 0.45);
+}
+.rv-service-title {
+  font-family: 'Jost', 'Inter', sans-serif; /* 2026-11-19: titlu arhitectural */
+  font-weight: 300;
+  text-transform: uppercase;
+  font-size: clamp(1.15rem, 1.7vw, 1.5rem);
+  line-height: 1.25;
+  letter-spacing: 0.12em;
+  color: var(--rv-dark);
+  margin: 0 0 14px;
+}
+.rv-service-lead {
+  font-family: 'Jost', 'Inter', sans-serif;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: rgba(61, 43, 31, 0.82);
+  margin: 0 0 14px;
+}
+.rv-service-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.rv-service-list li {
+  position: relative;
+  padding-left: 22px;
+  font-family: 'Jost', 'Inter', sans-serif;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: rgba(61, 43, 31, 0.82);
+}
+.rv-service-list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.82em;
+  width: 10px;
+  height: 1px;
+  background: rgb(var(--rv-frame));
+}
+.rv-service-list strong { font-weight: 500; color: var(--rv-dark); }
+.rv-service-outro {
+  border-top: 1px solid rgba(var(--rv-frame), 0.45);
+  padding-top: 34px;
+  margin-top: 8px;
+  text-align: center;
+  padding-left: clamp(0px, 10vw, 180px);
+  padding-right: clamp(0px, 10vw, 180px);
+  font-family: 'Jost', 'Inter', sans-serif;
+  font-size: clamp(1.25rem, 1.9vw, 1.55rem);
+  line-height: 1.5;
+  color: var(--rv-dark);
+}
+@media (max-width: 768px) {
+  .rv-service-block { padding: 26px 0; }
+  .rv-service-outro { padding-top: 26px; }
+}
+
+
+/* 2026-11-21, cerut: „absolut toate textele” de pe /renovare în același stil ca textul de sub titlul paginilor de proiecte
+   (Portofoliu.css, .portfolio-intro__text): Jost 300, 16–19 px, rând 1,75, spațiere .01em, maro cald. Titlurile rămân cum sunt. */
+div.renovare .consult-case-text,
+div.renovare .consult-case-list,
+div.renovare .consult-case-list li,
+div.renovare .rv-service-lead,
+div.renovare .rv-service-list,
+div.renovare .rv-service-list li,
+div.renovare .rv-service-outro,
+div.renovare .rv-outro {
+  font-family: 'Jost', 'Inter', sans-serif;
+  font-weight: 300;
+  font-size: clamp(16px, 1.35vw, 19px);
+  line-height: 1.75;
+  letter-spacing: 0.01em;
+  color: #4a3a2b;
+}
+div.renovare .rv-service-list strong { font-weight: 500; color: #4a3a2b; }
+@media (max-width: 768px) {
+  div.renovare .consult-case-text,
+  div.renovare .consult-case-list,
+  div.renovare .consult-case-list li,
+  div.renovare .rv-service-lead,
+  div.renovare .rv-service-list,
+  div.renovare .rv-service-list li,
+  div.renovare .rv-service-outro,
+  div.renovare .rv-outro { font-size: 14.5px; line-height: 1.7; }
+}
+
+/* 2026-11-21, cerut: titlurile cardurilor cu fontul și grosimea titlului principal „Renovare” (Jost 300; erau 500, ales pe 11-19) */
+div.renovare .rv-clip-copy .rv-clip-title,
+div.renovare .consult-case-body .consult-case-title { font-family: 'Jost', 'Inter', sans-serif; font-weight: 300; }
+/* 2026-11-21, cerut: titlurile cardurilor în italic */
+div.renovare .rv-clip-copy .rv-clip-title,
+div.renovare .consult-case-body .consult-case-title { font-style: italic; }
+
+/* 2026-11-21, cerut („mai mareeee”): încheierea „Rezultatul? …” mult mai mare decât textul de lângă carduri (19 → 28 px; telefon 17 → 19 px),
+   Jost 300 ca restul; „Rezultatul?” ca întrebare mai groasă */
+div.renovare p.rv-outro,
+div.renovare p.rv-intro {
+  font-size: clamp(22px, 2.1vw, 29px);
+  line-height: 1.6;
+  letter-spacing: 0.005em;
+  max-width: 1000px;
+}
+div.renovare p.rv-outro .rv-outro-q { font-weight: 500; }
+/* 2026-11-21, cerut: introducerea de sus la aceeași mărime ca încheierea și mai departe de titlul „Renovare” */
+div.renovare p.rv-intro { margin-top: clamp(18px, 2.1vw, 32px); } /* 46 → ~30 px: un pic mai aproape de titlu */
+@media (max-width: 768px) {
+  div.renovare p.rv-outro,
+  div.renovare p.rv-intro { font-size: 16.5px; line-height: 1.6; } /* telefon: 19 → 16,5 px; mai mare decât textul cardurilor (14,5), dar mai mic decât titlul cardului (18), ca ierarhia să rămână titlu > introducere > text */
+  /* 2026-11-21, cerut, telefon: textul de sub „Renovare” echilibrat între titlu și primul card (vizual ~28 / 28 px; era 37 sus, 30 jos), rânduri egalate (`balance`) ca să pară centrat */
+  div.renovare p.rv-intro { margin: 13px auto 22px; text-wrap: balance; }
+}

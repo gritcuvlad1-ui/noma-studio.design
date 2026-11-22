@@ -32,7 +32,7 @@
   background: #f1e8d3;
   color: #1c1410;
   box-shadow: 0 -16px 44px rgba(28, 20, 16, 0.16);
-  font-family: 'Inter', sans-serif;
+  font-family: 'Jost', 'Inter', sans-serif;
 }
 
 /* containerul primește focus din cod (ca să intre cititorul de ecran în dialog); regula globală
@@ -66,9 +66,10 @@
   padding: 0 22px;
   border: 1px solid #7d4448;
   border-radius: 999px;
-  font: 600 14px/1 'Inter', sans-serif;
+  font: 600 14px/1 'Jost', 'Inter', sans-serif;
   cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  /* hover comun (index.css, --hv-*): rama + haloul vișiniu, fără schimbare de fundal */
+  transition: border-color var(--hv-ease), box-shadow var(--hv-ease);
 }
 
 .cookie-btn--accept { background: #7d4448; color: #fff; }
@@ -87,13 +88,18 @@
 .cookie-btn:active { transform: none; opacity: 1; }
 
 @media (hover: hover) and (pointer: fine) {
-  .cookie-btn--accept:hover { background: #6a373b; }
-  .cookie-btn--decline:hover { background: rgba(125, 68, 72, 0.1); }
+  .cookie-btn:hover {
+    border-color: var(--hv-ring-wine);
+    box-shadow: var(--hv-halo-wine);
+  }
 }
 
 @media (hover: none) {
-  .cookie-btn--accept:active { background: #6a373b; transition-delay: 0.1s; }
-  .cookie-btn--decline:active { background: rgba(125, 68, 72, 0.1); transition-delay: 0.1s; }
+  .cookie-btn:active {
+    border-color: var(--hv-ring-wine);
+    box-shadow: var(--hv-halo-wine);
+    transition-delay: 0.1s;
+  }
 }
 
 @media (max-width: 720px) {
@@ -112,3 +118,7 @@
 @media (prefers-reduced-motion: reduce) {
   .cookie-overlay { animation: none; }
 }
+
+/* 2026-11-19, cerut: butoanele bannerului „arhitecturale”, ca restul butoanelor */
+.cookie-btn { font-size: 12px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; }
+@media (max-width: 768px) { .cookie-btn { font-size: 11px; letter-spacing: 0.08em; } }

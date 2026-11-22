@@ -1,12 +1,16 @@
 import { useEffect, useRef, Suspense, useCallback } from 'react';
 import { AnimatePresence, LazyMotion } from 'framer-motion';
-import { Outlet, useLocation } from 'react-router-dom';
+import { Outlet, useLocation, useNavigationType } from 'react-router-dom';
+import { peekListReturn, clearListReturn } from './utils/listReturn';
+import { DETAIL_RE, saveLeave, peekLeave, saveOrigin, peekOrigin, clearOrigin, type Origin } from './utils/navOrigin';
 import type { RouteRecord } from 'vite-react-ssg';
 import { LanguageProvider } from './i18n/LanguageContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import SiteMeta from './components/SiteMeta';
+import { useBarTheme } from './components/BarScrims';
 import MessengerWidget from './components/MessengerWidget';
+import FloatCta from './components/FloatCta';
 import CookieConsent from './components/CookieConsent';
 import { initScrollAnimations } from './utils/scrollAnimations';
 import { PortfolioProvider } from './context/PortfolioContext';
@@ -101,8 +105,18 @@ function PageLoader() {
 }
 
 function ScrollToTop({ onRouteChange, lenisRef }: { onRouteChange: () => void; lenisRef: React.RefObject<Lenis | null> }) {
-  const { pathname } = useLocation();
+  const { pathname, state } = useLocation();
+  const navType = useNavigationType();
   const isFirst = useRef(true);
+  /* citite din ref în efect: starea de navigare nu trebuie să repornească efectul de scroll */
+  const navRef = useRef({ state, navType });
+  navRef.current = { state, navType };
+
+  /* la orice click, înainte de navigare: pagina curentă + cât e derulată (navOrigin.ts) */
+  useEffect(() => {
+    document.addEventListener('click', saveLeave, { capture: true, passive: true });
+    return () => document.removeEventListener('click', saveLeave, { capture: true });
+  }, []);
 
   /* 2026-09-14 (raportat: „homepage foarte buguit la scroll" — găsit la
      `npm run build`, nu la ochi): era `useLayoutEffect`. React avertizează
@@ -153,9 +167,48 @@ function ScrollToTop({ onRouteChange, lenisRef }: { onRouteChange: () => void; l
       body.style.overflow = prevBodyOverflow;
     };
 
-    const reset = () => {
+    /* Întoarcere în lista de proiecte din săgeata unui proiect (sau din Înapoi): în loc de 0, cardul de unde am plecat la aceeași
+       înălțime în ecran. Cardul poate apărea cu puțină întârziere (tranziția dintre pagini), de aceea mai încercăm de câteva ori. */
+    const isList = /(^|\/)portofoliu(\/comercial)?\/?$/.test(pathname);
+    const isDetail = DETAIL_RE.test(pathname);
+    /* intrarea pe un proiect dintr-o pagină care nu e proiect: o ținem minte ca origine (săgeata din proiect duce înapoi acolo) */
+    if (isDetail && !isFirst.current) {
+      const leave = peekLeave();
+      if (leave && leave.path !== pathname && !DETAIL_RE.test(leave.path)) saveOrigin(leave);
+    }
+    const nav = navRef.current;
+    const st = nav.state as { restoreProjectId?: number; restoreOrigin?: Origin } | null;
+    const origin = isDetail ? null : peekOrigin();
+    const saved = isList ? peekListReturn() : null;
+    const restore = saved && (nav.navType === 'POP' || st?.restoreProjectId === saved.id) ? saved : null;
+    /* alte pagini (home etc.): la aceeași poziție în care eram, doar dacă vin din săgeata proiectului sau din Înapoi */
+    const yTarget = !restore && origin && origin.path === pathname && (nav.navType === 'POP' || st?.restoreOrigin?.path === pathname) ? origin.y : null;
+    const hasRestore = restore !== null || yTarget !== null;
+    /* folosit o singură dată; șters cu întârziere și FĂRĂ să fie legat de cleanup (StrictMode rulează efectul de două ori în dev) */
+    if (isList) window.setTimeout(clearListReturn, 1500);
+    if (!isDetail) window.setTimeout(clearOrigin, 1500);
+    /* Poziția cardului în document, FĂRĂ transformările animațiilor de intrare (getBoundingClientRect le-ar include). */
+    const docTop = (el: HTMLElement) => {
+      let y = 0;
+      let n: HTMLElement | null = el;
+      while (n) { y += n.offsetTop; n = n.offsetParent as HTMLElement | null; }
+      return y;
+    };
+    const restoreTop = (): number | null => {
+      if (restore) {
+        const el = document.getElementById(`project-${restore.id}`);
+        return el ? Math.max(0, docTop(el) - restore.offset) : null;
+      }
+      if (yTarget !== null) {
+        /* pagina trebuie să fie deja destul de înaltă (home își construiește secțiunile la montare) */
+        return document.documentElement.scrollHeight - window.innerHeight >= yTarget - 2 ? yTarget : null;
+      }
+      return null;
+    };
+
+    const jump = (top: number) => {
       if (lenisRef.current) {
-        lenisRef.current.scrollTo(0, { immediate: true, force: true });
+        lenisRef.current.scrollTo(top, { immediate: true, force: true });
       }
       /* CAUZA REALĂ a scroll-ului vizibil pe mobil: `html` are global
          `scroll-behavior: smooth` (index.css). `scrollTo(0, 0)` — sintaxa
@@ -165,31 +218,84 @@ function ScrollToTop({ onRouteChange, lenisRef }: { onRouteChange: () => void; l
          mai sus) prinde controlul primul, cu `immediate:true`; pe mobil
          Lenis e dezactivat (App.tsx), deci acest `scrollTo` rula singur,
          needeghizat. `behavior: 'instant'` ignoră explicit CSS-ul. */
-      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-      html.scrollTop = 0;
-      body.scrollTop = 0;
+      window.scrollTo({ top, left: 0, behavior: 'instant' });
+      html.scrollTop = top;
+      body.scrollTop = top;
     };
+    const reset = () => jump(0);
 
     const rafIds: number[] = [];
-    reset();
-    rafIds.push(
-      requestAnimationFrame(() => {
-        reset();
-        rafIds.push(
-          requestAnimationFrame(() => {
-            reset();
-            releaseScrollLock();
-          })
-        );
-      })
-    );
-    const t1 = setTimeout(reset, 60);
-    const t2 = setTimeout(reset, 200);
+    const timers: number[] = [];
+    let observer: MutationObserver | null = null;
+
+    if (hasRestore) {
+      /* ÎNTOARCERE (2026-11-16, „tremură ecranul”): pagina listei apare după o clipă (se încarcă bucata ei de cod; între timp se vede
+         încărcătorul), iar înainte resetam la 0 și abia apoi săream la poziția salvată ⇒ se vedeau 2-3 poziții una după alta.
+         Acum NU resetez la 0: aștept să apară cardul (MutationObserver rulează înainte de primul cadru desenat), sar o singură dată și
+         doar corectez dacă după încărcarea pozelor poziția a alunecat cu > 2 px. Dacă cardul nu apare în 1,5 s: sus, ca înainte. */
+      /* Deasupra cardului mai rulează animații de intrare (titlul paginii, pozele cărora li se fixează înălțimea): poziția cardului în
+         pagină alunecă ~40 px în prima secundă. Cât timp se mișcă, ținem cardul la aceeași înălțime în ecran, câte o corecție pe cadru
+         (rAF rulează înainte de desen, deci nu se vede), până se liniștește pagina (~0,4 s fără mișcare, maxim 2 s) sau până atinge
+         userul ecranul. */
+      const finish = () => {
+        observer?.disconnect();
+        observer = null;
+        rafIds.push(requestAnimationFrame(() => rafIds.push(requestAnimationFrame(releaseScrollLock))));
+        let still = 0;
+        const t0 = performance.now();
+        let userTouched = false;
+        const stop = () => { userTouched = true; };
+        const evs = ['wheel', 'touchstart', 'keydown', 'mousedown'] as const;
+        evs.forEach((e) => window.addEventListener(e, stop, { passive: true, once: true }));
+        const follow = () => {
+          const t = restoreTop();
+          if (t !== null && Math.abs(window.scrollY - t) > 0.5) { jump(t); still = 0; } else still++;
+          if (userTouched || still > 24 || performance.now() - t0 > 2000) {
+            evs.forEach((e) => window.removeEventListener(e, stop));
+            return;
+          }
+          rafIds.push(requestAnimationFrame(follow));
+        };
+        rafIds.push(requestAnimationFrame(follow));
+      };
+      const tryApply = () => {
+        const t = restoreTop();
+        if (t === null) return false;
+        jump(t);
+        finish();
+        return true;
+      };
+      if (!tryApply()) {
+        observer = new MutationObserver(() => { tryApply(); });
+        observer.observe(document.body, { childList: true, subtree: true });
+        timers.push(window.setTimeout(() => {
+          if (!observer) return;
+          observer.disconnect();
+          observer = null;
+          if (yTarget !== null) jump(yTarget); else reset();
+          releaseScrollLock();
+        }, 1500));
+      }
+    } else {
+      reset();
+      rafIds.push(
+        requestAnimationFrame(() => {
+          reset();
+          rafIds.push(
+            requestAnimationFrame(() => {
+              reset();
+              releaseScrollLock();
+            })
+          );
+        })
+      );
+      timers.push(window.setTimeout(reset, 60), window.setTimeout(reset, 200));
+    }
 
     return () => {
       rafIds.forEach((id) => cancelAnimationFrame(id));
-      clearTimeout(t1);
-      clearTimeout(t2);
+      timers.forEach((id) => clearTimeout(id));
+      observer?.disconnect();
       releaseScrollLock();
     };
   }, [pathname, lenisRef]);
@@ -377,7 +483,6 @@ function AppShell() {
       '/servicii': [() => import('./pages/Servicii')],
       '/contact': [() => import('./pages/Contact')],
       '/portofoliu': [() => import('./pages/Portofoliu'), () => import('./pages/ProjectDetails')],
-      '/cursuri': [() => import('./pages/Cursuri')],
       '/blog': [() => import('./pages/Blog')],
     };
     const conn = (navigator as Navigator & {
@@ -430,11 +535,10 @@ function AppShell() {
     };
   }, []);
 
-  const isAdmin = pathname.startsWith('/admin');
   // Landing dedicat cursului: fără Navbar/Footer/widget de mesagerie —
   // pagină cu un singur scop (WhatsApp), fără ieșiri spre restul site-ului.
   const isCursLanding = pathname === '/curs';
-  const isChromeless = isAdmin || isCursLanding;
+  const isChromeless = isCursLanding;
 
   /* `html` are fundal crem FIX, global (`background-color: var(--noma-page-bg)`,
      index.css) — pe paginile ÎNCHISE la culoare (/curs), acel
@@ -446,6 +550,13 @@ function AppShell() {
      exact capcana documentată când site-ul întreg forța cafeniu prin 3
      mecanisme separate, vezi memoria de proiect). Clasa se pune/scoate
      aici, o singură sursă de adevăr, curățată la schimbarea rutei. */
+  /* Barele browserului cafenii pe toate paginile: clasa `noma-brown-bars` (și în index.html, deci în HTML-ul pregenerat);
+     theme-color e pentru Chrome pe Android și iOS mai vechi (iOS 26 îl ignoră). */
+  useBarTheme(true, '#1c1410');
+  useEffect(() => {   // useEffect, nu useLayoutEffect: pe server (SSG) useLayoutEffect dă avertisment
+    document.documentElement.classList.add('noma-brown-bars');
+  }, [pathname]);
+
   useEffect(() => {
     document.documentElement.classList.toggle('noma-dark-route', isCursLanding);
     return () => {
@@ -456,27 +567,26 @@ function AppShell() {
   return (
     <>
       <SiteMeta />
-      {/* .safe-scrim-top (bara de STATUS de sus, maro-închis fix) rămâne pe
-          paginile publice ale site-ului — dar NU pe /curs, pagină chromeless
-          cu propriul header care începe chiar din vârful ecranului (banda
-          maro suprapusă peste el, z-index 2999, i-ar tăia vizual headerul).
-          Pe restul site-ului rămâne, e cerut explicit (bară de status mereu
-          maro, brand-consistentă, indiferent de fundalul paginii). */}
-      {!isCursLanding && <div className="safe-scrim-top" aria-hidden="true" />}
-      <ScrollToTop onRouteChange={initAnimations} lenisRef={lenisRef} />
+            <ScrollToTop onRouteChange={initAnimations} lenisRef={lenisRef} />
       <AnimatePresence mode="wait">
         <div className="app">
           {!isChromeless && <Navbar />}
+          {/* bara Safari de jos, ca pe homepage (index.css, .bar-under); pe homepage o face sliderul; /curs: fără, cerut de Vlad */}
+          {!isCursLanding && !/^\/(ru|en)?\/?$/.test(pathname) && <div className="bar-under" aria-hidden="true" />}
+          {!isCursLanding && <BarEdgeUntilScroll key={pathname} />}
           <main key={pathname}>
             <Suspense fallback={<PageLoader />}>
               <Outlet />
             </Suspense>
           </main>
-          {!isChromeless && <Footer />}
+          {/* pe homepage footerul e în Home.tsx: urcă peste ultima secțiune, deci trebuie să fie în
+              același părinte cu ea (RiseLayer.tsx) */}
+          {!isChromeless && !/^\/(ru|en)?\/?$/.test(pathname) && <Footer />}
         </div>
       </AnimatePresence>
+      {!isChromeless && <FloatCta />}
       {!isChromeless && <MessengerWidget />}
-      {!isAdmin && <CookieConsent />}
+      <CookieConsent />
     </>
   );
 }
@@ -503,6 +613,33 @@ function Layout() {
   );
 }
 
+/* Bara de jos a Safari din prima clipă (2026-11-05, testat de Vlad pe iPhone): blocul de sub conținut o umple abia după prima
+   derulare. Până atunci, o fâșie fixă lipită de marginea de jos (4px vizibili; capătul stă sub ecran), care se scoate la prima
+   derulare, ca să rămână comportamentul blocului. Stilul direct pe element: o clasă pe <html> la scroll a stricat navbarul. */
+function BarEdgeUntilScroll() {
+  const top = useRef<HTMLDivElement>(null);
+  const bottom = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const onScroll = () => {
+      if (window.scrollY <= 0) return;
+      if (top.current) top.current.style.display = 'none';
+      if (bottom.current) bottom.current.style.display = 'none';
+      window.removeEventListener('scroll', onScroll);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+  /* sus: navbarul e sticlă, Safari n-are de unde lua cafeniul până la meniu (index.css, .bar-edge-first--top); pe homepage
+     acum și jos, pentru aceeași culoare din prima clipă */
+  return (
+    <>
+      <div ref={top} className="bar-edge-first bar-edge-first--top" aria-hidden="true" />
+      <div ref={bottom} className="bar-edge-first" aria-hidden="true" />
+    </>
+  );
+}
+
 /* Paginile publice, indexabile — aceleași componente pentru toate cele 3
    limbi (limba se ia din URL, în LanguageContext). UN singur loc de adăugat
    o pagină nouă; căile sunt RELATIVE, fiindcă sunt copii ai rutei '/'.
@@ -513,13 +650,18 @@ function indexablePages(): RouteRecord[] {
   return [
     { index: true, lazy: page(importHome), entry: 'src/pages/Home.tsx' },
     { path: 'portofoliu', lazy: page(() => import('./pages/Portofoliu')), entry: 'src/pages/Portofoliu.tsx' },
-    { path: 'portofoliu/:id', lazy: page(() => import('./pages/ProjectDetails')), entry: 'src/pages/ProjectDetails.tsx' },
+    /* design comercial: pagina lui, separată de cea rezidențială (cerut 2026-11-16); înaintea lui `:slug`, care altfel l-ar lua drept proiect */
+    { path: 'portofoliu/comercial', lazy: page(() => import('./pages/Portofoliu')), entry: 'src/pages/Portofoliu.tsx' },
+    { path: 'portofoliu/:slug', lazy: page(() => import('./pages/ProjectDetails')), entry: 'src/pages/ProjectDetails.tsx' },
     { path: 'servicii', lazy: page(() => import('./pages/Servicii')), entry: 'src/pages/Servicii.tsx' },
-    { path: 'cursuri', lazy: page(() => import('./pages/Cursuri')), entry: 'src/pages/Cursuri.tsx' },
+    { path: 'renovare', lazy: page(() => import('./pages/Renovare')), entry: 'src/pages/Renovare.tsx' },
+    { path: 'despre', lazy: page(() => import('./pages/Despre')), entry: 'src/pages/Despre.tsx' },
     { path: 'blog', lazy: page(() => import('./pages/Blog')), entry: 'src/pages/Blog.tsx' },
     { path: 'blog/:slug', lazy: page(() => import('./pages/BlogPost')), entry: 'src/pages/BlogPost.tsx' },
     { path: 'contact', lazy: page(() => import('./pages/Contact')), entry: 'src/pages/Contact.tsx' },
     { path: 'privacy', lazy: page(() => import('./pages/Privacy')), entry: 'src/pages/Privacy.tsx' },
+    { path: 'intrebari-frecvente', lazy: page(() => import('./pages/Faq')), entry: 'src/pages/Faq.tsx' },
+    { path: 'cookies', lazy: page(() => import('./pages/Cookies')), entry: 'src/pages/Cookies.tsx' },
     { path: 'terms', lazy: page(() => import('./pages/Terms')), entry: 'src/pages/Terms.tsx' },
   ];
 }
@@ -544,35 +686,7 @@ export const routes: RouteRecord[] = [
          vite.config.ts. */
       { path: 'curs', lazy: page(() => import('./pages/CursLanding')), entry: 'src/pages/CursLanding.tsx' },
 
-      /* Admin — private, fără variante de limbă, excluse de la pregenerare.
-         AuthProvider (și deci supabase-js) se încarcă doar aici, în ruta-părinte
-         /admin, nu pe paginile publice. ProtectedRoute vine tot leneș, fiindcă
-         importă AuthContext. */
-      {
-        path: 'admin',
-        entry: 'src/pages/admin/AdminAuthShell.tsx',
-        lazy: page(() => import('./pages/admin/AdminAuthShell')),
-        children: [
-          { path: 'login', lazy: page(() => import('./pages/admin/Login')), entry: 'src/pages/admin/Login.tsx' },
-          {
-            path: 'dashboard',
-            entry: 'src/pages/admin/Dashboard.tsx',
-            lazy: async () => {
-              const [{ default: Dashboard }, { ProtectedRoute }] = await Promise.all([
-                import('./pages/admin/Dashboard'),
-                import('./components/ProtectedRoute'),
-              ]);
-              return {
-                Component: () => (
-                  <ProtectedRoute>
-                    <Dashboard />
-                  </ProtectedRoute>
-                ),
-              };
-            },
-          },
-        ],
-      },
+      /* Admin-ul a fost scos din site-ul public (2026-11-17): arhivă în ~/tools/arhiva-noma/admin-2026-11-17, plan de refacere separat în README-ul de acolo. */
 
       /* Orice altă adresă: pagină 404 reală a site-ului (noindex), nu eroarea
          implicită a router-ului. Rută-splat, DEASUPRA nu are ce să prindă din

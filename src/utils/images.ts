@@ -1,4 +1,7 @@
 import { IMAGE_META } from '../data/imageMeta';
+import { XL_IMAGES } from '../data/xlImages';
+import { HERO_IMAGES } from '../data/heroImages';
+import { HERO_MOBILE } from '../data/heroMobile';
 
 /* ═══════════════════════════════════════════════════════════════
    SRCSET CU LĂȚIMI REALE
@@ -69,6 +72,22 @@ export function buildSrcSet(src: string, withThumbs = false, format: 'webp' | 'a
   push(src);
   push(variantPath(src, '-lg'));
 
+  /* Variante MARI (2026-11-02, „pozele principale par pixelate”): coperțile și pozele de sus din HERO_IMAGES
+     (scripts/generate-hero-images.mjs: Upscayl 4× + micșorare, 960…2880px) intră în ACELAȘI srcset, deci cardurile
+     din listă și hero-ul proiectului cer singure varianta potrivită ecranului Retina. Înainte, sub `-lg` (720–1440px),
+     browserul întindea poza: card de 599px pe Retina cerea 1198px și primea 720px; pe telefon cerea 990px și primea 390px. */
+  const big = HERO_IMAGES[src];
+  if (big) {
+    const base = src.replace(/\.webp$/i, '');
+    for (const w of big.land) {
+      // la aceeași lățime, varianta Upscayl o înlocuiește pe cea veche (o simplă mărire a originalului)
+      const same = parts.findIndex((x) => x.endsWith(` ${w}w`));
+      if (same >= 0) parts.splice(same, 1);
+      seen.add(w);
+      parts.push(`${encodeURI(`${base}-hero-${w}.${format === 'avif' ? 'avif' : 'webp'}`)} ${w}w`);
+    }
+  }
+
   // ordonat crescător după lățime — nu e cerut de spec, dar face
   // atributul lizibil la inspecție în DevTools
   parts.sort((a, b) => parseInt(a.split(' ').pop()!) - parseInt(b.split(' ').pop()!));
@@ -87,7 +106,7 @@ export function buildSrcSet(src: string, withThumbs = false, format: 'webp' | 'a
  * ca la afișare să fie deja în cache. Merge și pe Safari, care nu știe
  * `<link rel=prefetch>`. Prioritate mică: nu concurează cu pagina curentă.
  */
-export function warmPicture(src: string, sizes: string, withThumbs = false): void {
+export function warmPicture(src: string, sizes: string, withThumbs = false, priority: 'low' | 'high' = 'low'): HTMLImageElement {
   const pic = document.createElement('picture');
   const source = document.createElement('source');
   source.type = 'image/avif';
@@ -95,11 +114,21 @@ export function warmPicture(src: string, sizes: string, withThumbs = false): voi
   source.srcset = buildSrcSet(src, withThumbs, 'avif');
   pic.appendChild(source);
   const img = new Image();
-  (img as unknown as { fetchPriority: string }).fetchPriority = 'low';
+  (img as unknown as { fetchPriority: string }).fetchPriority = priority;
   pic.appendChild(img);
   img.sizes = sizes;
   img.srcset = buildSrcSet(src, withThumbs);
   img.src = smallestSrc(src);
+  return img;
+}
+
+/* Oprește o preîncărcare încă în curs (eliberează conexiunea pentru pozele care chiar se văd). */
+export function cancelWarm(img: HTMLImageElement): void {
+  if (img.complete) return;
+  const source = img.parentElement?.querySelector('source');
+  if (source) source.srcset = '';
+  img.srcset = '';
+  img.removeAttribute('src');
 }
 
 /** Calea AVIF a unui WebP din portofoliu (același nume, altă extensie). */
@@ -116,6 +145,22 @@ export function avifOfOriginal(path: string): string | null {
 export function smallestSrc(src: string): string {
   const sm = variantPath(src, '-sm');
   return encodeURI(widthOf(sm) ? sm : src);
+}
+
+/* Lightbox (2026-10-28): pozele sub 1400 px au o variantă „-xl” mărită 2× cu
+   Upscayl (scripts/generate-xl-upscayl.mjs). Lightbox-ul e un singur motion.img
+   (animație + swipe), fără <picture>, deci formatul îl alegem aici: AVIF dacă
+   browserul îl decodează (test o singură dată, la încărcarea modulului), altfel
+   WebP. Fișierul se cere doar la deschiderea lightbox-ului. */
+let avifOk = false;
+if (typeof window !== 'undefined') {
+  const t = new Image();
+  t.onload = () => { avifOk = t.width > 0; };
+  t.src = 'data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADybWV0YQAAAAAAAAAoaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAGxpYmF2aWYAAAAADnBpdG0AAAAAAAEAAAAeaWxvYwAAAABEAAABAAEAAAABAAABGgAAAB0AAAAoaWluZgAAAAAAAQAAABppbmZlAgAAAAABAABhdjAxQ29sb3IAAAAAamlwcnAAAABLaXBjbwAAABRpc3BlAAAAAAAAAAIAAAACAAAAEHBpeGkAAAAAAwgICAAAAAxhdjFDgQ0MAAAAABNjb2xybmNseAACAAIAAYAAAAAXaXBtYQAAAAAAAAABAAEEAQKDBAAAACVtZGF0EgAKCBgANogQEAwgMg8f8D///8WfhwB8+ErK42A=';
+}
+export function lightboxSrc(src: string): string {
+  if (XL_IMAGES[src]) return encodeURI(src.replace(/\.webp$/i, avifOk ? '-xl.avif' : '-xl.webp'));
+  return largestSrc(src);
 }
 
 /**
@@ -144,6 +189,54 @@ export { VARIANT_SUFFIXES };
    sub 768px, `- 16px` sub 480px). Partajat între slider (cererea reală a pozei)
    și Home (preload-ul din <head>): trebuie să fie IDENTIC în ambele locuri,
    altfel browserul descarcă poza de două ori. */
-export const HERO_SIZES =
-  '(max-width: 480px) calc(100vw - 16px), (max-width: 768px) calc(100vw - 24px), min(760px, calc(100vw - 48px))';
+export const HERO_SIZES = '100vw'; /* 2026-10-30: slider pe TOT ecranul (era card de max 760px, vezi HeroProjectSlider.module.css) */
 
+
+/* ═══ SLIDERUL DE PE TOT ECRANUL (2026-10-30) ═══
+   Coperțile din HERO_IMAGES (scripts/generate-hero-images.mjs) au variante
+   proprii. `sizes` spune lățimea REALĂ a pozei pe ecran: cu object-fit: cover
+   pe un ecran mai îngust decât poza, poza se scalează după ÎNĂLȚIME, deci
+   lățimea ei e 100vh × proporția, nu 100vw (înainte, pe telefon, browserul
+   alegea o variantă de ~2,5 ori prea mică și poza ieșea moale).
+   Pe ecran în portret mai îngust de 3:5 se folosește tăietura 3:5 din centru:
+   exact fâșia vizibilă, fără pixelii laterali tăiați oricum. */
+export type HeroSourceSet = {
+  sources: { media?: string; type: string; srcSet: string; sizes: string }[];
+  img: { src: string; srcSet: string; sizes: string };
+};
+const HERO_PORTRAIT = '(max-aspect-ratio: 3/5)';
+export function heroSources(src: string): HeroSourceSet | null {
+  const h = HERO_IMAGES[src];
+  /* 2026-11-05, cerut: pe telefon în portret, sliderul arată o randare VERTICALĂ aleasă pentru proiect
+     (scripts/generate-hero-mobile.mjs), nu fâșia din mijloc a pozei late. Desktopul rămâne exact cum era. */
+  const m = HERO_MOBILE[src];
+  if (!h && !m) return null;
+  const portSizes = 'calc(100vh * 0.6)';
+  const mobile = (ext: string) => (m ? m.widths.map((w) => `${encodeURI(`${m.base}-heroM-${w}.${ext}`)} ${w}w`).join(', ') : '');
+  const sources: HeroSourceSet['sources'] = m
+    ? [
+        { media: HERO_PORTRAIT, type: 'image/avif', srcSet: mobile('avif'), sizes: portSizes },
+        { media: HERO_PORTRAIT, type: 'image/webp', srcSet: mobile('webp'), sizes: portSizes },
+      ]
+    : [];
+  if (!h) {
+    // coperțile fără variante „-hero”: pe desktop aceleași surse ca <PortfolioPicture>
+    sources.push({ type: 'image/avif', srcSet: buildSrcSet(src, false, 'avif'), sizes: HERO_SIZES });
+    return { sources, img: { src: smallestSrc(src), srcSet: buildSrcSet(src), sizes: HERO_SIZES } };
+  }
+  const base = src.replace(/\.webp$/i, '');
+  const set = (kind: string, widths: number[], ext: string) =>
+    widths.map((w) => `${encodeURI(`${base}-${kind}-${w}.${ext}`)} ${w}w`).join(', ');
+  const landSizes = `(max-aspect-ratio: ${Math.round(h.ratio * 1000)}/1000) calc(100vh * ${h.ratio}), 100vw`;
+  if (!m && h.port.length) {
+    sources.push(
+      { media: HERO_PORTRAIT, type: 'image/avif', srcSet: set('heroP', h.port, 'avif'), sizes: portSizes },
+      { media: HERO_PORTRAIT, type: 'image/webp', srcSet: set('heroP', h.port, 'webp'), sizes: portSizes },
+    );
+  }
+  sources.push({ type: 'image/avif', srcSet: set('hero', h.land, 'avif'), sizes: landSizes });
+  return {
+    sources,
+    img: { src: encodeURI(`${base}-hero-${h.land[0]}.webp`), srcSet: set('hero', h.land, 'webp'), sizes: landSizes },
+  };
+}

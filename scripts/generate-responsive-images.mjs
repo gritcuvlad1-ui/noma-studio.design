@@ -9,7 +9,7 @@ const FOLDERS = [
   'portofoliu-studio4',
   'portofoliu-studio5',
   'portofoliu-studio6',
-  'portofoliu-studio7',
+  'portofoliu-studio7', 'portofoliu-studio8', 'portofoliu-studio9', 'portofoliu-studio10', 'portofoliu-studio11', 'portofoliu-studio12', 'portofoliu-studio13', 'portofoliu-studio14', 'portofoliu-studio15', 'portofoliu-studio16', 'noma-design',
 ];
 
 const PUBLIC_DIR = join(process.cwd(), 'public');
@@ -24,7 +24,7 @@ let totalAfter = 0;
 for (const folder of FOLDERS) {
   const dir = join(PUBLIC_DIR, folder);
   const files = readdirSync(dir).filter(
-    (f) => f.toLowerCase().endsWith('.webp') && !f.includes('-sm.')
+    (f) => f.toLowerCase().endsWith('.webp') && !/-(sm|md|lg|xl|\d+w|hero-\d+|heroP-\d+|heroM-\d+(-sm)?)\.webp$/i.test(f)
   );
 
   for (const file of files) {

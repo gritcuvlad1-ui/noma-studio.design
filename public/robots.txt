@@ -7,7 +7,7 @@
 #   Googlebot/Bingbot/Yandex repetau exact aceleași permisiuni ca `*`, dar
 #   aveau un efect secundar real: un crawler care își găsește propriul bloc
 #   IGNORĂ complet blocul `*` ⇒ Googlebot NU mai citea niciun `Disallow`
-#   (nici /admin/), fiindcă blocul lui conținea doar `Allow: /`.
+#   (nici /api/), fiindcă blocul lui conținea doar `Allow: /`.
 #
 # • Fără `Crawl-delay`. Google îl ignoră oricum (viteza se reglează din
 #   Search Console), iar pe Bing/Yandex doar încetinea indexarea unui site
@@ -17,10 +17,8 @@
 #   deja pe toate; erau redundante și dădeau impresia falsă că restul
 #   paginilor n-ar fi permise.
 #
-# • `/curs` NU e blocat aici, INTENȚIONAT, deși e o pagină pe care n-o vrem
-#   în Google: ea își declară singură `noindex` în pagină (Helmet). Dacă am
-#   bloca-o și în robots.txt, crawlerul n-ar mai putea intra ca să VADĂ acel
-#   `noindex` ⇒ URL-ul putea ajunge indexat gol. Regula: noindex și robots
+# • `/curs` e indexabilă din 2026-11-17 (înainte avea `noindex`, ca să nu se dubleze
+#   cu fosta pagină /cursuri din meniu, ștearsă). Regula rămâne: noindex și robots
 #   Disallow nu se combină niciodată pe aceeași pagină.
 #
 # • `/*.json$` nu mai e blocat: nu există JSON încărcat la runtime (verificat),
@@ -30,8 +28,7 @@
 User-agent: *
 Allow: /
 
-# Zone private / fără valoare pentru căutare
-Disallow: /admin/
+# Zone fără valoare pentru căutare (admin-ul a fost scos din site, 2026-11-17)
 Disallow: /api/
 
 # Variante cu parametri de campanie — același conținut, URL diferit
@@ -45,7 +42,7 @@ Disallow: /*?*utm_
 # fiecare din boții ăștia ar citi oricum regulile din `*` — dar dacă
 # vreodată se adaugă un bloc separat DOAR pentru unul dintre ei (ex.
 # ca să-l blocăm pe unul specific), restul ar rămâne fără reguli
-# proprii și ar putea citi tot site-ul, inclusiv /admin/. Blocul de
+# proprii și ar putea citi tot site-ul, inclusiv /api/. Blocul de
 # mai jos fixează asta ACUM, cât toți au aceleași reguli ca `*`.
 #
 # Nume verificate la sursă (documentația oficială OpenAI/Anthropic +
@@ -58,7 +55,7 @@ Disallow: /*?*utm_
 #   Meta-ExternalAgent, Meta-ExternalFetcher — Meta (antrenare / fetch la cerere)
 #
 # Permise, la fel ca `*` — asta e chiar scopul Fazelor 1-4: site-ul
-# trebuie citit ca să poată fi citat. Aceleași excepții (admin/api).
+# trebuie citit ca să poată fi citat. Aceleași excepții (api).
 User-agent: GPTBot
 User-agent: OAI-SearchBot
 User-agent: ChatGPT-User
@@ -72,7 +69,6 @@ User-agent: Applebot-Extended
 User-agent: Meta-ExternalAgent
 User-agent: Meta-ExternalFetcher
 Allow: /
-Disallow: /admin/
 Disallow: /api/
 Disallow: /*?*utm_
 

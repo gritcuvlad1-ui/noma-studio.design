@@ -1,0 +1,120 @@
+/* Pastila „Vezi prețurile și serviciile” (2026-11-04). Design după butonul „Submit your website”
+   de pe navarro.ro (ales de Vlad): fundal gri-cald plin, forma și haloul; culorile sunt ale NOMA (cafeniu închis, ramă nisip). Centrată pe verticală cu norișorul de cookie-uri
+   (.noma-contact-toggle: 60px, bottom 28px ⇒ centrul la 58px de marginea de jos). */
+.site-float-cta-wrap {
+  position: fixed;
+  left: 50%;
+  /* marginea de jos = a norișorului (bottom 28px); cerut „un pic mai jos” după varianta centrată (33px) */
+  bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 3050;
+  width: max-content;
+  max-width: min(calc(100vw - 32px), 460px);
+  /* `translate` (nu `transform`, ocupat de centrare): coboară sub marginea ecranului la inactivitate.
+     FĂRĂ `opacity` pe înveliș (2026-11-11): un părinte cu opacitate < 1 sparge `backdrop-filter` al pastilei
+     (sticla apărea transparentă, fără blur, cât dura tranziția, apoi „se făcea normală”). Iese din ecran oricum. */
+  transition: translate 0.7s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
+}
+.site-float-cta-wrap.is-away {
+  translate: 0 calc(100% + 48px);
+  visibility: hidden;
+  pointer-events: none;
+  transition: translate 0.7s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.7s;
+}
+.site-float-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 50px;
+  gap: 36px; /* 2026-11-04, cerut: săgeata mai la dreapta, buton mai lung (era 16px) */
+  padding: 0 7px 0 30px;
+  border-radius: 999px;
+  text-decoration: none;
+  white-space: nowrap;
+  font-family: 'Jost', 'Inter', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  /* sticlă în nuanța cafenie a meniului (#3b2a20 → #241a12), dar translucidă: vălul lasă
+     pagina să se vadă prin ea, blurul o topește; rama nisip (#d9b89b) e doar pe jumătate.
+     Culorile NU se schimbă (Vlad 2026-11-16: „doar hover efectul”); hover-ul e cel din meniul hamburger (mai jos). */
+  color: #f6eddc;
+  text-shadow: 0 1px 3px rgba(28, 20, 16, 0.5);
+  background:
+    radial-gradient(120% 160% at 12% 0%, rgba(246, 237, 220, 0.2) 0%, transparent 55%),
+    linear-gradient(180deg, rgba(59, 42, 32, 0.55) 0%, rgba(36, 26, 18, 0.5) 100%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid rgba(217, 184, 155, 0.5);
+  box-shadow:
+    inset 0 1px 0 rgba(246, 237, 220, 0.3),
+    inset 0 -8px 14px -10px rgba(246, 237, 220, 0.18),
+    0 4px 14px rgba(28, 20, 16, 0.22);
+  transition: border-color var(--hv-ease), box-shadow var(--hv-ease);
+}
+/* iconița de acțiune (2026-11-04, cerut; după butonul de pe navarro.ro): cerc nisip #d9b89b cu
+   săgeată cafenie închisă (#1c1410), la dreapta, spre pagina de servicii.
+   11-04: translucidă + ramă proprie (1px nisip), ca restul sticlei; săgeata crem. */
+.site-float-cta-icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(217, 184, 155, 0.28);
+  border: 1px solid rgba(217, 184, 155, 0.6);
+  color: #f6eddc;
+  text-shadow: none;
+  transition: border-color var(--hv-ease), transform 0.6s cubic-bezier(0.33, 1, 0.68, 1);
+}
+/* hover = cel din meniul hamburger (index.css, --hv-*): rama se aprinde în #ffe4bd + haloul de 8px; bulina cu săgeată își aprinde rama și
+   săgeata se mută puțin spre dreapta. Pe touch, pe :active, cu întârziere de .1s. Culorile de repaus rămân cele vechi. */
+@media (hover: hover) and (pointer: fine) {
+  .site-float-cta:hover .site-float-cta-icon { border-color: var(--hv-ring); transform: translateX(2px); }
+  .site-float-cta:hover {
+    border-color: var(--hv-ring);
+    box-shadow:
+      inset 0 1px 0 rgba(246, 237, 220, 0.3),
+      inset 0 -8px 14px -10px rgba(246, 237, 220, 0.18),
+      0 4px 14px rgba(28, 20, 16, 0.22),
+      inset 0 -0.3px 0 1px var(--hv-ring),
+      var(--hv-halo);
+  }
+}
+@media (hover: none) {
+  .site-float-cta:active .site-float-cta-icon { border-color: var(--hv-ring); transform: translateX(2px); }
+  .site-float-cta:active {
+    border-color: var(--hv-ring);
+    transition-delay: 0.1s;
+    box-shadow:
+      inset 0 1px 0 rgba(246, 237, 220, 0.3),
+      inset 0 -8px 14px -10px rgba(246, 237, 220, 0.18),
+      0 4px 14px rgba(28, 20, 16, 0.22),
+      inset 0 -0.3px 0 1px var(--hv-ring),
+      var(--hv-halo);
+  }
+}
+/* telefon: norișorul are 54px (MessengerWidget.css, ≤768px), deci și pastila */
+@media (max-width: 768px) {
+  /* 2026-11-05, cerut: mai scurtă și în echilibru cu norișorul. Norișorul ocupă 16–70px de la stânga;
+     pastila e centrată în spațiul rămas până la marginea dreaptă (spațiu egal de o parte și de alta)
+     și la aceeași înălțime cu el: bottom 28 + (54 − 46) / 2 = 32px. */
+  .site-float-cta-wrap {
+    left: calc(35px + 50vw);
+    /* 2026-11-16: coborâtă odată cu norișorul (jos 16px): 16 + (54 − 46) / 2 = 20px */
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    max-width: calc(100vw - 86px);
+  }
+  .site-float-cta { height: 46px; gap: 10px; padding: 0 6px 0 18px; font-size: 13.5px; }
+  .site-float-cta-icon { width: 34px; height: 34px; }
+}
+@media (max-width: 340px) {
+  .site-float-cta { gap: 8px; font-size: 13px; }
+}
+
+/* 2026-11-19, cerut: butonul plutitor „arhitectural”: Jost fin, MAJUSCULE distanțate, ca restul butoanelor */
+.site-float-cta { font-size: 12px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; }
+@media (max-width: 768px) { .site-float-cta { font-size: 11px; letter-spacing: 0.1em; } }

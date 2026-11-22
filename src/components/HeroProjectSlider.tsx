@@ -2,9 +2,11 @@ import { useCallback, useEffect, useRef, useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage, withLang } from '../i18n/LanguageContext';
 import { Project } from '../data/projects';
-import { getProjectCoverImage } from '../utils/projectCover';
-import { buildSrcSet, smallestSrc, HERO_SIZES } from '../utils/images';
-import PortfolioPicture from './PortfolioPicture';
+import { getHeroCoverImage, projectPath } from '../utils/projectCover';
+import { buildSrcSet, smallestSrc, heroSources, HERO_SIZES } from '../utils/images';
+import HeroPicture from './HeroPicture';
+import HeroCursor from './HeroCursor';
+import { announceHeroSlide, colorUnder, dominantHue, hslToRgb, inkFor, luminance, HERO_SLIDE_EVENT, type RGB } from '../utils/heroTone';
 import { IconChevronLeft, IconChevronRight } from './PremiumIcons';
 import s from './HeroProjectSlider.module.css';
 
@@ -21,11 +23,20 @@ const HeroProjectSlider = ({
 }: HeroProjectSliderProps) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [prevIndex, setPrevIndex] = useState<number | null>(null);
+  /* 2026-11-04, licărit raportat în navbar: `setPrevIndex(currentIndex)` din `tick` citea o valoare
+     veche (închidere), deci de la a doua trecere slide-ul care tocmai se vedea dispărea pe loc, iar
+     cel nou pornea de la 1% peste fondul crem: tot ecranul albea ~0,4 s, cu literele albe din bară.
+     Aici slide-ul anterior se ia din schimbarea reală, pe orice drum (cronometru, rezervă, săgeți). */
+  const [seenIndex, setSeenIndex] = useState(0);
+  if (currentIndex !== seenIndex) {
+    setSeenIndex(currentIndex);
+    setPrevIndex(seenIndex);
+  }
   /* Prima poză e în HTML-ul pregenerat, deja ca slide activ (2026-10-24):
      înainte serverul trimitea un schelet, iar poza apărea abia după JS +
      descărcare (PSI mobil: „întârziere la redare” ~1.7s pe elementul LCP).
      Acum browserul o desenează cum sosește, iar JS-ul preia același element. */
-  const firstCover = projects.length ? getProjectCoverImage(projects[0], 0) : null;
+  const firstCover = projects.length ? getHeroCoverImage(projects[0], 0) : null;
   const [isReady, setIsReady] = useState(() => firstCover !== null);
   const [loadedImages, setLoadedImages] = useState<Set<string>>(
     () => new Set(firstCover ? [firstCover] : []),
@@ -54,7 +65,7 @@ const HeroProjectSlider = ({
 
   // Aceleași poze „de cover" ca pe cardurile din Portofoliu
   const slideCovers = useMemo(
-    () => slides.map((project, i) => getProjectCoverImage(project, i)),
+    () => slides.map((project, i) => getHeroCoverImage(project, i)),
     [slides]
   );
 
@@ -73,17 +84,23 @@ const HeroProjectSlider = ({
        pagină): același <source> + același srcset/sizes ⇒ aceeași variantă
        aleasă, deci o singură descărcare. `new Image()` singur ar fi cerut
        WebP, adică DOUĂ descărcări pe același slide. */
+    /* 2026-10-30: coperțile cu variante „-hero” trec prin EXACT aceleași
+       <source> ca <HeroPicture> (tăietura de portret, AVIF, sizes după înălțime). */
+    const hero = heroSources(src);
     const pic = document.createElement('picture');
-    const source = document.createElement('source');
-    source.type = 'image/avif';
-    source.sizes = HERO_SIZES;
-    source.srcset = buildSrcSet(src, false, 'avif');
-    pic.appendChild(source);
+    for (const h of hero ? hero.sources : [{ media: undefined, type: 'image/avif', srcSet: buildSrcSet(src, false, 'avif'), sizes: HERO_SIZES }]) {
+      const source = document.createElement('source');
+      if (h.media) source.media = h.media;
+      source.type = h.type;
+      source.sizes = h.sizes;
+      source.srcset = h.srcSet;
+      pic.appendChild(source);
+    }
     const img = new Image();
     pic.appendChild(img);
     (img as unknown as { fetchPriority: string }).fetchPriority = priority;
-    img.sizes = HERO_SIZES;
-    img.srcset = buildSrcSet(src);
+    img.sizes = hero ? hero.img.sizes : HERO_SIZES;
+    img.srcset = hero ? hero.img.srcSet : buildSrcSet(src);
     img.onload = () => {
       setLoadedImages(prev => {
         if (prev.has(src)) return prev;
@@ -93,22 +110,30 @@ const HeroProjectSlider = ({
       });
       if (i === 0) setIsReady(true);
     };
-    img.src = smallestSrc(src);
+    img.src = hero ? hero.img.src : smallestSrc(src);
   }, [slideCovers]);
 
   useEffect(() => {
     preload(0, 'high');
   }, [preload]);
 
+  /* 2026-10-30: doar slide-ul curent și vecinii lui (următorul + cel dinainte,
+     pentru săgeata/swipe înapoi), nu toate 7 deodată: pe telefon pozele de
+     ecran întreg ajungeau la ~800KB descărcați din prima. La fiecare schimbare
+     de slide se cer vecinii noi, cu ~4s înainte să fie nevoie de ei. */
+  const requestedRef = useRef(new Set<number>([0]));
   useEffect(() => {
     if (!isReady) return;
+    const n = slideCovers.length;
     const t = setTimeout(() => {
-      slideCovers.forEach((_, i) => {
-        if (i > 0) preload(i, 'low');
-      });
+      for (const i of [currentIndex, (currentIndex + 1) % n, (currentIndex - 1 + n) % n]) {
+        if (requestedRef.current.has(i)) continue;
+        requestedRef.current.add(i);
+        preload(i, i === currentIndex ? 'high' : 'low');
+      }
     }, 300);
     return () => clearTimeout(t);
-  }, [isReady, slideCovers, preload]);
+  }, [isReady, currentIndex, slideCovers, preload]);
 
   // Intersection Observer to stop the RAF loop when slider is out of view
   const [isVisible, setIsVisible] = useState(true);
@@ -120,6 +145,169 @@ const HeroProjectSlider = ({
     }, { threshold: 0.05 });
     if (containerRef.current) obs.observe(containerRef.current);
     return () => obs.disconnect();
+  }, []);
+
+  /* Anunță navbarului poza activă (după ce s-a încărcat), ca să-și aleagă culoarea
+     linkurilor după cât de deschisă e poza sub fiecare (utils/heroTone.ts). */
+  useEffect(() => {
+    const img = containerRef.current?.querySelector<HTMLImageElement>(`.${s.slideActive} img`);
+    if (!img) return;
+    if (img.complete && img.naturalWidth) { announceHeroSlide(img); return; }
+    const onLoad = () => announceHeroSlide(img);
+    img.addEventListener('load', onLoad, { once: true });
+    return () => img.removeEventListener('load', onLoad);
+  }, [currentIndex, loadedImages]);
+
+  /* Titlul proiectului în stilul navbarului (2026-10-31, cerut): amestec „difference” cu
+     poza (CSS: .caption), în culoarea proiectului (mai jos). Citit sub
+     titlul slide-ului activ la ~0.7s după slide nou (titlul intră la 0.6s) și o dată pe
+     secundă (zoom-ul lent). `shade` = voalul din .overlay (CSS), pe care citirea pixelilor
+     nu-l vede: 30% negru spre stânga (până la 60% din lățime) și până la 60% spre jos
+     (de la 40% din înălțime). */
+  useEffect(() => {
+    const root = containerRef.current;
+    if (!root) return;
+    const shade = (rgb: RGB, r: DOMRect): RGB => {
+      const box = root.getBoundingClientRect();
+      const x = (r.left + r.width / 2 - box.left) / box.width;
+      const y = (r.top + r.height / 2 - box.top) / box.height;
+      const a1 = Math.max(0, 0.3 * (1 - x / 0.6));
+      const a2 = y <= 0.4 ? 0 : 0.6 * Math.min(1, (y - 0.4) / 0.6);
+      const k = (1 - a1) * (1 - a2);
+      return [rgb[0] * k, rgb[1] * k, rgb[2] * k];
+    };
+    /* 2026-10-31: culoarea titlului = nuanța dominantă a proiectului, în varianta stinsă
+       NOMA (saturație .26–.34, ca verdele #62603c): deschisă (L .72) pe fond închis,
+       închisă (L .30) pe fond deschis. Poză fără culoare ⇒ nuanța kaki-ului (57°). */
+    /* 2026-11-10, cerut („titlurile să se coloreze deodată, nu pe parcurs”): culoarea se calculează O SINGURĂ DATĂ pe slide, înainte să
+       se vadă titlul (legenda apare după 600ms), și nu se mai schimbă. Înainte: calcul la ~0.7s după slide + o dată pe secundă, plus
+       `transition: color .6s` ⇒ titlul intra cu culoarea implicită (albă, amestecată ciudat) și apoi se recolora pe parcurs.
+       `data-tone` pe legendă: CSS-ul ține legenda ascunsă până există culoarea. Întoarce false dacă poza nu e încă citibilă. */
+    const run = (): boolean => {
+      const slide = root.querySelector<HTMLElement>(`.${s.slideActive}`);
+      const title = slide?.querySelector<HTMLElement>(`.${s.title}`);
+      const caption = title?.closest<HTMLElement>(`.${s.caption}`);
+      const img = slide?.querySelector<HTMLImageElement>('img');
+      if (!title || !caption || !img) return false;
+      if (caption.dataset.tone) return true;
+      if (!img.complete || !img.naturalWidth) return false;
+      const r = title.getBoundingClientRect();
+      if (!r.width) return false;
+      /* fundalul de sub titlu se citește pe o grilă 5×2 (nu într-un singur punct) și se face media: titlul e lat (~280px) și poza
+         variază pe lățimea lui; dintr-un singur punct culoarea ieșea bună într-un loc și ilizibilă în altul (Casa Orizont, Hyth,
+         Apartament Travertin, 2026-11-10). */
+      const cells: RGB[] = [];
+      for (let gx = 0; gx < 5; gx++) {
+        for (let gy = 0; gy < 2; gy++) {
+          const sub = new DOMRect(r.left + (r.width * gx) / 5, r.top + (r.height * gy) / 2, r.width / 5, r.height / 2);
+          cells.push(shade(colorUnder(sub, caption), sub));
+        }
+      }
+      const bg = [0, 1, 2].map((k) => cells.reduce((a, c) => a + c[k], 0) / cells.length) as RGB;
+      const dom = dominantHue(img);
+      const hue = dom ? dom.h : 57;
+      // culoare distinctă (ex. verde) puțin mai prezentă; nuanțele calde mai stinse
+      const sat = dom?.accent ? 0.34 : 0.26;
+      /* Prin amestec, varianta deschisă cere ink = fond + culoare; peste 255 pe un canal se
+         taie și culoarea iese spălată spre gri (măsurat 10-31 pe Vila Serenity / Casa
+         Orizont). Coborâm luminozitatea până încape (minim .56); dacă tot nu încape, fondul
+         e destul de deschis pentru varianta închisă (ink = fond − culoare). */
+      let want: RGB | null = null;
+      if (luminance(bg) <= 0.45) {
+        for (let l = 0.72; l >= 0.56; l -= 0.02) {
+          const c = hslToRgb(hue, sat, l);
+          if (c.every((v, i) => bg[i] + v <= 255)) { want = c; break; }
+        }
+      }
+      if (!want) want = hslToRgb(hue, sat, 0.3);
+      title.style.setProperty('--tone-ink', inkFor(bg, want));
+      /* Verificare de lizibilitate: cu amestecul „difference”, pe fiecare celulă iese |ink − fond|. Dacă în vreo zonă contrastul
+         scade sub 4.5:1 (prag ales după planșa 11-10), titlul NU se amestecă pe slide-ul acela: culoare plină, crem sau închisă, aleasă după
+         contrastul real pe grilă. Amestecul rămâne pe toate slide-urile unde se citește bine. */
+      const lin = (v: number) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); };
+      const lum = (c: RGB) => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
+      const ratio = (a: RGB, b: RGB) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+      const ink = bg.map((b, i) => (b >= want[i] ? b - want[i] : b + want[i])) as RGB;
+      const minBlend = Math.min(...cells.map((c) => ratio(ink.map((v, i) => Math.abs(v - c[i])) as RGB, c)));
+      const cream = hslToRgb(hue, sat, 0.88) as RGB;
+      const dark = hslToRgb(hue, sat, 0.2) as RGB;
+      const minCream = Math.min(...cells.map((c) => ratio(cream, c)));
+      const minDark = Math.min(...cells.map((c) => ratio(dark, c)));
+      if (minBlend >= 4.5) {
+        caption.removeAttribute('data-blend');
+      } else {
+        const plain = minCream >= minDark ? cream : dark;
+        title.style.setProperty('--tone-plain', `rgb(${plain.map(Math.round).join(', ')})`);
+        caption.dataset.blend = minCream >= minDark ? 'plain-light' : 'plain-dark';
+      }
+      title.dataset.contrast = `${minBlend.toFixed(1)}/${minCream.toFixed(1)}/${minDark.toFixed(1)}`;
+      title.dataset.hue = String(Math.round(hue)) + (dom?.accent ? ' accent' : '');
+      caption.dataset.tone = '1';
+      return true;
+    };
+    /* Încearcă imediat (înainte de pictare), apoi la fiecare cadru până poza e citibilă; după ~1.2s afișează legenda oricum,
+       cu culoarea de rezervă (poză care nu se poate citi). Pornește la fiecare slide nou (MutationObserver pe scenă). */
+    let raf = 0;
+    const ensure = () => {
+      cancelAnimationFrame(raf);
+      let tries = 0;
+      const step = () => {
+        if (run()) return;
+        if (++tries > 72) {
+          root.querySelector<HTMLElement>(`.${s.slideActive} .${s.caption}`)?.setAttribute('data-tone', '1');
+          return;
+        }
+        raf = requestAnimationFrame(step);
+      };
+      step();
+    };
+    root.setAttribute('data-tone-js', '1'); // fără JS legenda rămâne vizibilă ca până acum (CSS: [data-tone-js] .caption:not([data-tone]))
+    const stage = root.querySelector(`.${s.stage}`);
+    const mo = stage ? new MutationObserver(ensure) : null;
+    if (stage && mo) mo.observe(stage, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+    window.addEventListener(HERO_SLIDE_EVENT, ensure);
+    ensure();
+    return () => {
+      cancelAnimationFrame(raf);
+      mo?.disconnect();
+      window.removeEventListener(HERO_SLIDE_EVENT, ensure);
+    };
+  }, []);
+
+  /* Pe homepage sliderul e sticky și secțiunea următoare urcă peste el
+     (Home.css, .home-hero-scroll). Ca pe artocea.com: poza stă pe loc, iar
+     titlul și săgețile se sting între 20% și 65% dintr-un ecran derulat
+     (smoothstep). Acoperit complet ⇒ cronometrul stă (IntersectionObserver
+     îl vede „pe ecran" sub secțiune și ar schimba slide-uri degeaba). */
+  const coveredRef = useRef(false);
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || !el.parentElement?.classList.contains('home-hero-scroll')) return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const h = el.offsetHeight;
+      const y = window.scrollY;
+      const p = Math.min(Math.max((y - h * 0.2) / (h * 0.45), 0), 1);
+      el.style.setProperty('--hps-fade', String(+(1 - p * p * (3 - 2 * p)).toFixed(3)));
+      /* secțiunea de sub slider are margine cât fade-ul (Home.css): acoperit abia când ajunge ea sus, nu la o înălțime de slider */
+      const next = el.nextElementSibling;
+      const covered = next ? next.getBoundingClientRect().top <= 0 : y >= h;
+      if (covered !== coveredRef.current) {
+        coveredRef.current = covered;
+        el.style.visibility = covered ? 'hidden' : '';
+        if (!covered) startTimeRef.current = Date.now();
+      }
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
   }, []);
 
   // Check constraints — prioritized user "wow" experience over strict data-saving
@@ -145,7 +333,7 @@ const HeroProjectSlider = ({
   }, []);
 
   const tick = useCallback(() => {
-    if (pausedRef.current || !isVisible) {
+    if (pausedRef.current || !isVisible || coveredRef.current) {
       rafIdRef.current = requestAnimationFrame(tick);
       return;
     }
@@ -159,7 +347,6 @@ const HeroProjectSlider = ({
     }
 
     if (progress >= 1) {
-      setPrevIndex(currentIndex); // Set current as the background for the next transition
       advanceSlide();
       resetTimer(now);
     }
@@ -179,7 +366,7 @@ const HeroProjectSlider = ({
     const safetyInterval = setInterval(() => {
       /* startTimeRef = 0 ⇒ cronometrul n-a pornit încă (slider-ul nu e gata);
          fără garda asta, `Date.now() - 0` părea „expirat” și sărea slide-ul. */
-      if (pausedRef.current || !startTimeRef.current) return;
+      if (pausedRef.current || coveredRef.current || !startTimeRef.current) return;
       const now = Date.now();
       const elapsed = now - startTimeRef.current;
       if (elapsed >= duration + 100) { // +100ms grace period
@@ -219,11 +406,6 @@ const HeroProjectSlider = ({
     document.addEventListener('visibilitychange', handleVisibility);
     return () => document.removeEventListener('visibilitychange', handleVisibility);
   }, [pause, resume]);
-
-  const goTo = useCallback((index: number) => {
-    setCurrentIndex(index);
-    resetTimer();
-  }, [resetTimer]);
 
   const next = useCallback(() => {
     advanceSlide();
@@ -320,9 +502,9 @@ const HeroProjectSlider = ({
             slider-ului rămân exact cum erau, doar mai devreme. NU
             `<link rel=preload imagesrcset>`: pe mobil cerea 2 variante (§92). */}
         {slideCovers[0] && (
-          <PortfolioPicture
+          <HeroPicture
             src={slideCovers[0]}
-            sizes={HERO_SIZES}
+            fallbackSizes={HERO_SIZES}
             alt=""
             aria-hidden="true"
             className={s.lcpWarm}
@@ -340,8 +522,9 @@ const HeroProjectSlider = ({
       className={s.root}
       role="region" 
       aria-label={t.hero.sliderAria}
-      onMouseEnter={pause}
-      onMouseLeave={resume}
+      /* FĂRĂ pauză la hover (2026-10-30, cerut de Vlad): sliderul pe tot ecranul își vede
+         mereu de drum, mouse-ul pe poză nu-l mai oprește. `pause`/`resume` rămân pentru
+         tab ascuns / ieșire din ecran (efectul de vizibilitate de mai jos). */
       onFocus={() => { isFocusedRef.current = true; }}
       onBlur={() => { isFocusedRef.current = false; }}
       tabIndex={0}
@@ -373,19 +556,19 @@ const HeroProjectSlider = ({
                     ancora să se bată cu `ScrollToTop` (care forțează scroll 0
                     la fiecare schimbare de rută) — de-acolo saltul/„buguiala"
                     de pe telefon. Aceeași formă de link ca pe cardurile din
-                    Portofoliu (`/portofoliu/:id`). */}
+                    Portofoliu (`/portofoliu/:slug`). */}
                 {isLoaded && (
                   <Link
-                    to={withLang(`/portofoliu/${slide.id}`, language)}
+                    to={withLang(projectPath(slide), language)}
                     className={s.imgLink}
                     aria-label={`${t.hero.viewProject} ${slide.name}`}
                     /* slide-ul inactiv are aria-hidden; un link focalizabil in
                        el e eroare de accesibilitate (aria-hidden-focus) */
                     tabIndex={isActive ? 0 : -1}
                   >
-                    <PortfolioPicture
+                    <HeroPicture
                       src={coverSrc}
-                      sizes={HERO_SIZES}
+                      fallbackSizes={HERO_SIZES}
                       alt={slide.name}
                       className={s.img}
                       /* Atribute FIXE pe durata vieții elementului. Înainte:
@@ -412,6 +595,8 @@ const HeroProjectSlider = ({
           );
         })}
       </div>
+
+      <HeroCursor targetRef={containerRef} label={t.hero.viewProject} />
 
       <div className={s.arrows}>
         <button
@@ -440,24 +625,7 @@ const HeroProjectSlider = ({
         </button>
       </div>
 
-      {autoplay && (
-        <div className={s.progressBar} aria-hidden="true">
-          <div ref={progressBarRef} className={s.progressFill} />
-        </div>
-      )}
-
-      <nav className={s.dots} aria-label={t.hero.dotsNavAria}>
-        {slides.map((slide, i) => (
-          <button
-            key={`dot-${slide.id || i}`}
-            className={`${s.dot} ${i === currentIndex ? s.dotActive : ''}`}
-            onClick={() => goTo(i)}
-            aria-label={t.hero.slideOfAria.replace('{current}', String(i + 1)).replace('{total}', String(slides.length))}
-            aria-current={i === currentIndex ? 'true' : undefined}
-            type="button"
-          />
-        ))}
-      </nav>
+      {/* 2026-10-30, cerut de Vlad: bulinele și bara de progres de jos scoase de pe slider */}
       </div>
     </section>
   );

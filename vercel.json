@@ -1,11 +1,28 @@
 {
-  "rewrites": [
-    {
-      "source": "/admin/:path*",
-      "destination": "/index.html"
-    }
-  ],
+  "trailingSlash": false,
+  "rewrites": [],
   "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+        }
+      ]
+    },
     {
       "source": "/fonts/(.*)",
       "headers": [
@@ -34,6 +51,15 @@
       ]
     },
     {
+      "source": "/renovare/:file(.*\\.(?:webp|avif|mp4))",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
       "source": "/cursuri/:file(.*\\.(?:jpg|jpeg|png|webp|avif|mp4|webm))",
       "headers": [
         {
@@ -41,6 +67,128 @@
           "value": "public, max-age=86400, stale-while-revalidate=604800"
         }
       ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/cursuri",
+      "destination": "/servicii",
+      "permanent": true
+    },
+    {
+      "source": "/ru/cursuri",
+      "destination": "/ru/servicii",
+      "permanent": true
+    },
+    {
+      "source": "/en/cursuri",
+      "destination": "/en/servicii",
+      "permanent": true
+    },
+    {
+      "source": "/portofoliu/1",
+      "destination": "/portofoliu/casa-noma-signature",
+      "permanent": true
+    },
+    {
+      "source": "/portofoliu/2",
+      "destination": "/portofoliu/penthouse-noir",
+      "permanent": true
+    },
+    {
+      "source": "/portofoliu/3",
+      "destination": "/portofoliu/vila-serenity",
+      "permanent": true
+    },
+    {
+      "source": "/portofoliu/4",
+      "destination": "/portofoliu/casa-orizont",
+      "permanent": true
+    },
+    {
+      "source": "/portofoliu/5",
+      "destination": "/portofoliu/casa-avangarde",
+      "permanent": true
+    },
+    {
+      "source": "/portofoliu/6",
+      "destination": "/portofoliu/penthouse-lumina",
+      "permanent": true
+    },
+    {
+      "source": "/portofoliu/7",
+      "destination": "/portofoliu/resedinta-armonia",
+      "permanent": true
+    },
+    {
+      "source": "/ru/portofoliu/1",
+      "destination": "/ru/portofoliu/casa-noma-signature",
+      "permanent": true
+    },
+    {
+      "source": "/ru/portofoliu/2",
+      "destination": "/ru/portofoliu/penthouse-noir",
+      "permanent": true
+    },
+    {
+      "source": "/ru/portofoliu/3",
+      "destination": "/ru/portofoliu/vila-serenity",
+      "permanent": true
+    },
+    {
+      "source": "/ru/portofoliu/4",
+      "destination": "/ru/portofoliu/casa-orizont",
+      "permanent": true
+    },
+    {
+      "source": "/ru/portofoliu/5",
+      "destination": "/ru/portofoliu/casa-avangarde",
+      "permanent": true
+    },
+    {
+      "source": "/ru/portofoliu/6",
+      "destination": "/ru/portofoliu/penthouse-lumina",
+      "permanent": true
+    },
+    {
+      "source": "/ru/portofoliu/7",
+      "destination": "/ru/portofoliu/resedinta-armonia",
+      "permanent": true
+    },
+    {
+      "source": "/en/portofoliu/1",
+      "destination": "/en/portofoliu/casa-noma-signature",
+      "permanent": true
+    },
+    {
+      "source": "/en/portofoliu/2",
+      "destination": "/en/portofoliu/penthouse-noir",
+      "permanent": true
+    },
+    {
+      "source": "/en/portofoliu/3",
+      "destination": "/en/portofoliu/vila-serenity",
+      "permanent": true
+    },
+    {
+      "source": "/en/portofoliu/4",
+      "destination": "/en/portofoliu/casa-orizont",
+      "permanent": true
+    },
+    {
+      "source": "/en/portofoliu/5",
+      "destination": "/en/portofoliu/casa-avangarde",
+      "permanent": true
+    },
+    {
+      "source": "/en/portofoliu/6",
+      "destination": "/en/portofoliu/penthouse-lumina",
+      "permanent": true
+    },
+    {
+      "source": "/en/portofoliu/7",
+      "destination": "/en/portofoliu/resedinta-armonia",
+      "permanent": true
     }
   ]
 }

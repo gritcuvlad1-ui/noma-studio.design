@@ -26,8 +26,6 @@
   --noma-ease-spring: cubic-bezier(0.22, 0.61, 0.36, 1);
   --noma-ease-out:    cubic-bezier(0.4, 0, 0.2, 1);
 
-  --noma-tooltip-bg:   rgba(20, 20, 20, .86);
-  --noma-tooltip-text: #fff;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -35,7 +33,6 @@
     --noma-shadow-sm:  0 3px 8px  rgba(0, 0, 0, .22);
     --noma-shadow-md:  0 5px 12px rgba(0, 0, 0, .28);
     --noma-shadow-lg:  0 7px 16px rgba(0, 0, 0, .34);
-    --noma-tooltip-bg: rgba(10, 10, 10, .92);
   }
 }
 
@@ -45,7 +42,7 @@
   bottom: 28px;
   left: 24px;
   z-index: 10000;
-  font-family: 'Poppins', system-ui, sans-serif;
+  font-family: 'Jost', 'Inter', sans-serif;
   bottom: calc(28px + env(safe-area-inset-bottom, 0px));
   left:   calc(24px + env(safe-area-inset-left,   0px));
 }
@@ -63,7 +60,7 @@
   justify-content: center;
   background: linear-gradient(135deg, var(--noma-accent-1), var(--noma-accent-2));
   color: #fff;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, .12);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .12);
 
   /* GPU composite layer — Safari iOS CRITIC */
   -webkit-transform: translateZ(0);
@@ -77,7 +74,7 @@
     box-shadow        0.5s cubic-bezier(0.16, 1, 0.3, 1);
           transition:
             transform  0.5s cubic-bezier(0.16, 1, 0.3, 1),
-            box-shadow 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow var(--hv-ease);
 
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
@@ -126,31 +123,34 @@
 }
 
 /* hover – numai pointer device */
+/* hover comun pe butoane (index.css, --hv-*; ierarhia: /design-premium → ierarhie-hover.md): lumina vine din ramă, ca la pastila
+   „Vezi prețurile și serviciile”: ramă caldă + halou în 2 straturi. FĂRĂ mărire/rotire/luminozitate. Starea „deschis” își păstrează
+   înclinarea proprie (e o stare, nu un hover). */
 @media (hover: hover) and (pointer: fine) {
   .noma-contact-toggle:hover {
-    -webkit-transform: scale(1.08) translateZ(0);
-            transform: scale(1.08) translateZ(0);
-    box-shadow: var(--noma-shadow-md);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .12), inset 0 -0.3px 0 1px #fff, 0 0 8px 0 #fff, 0 0 22px 0 rgba(255, 255, 255, 0.35);
   }
 
   .noma-contact-widget.noma-open .noma-contact-toggle:hover {
-    -webkit-transform: scale(1.1) rotate(180deg) translateZ(0);
-            transform: scale(1.1) rotate(180deg) translateZ(0);
-    background: linear-gradient(135deg, var(--noma-accent-1), var(--noma-accent-2));
-    filter: brightness(1.08);
-    box-shadow: 
-      0 0 15px rgba(111, 180, 140, 0.4),
-      var(--noma-shadow-lg);
+    box-shadow: var(--noma-shadow-lg), inset 0 -0.3px 0 1px #fff, 0 0 8px 0 #fff, 0 0 22px 0 rgba(255, 255, 255, 0.35);
+  }
+
+  /* iconița norișorului se înclină puțin la hover (doar cât e închis; deschis are propria stare) */
+  .noma-contact-widget:not(.noma-open) .noma-contact-toggle:hover .noma-toggle-icon-wrap i {
+    -webkit-transform: rotate(-10deg) scale(1.1) translateZ(0);
+            transform: rotate(-10deg) scale(1.1) translateZ(0);
+  }
+}
+@media (hover: none) {
+  .noma-contact-toggle:active {
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .12), inset 0 -0.3px 0 1px #fff, 0 0 8px 0 #fff, 0 0 22px 0 rgba(255, 255, 255, 0.35);
+    transition-delay: 0.1s; /* atingerile de scroll nu aprind efectul */
   }
 }
 
 /* tactile feedback – touch device */
 .noma-contact-toggle:active {
-  -webkit-transform: scale(0.92) translateZ(0);
-          transform: scale(0.92) translateZ(0);
   background: linear-gradient(135deg, var(--noma-accent-1), var(--noma-accent-2));
-  filter: brightness(0.95);
-  transition: transform 0.1s ease, filter 0.1s ease;
 }
 
 /* open state */
@@ -191,6 +191,11 @@
 }
 
 /* ── 4. CONTACT MENU ── */
+/* FĂRĂ `opacity` și FĂRĂ `backface-visibility` pe container (2026-11-11): cercurile din el au
+   `backdrop-filter` (sticlă), iar un părinte cu opacitate < 1 îl sparge: cercurile apăreau
+   transparente, fără blur, cât dura tranziția, apoi „se făceau normale”. Fade-ul îl au deja
+   cercurile (opacity 0 → 1 pe fiecare, cu stagger); containerul doar decide când se văd/se ating.
+   `visibility` rămâne ascuns încă 0.6s la închidere ca cercurile să apuce să se stingă. */
 .noma-contact-menu {
   position: absolute;
   bottom: calc(var(--noma-toggle-size) + 12px);
@@ -200,27 +205,23 @@
   gap: 12px;
   pointer-events: none;
   visibility: hidden;
-  opacity: 0;
   -webkit-transform: translateY(12px) translateZ(0);
           transform: translateY(12px) translateZ(0);
-  -webkit-backface-visibility: hidden;
-          backface-visibility: hidden;
   -webkit-transition:
-    opacity           0.4s var(--noma-ease-out),
     -webkit-transform 0.4s var(--noma-ease-out),
-    visibility        0.4s;
+    visibility        0s linear 0.6s;
           transition:
-            opacity   0.4s var(--noma-ease-out),
             transform 0.4s var(--noma-ease-out),
-            visibility 0.4s;
+            visibility 0s linear 0.6s;
 }
 
 .noma-contact-widget.noma-open .noma-contact-menu {
-  opacity: 1;
   visibility: visible;
   pointer-events: auto;
   -webkit-transform: translateY(0) translateZ(0);
           transform: translateY(0) translateZ(0);
+  -webkit-transition-delay: 0s;
+          transition-delay: 0s;
 }
 
 /* ── 5. CHANNEL CIRCLES ── */
@@ -246,13 +247,15 @@
           backface-visibility: hidden;
   opacity: 0;
 
+  /* box-shadow (rama albă + glow de la hover): aceeași curbă blândă la intrare și la
+     ieșire, ca la cardurile de pe /servicii și /cursuri (2026-10-30) */
   -webkit-transition:
     -webkit-transform 0.6s cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow        0.6s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow        0.6s cubic-bezier(0.33, 1, 0.68, 1),
     opacity           0.6s cubic-bezier(0.16, 1, 0.3, 1);
           transition:
             transform  0.6s cubic-bezier(0.16, 1, 0.3, 1),
-            box-shadow 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+            box-shadow 0.6s cubic-bezier(0.33, 1, 0.68, 1),
             opacity    0.6s cubic-bezier(0.16, 1, 0.3, 1);
 
   -webkit-tap-highlight-color: transparent;
@@ -261,23 +264,16 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
+  /* hover comun (index.css, --hv-*): ramă caldă + halou, fără mărire/rotire; eticheta de lângă cerc rămâne */
   .noma-menu-circle:hover {
-    -webkit-transform: scale(1.18) rotate(15deg) translateX(8px) translateZ(0);
-            transform: scale(1.18) rotate(15deg) translateX(8px) translateZ(0);
-    box-shadow: 
-      0 20px 40px rgba(0, 0, 0, 0.25),
-      0 0 0 2px rgba(255, 255, 255, 0.98),
-      0 0 25px rgba(255, 255, 255, 0.5);
+    box-shadow: var(--noma-shadow-sm), inset 0 -0.3px 0 1px #fff, 0 0 8px 0 #fff, 0 0 22px 0 rgba(255, 255, 255, 0.35);
     z-index: 100;
-    transition: 
-      transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275),
-      box-shadow 0.4s ease,
-      background 0.4s ease;
+    transition: box-shadow var(--hv-ease), opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
+  /* mișcarea mică a iconiței (restaurată: o scosesem din greșeală odată cu mărirea cercului) */
   .noma-menu-circle:hover i {
     transform: rotate(-10deg) scale(1.1);
-    transition: transform 0.4s var(--noma-ease-spring);
   }
 
   /* Tooltip approach */
@@ -297,6 +293,10 @@
   -webkit-backface-visibility: hidden;
           backface-visibility: hidden;
   pointer-events: none; /* Child does not interfere with parent hover events */
+  /* înainte iconița avea tranziție doar la intrare și „sărea” înapoi la ieșirea
+     mouse-ului; acum 0.6s pe aceeași curbă în ambele sensuri */
+  -webkit-transition: -webkit-transform 0.6s cubic-bezier(0.33, 1, 0.68, 1);
+          transition:           transform 0.6s cubic-bezier(0.33, 1, 0.68, 1);
 }
 
 .noma-phone i    { font-size: 1.3rem; }
@@ -305,6 +305,19 @@
 .noma-whatsapp { background: var(--noma-wa-bg);       }
 .noma-viber    { background: var(--noma-viber-bg);    }
 .noma-telegram { background: var(--noma-telegram-bg); }
+
+/* nuanța etichetei fiecărui canal = culoarea butonului lui (vezi ::before) */
+.noma-phone    { --tip-tint: var(--noma-phone-bg);    }
+.noma-whatsapp { --tip-tint: var(--noma-wa-bg);       }
+.noma-viber    { --tip-tint: var(--noma-viber-bg);    }
+.noma-telegram { --tip-tint: var(--noma-telegram-bg); }
+
+@media (hover: none) {
+  .noma-menu-circle:active {
+    box-shadow: var(--noma-shadow-sm), inset 0 -0.3px 0 1px #fff, 0 0 8px 0 #fff, 0 0 22px 0 rgba(255, 255, 255, 0.35);
+    transition-delay: 0.1s; /* atingerile de scroll nu aprind efectul */
+  }
+}
 
 /* ── 6. TOOLTIPS ── */
 .noma-menu-circle::before {
@@ -315,20 +328,31 @@
   -webkit-transform: translateY(-50%) scaleX(.85) translateZ(0);
           transform: translateY(-50%) scaleX(.85) translateZ(0);
   transform-origin: left center;
-  background: var(--noma-tooltip-bg);
-  color: var(--noma-tooltip-text);
-  font-size: .72rem;
+  /* NISIPOS, în tonul paginii (2026-10-30; respins: negru simplu, apoi maroul închis
+     al meniului de limbă): aceleași culori ca pastilele de contact din footer
+     (.footer-contact-pill): fundal #d9b89b, text alb, ramă și glow caramel */
+  /* + un strop din culoarea butonului lui (2026-10-30: „la Telegram cafeniul cu un
+     strop de albastru”): nisipul amestecat 30% cu --tip-tint, setat pe fiecare canal
+     mai jos. Fără color-mix (browsere vechi) rămâne nisipul simplu. */
+  background: #d9b89b;
+  background: color-mix(in srgb, #d9b89b 70%, var(--tip-tint, #d9b89b));
+  border: 1px solid rgba(201, 163, 132, 0.7);
+  border-color: color-mix(in srgb, rgba(201, 163, 132, 0.75) 65%, var(--tip-tint, #c9a384));
+  box-shadow:
+    0 0 24px color-mix(in srgb, rgba(201, 163, 132, 0.2) 70%, transparent),
+    0 0 6px rgba(201, 163, 132, 0.25);
+  color: #fff;
+  font-family: 'Jost', 'Inter', sans-serif;
+  font-size: .78rem;
   font-weight: 500;
-  letter-spacing: .04em;
+  letter-spacing: .06em;
   white-space: nowrap;
-  padding: 4px 10px;
-  border-radius: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
   pointer-events: none;
   opacity: 0;
-  -webkit-transition: opacity .18s ease, -webkit-transform .18s ease;
-          transition: opacity .18s ease,           transform .18s ease;
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  -webkit-transition: opacity .4s cubic-bezier(0.33, 1, 0.68, 1), -webkit-transform .4s cubic-bezier(0.33, 1, 0.68, 1);
+          transition: opacity .4s cubic-bezier(0.33, 1, 0.68, 1),           transform .4s cubic-bezier(0.33, 1, 0.68, 1);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -529,6 +553,9 @@
     --noma-circle-size: 54px;
   }
 
+  /* 2026-11-05, cerut: mai spre stânga, pe aceeași margine cu logoul (16px) */
+  .noma-contact-widget { left: calc(16px + env(safe-area-inset-left, 0px)); }
+
   .noma-toggle-icon-wrap i,
   .noma-menu-circle i { font-size: 1.5rem; }
   .noma-phone i       { font-size: 1.2rem; }
@@ -565,4 +592,119 @@
   0%   { transform: translateY(34px) scale(0.65) translateZ(0); opacity: 0; }
   60%  { transform: translateY(-6px) scale(1.06) translateZ(0); opacity: 1; }
   100% { transform: translateY(0)    scale(1)    translateZ(0); opacity: 1; }
+}
+/* ── STICLĂ (2026-10-31, cerut de Vlad: „să păstrăm culorile, dar același efect de sticlă
+   ca în navbar”) ──
+   Aceleași culori (verde pe buton, culoarea fiecărui canal pe cercuri), doar translucide,
+   cu rețeta de sticlă de pe navarro.ro folosită în navbar: blur 9px + saturate 200%.
+   Prin buton se vede, încețoșat, ce e dedesubt; iconițele rămân albe. 0.62 = cât de
+   „plină” rămâne culoarea: sub ~.55 verdele se pierdea pe fondul bej, iconița albă cu el. */
+.noma-contact-toggle,
+.noma-contact-toggle:active,
+.noma-contact-widget.noma-open .noma-contact-toggle {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--noma-accent-1) 62%, transparent),
+    color-mix(in srgb, var(--noma-accent-2) 62%, transparent)
+  );
+  -webkit-backdrop-filter: blur(9px) saturate(200%);
+          backdrop-filter: blur(9px) saturate(200%);
+}
+@media (hover: hover) and (pointer: fine) {
+  .noma-contact-widget.noma-open .noma-contact-toggle:hover {
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--noma-accent-1) 62%, transparent),
+      color-mix(in srgb, var(--noma-accent-2) 62%, transparent)
+    );
+  }
+}
+.noma-menu-circle {
+  -webkit-backdrop-filter: blur(9px) saturate(200%);
+          backdrop-filter: blur(9px) saturate(200%);
+}
+.noma-phone    { background: color-mix(in srgb, var(--noma-phone-bg) 62%, transparent); }
+.noma-whatsapp { background: color-mix(in srgb, var(--noma-wa-bg) 62%, transparent); }
+.noma-viber    { background: color-mix(in srgb, var(--noma-viber-bg) 62%, transparent); }
+.noma-telegram { background: color-mix(in srgb, var(--noma-telegram-bg) 62%, transparent); }
+
+/* Etichetele de lângă cercuri, în tonul site-ului (2026-11-11, cerut: „nu sunt în temă, culorile nu sunt adaptate stilului nostru”).
+   Aceeași construcție ca pastilele de contact din footer (.contact-item): nisip #d9b89b, ramă caramel 1px / 1px / 2.5px, glow dublu caramel,
+   text maro #3a2c20 (alb pe nisip are doar 1.9:1). Nu mai preiau culoarea canalului (verde/mov/albastru): cercurile rămân colorate, eticheta e a paginii. */
+.noma-menu-circle::before {
+  /* 2026-11-11, cerut „mai transparente”: același 62% ca cercurile (sticla widgetului); textul puțin mai închis ca să se citească și pe poze închise */
+  background: rgba(217, 184, 155, 0.62);
+  color: #2a1e14;
+  border-style: solid;
+  border-width: 1px 1px 2.5px;
+  border-color: rgba(201, 163, 132, 0.55);
+  box-shadow: 0 0 24px rgba(201, 163, 132, 0.16), 0 0 6px rgba(201, 163, 132, 0.2);
+  -webkit-backdrop-filter: blur(9px) saturate(160%);
+          backdrop-filter: blur(9px) saturate(160%);
+  border-radius: 999px;
+  padding: 6px 16px;
+}
+
+
+/* ── „NR. DE TELEFON” ÎN CERC, ÎN JURUL NORIȘORULUI (2026-11-11, cerut) ──
+   Doar un arc în partea de sus (cu chenar), text scris o singură dată pe traseu circular. Diametrul = buton + 2 × 22px.
+   Stă SUB buton (z-index), centrat pe el; cât widgetul e deschis, se stinge și se micșorează ușor. */
+:root { --noma-ring-w: 22px; }
+.noma-number-ring {
+  --d: calc(var(--noma-toggle-size) + 2 * var(--noma-ring-w));
+  position: absolute;
+  left: calc(-1 * var(--noma-ring-w));
+  bottom: calc(-1 * var(--noma-ring-w));
+  width: var(--d);
+  height: var(--d);
+  z-index: 0;
+  text-decoration: none;
+  color: #fff;
+  pointer-events: none;
+  opacity: 1;
+  transform: scale(1) translateZ(0);
+  transform-origin: 50% 50%;
+  transition: opacity 0.5s var(--noma-ease-out) 0.35s, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.35s, visibility 0s linear 0s;
+  -webkit-tap-highlight-color: transparent;
+}
+.noma-contact-toggle { z-index: 1; }
+.noma-number-ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.noma-number-ring__text {
+  font-family: 'Jost', 'Inter', sans-serif;
+  font-size: 9.6px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  fill: #fff;
+  /* fără fundal sub text (cerut): lizibilitatea vine dintr-un contur întunecat în jurul literelor */
+  stroke: rgba(28, 20, 16, 0.6);
+  stroke-width: 2.4px;
+  stroke-linejoin: round;
+  paint-order: stroke fill;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.noma-contact-widget.noma-open .noma-number-ring {
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.86) translateZ(0);
+  transition: opacity 0.35s var(--noma-ease-out), transform 0.45s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s linear 0.4s;
+}
+.noma-contact-widget.noma-open .noma-number-ring__text { pointer-events: none; }
+
+/* Telefon: inelul cu text are nevoie de 20px în stânga ca să nu fie tăiat de marginea ecranului (widgetul trece de la 16px la 20px) */
+@media (max-width: 768px) {
+  :root { --noma-ring-w: 20px; }
+  /* 2026-11-16, cerut („pe telefon norișorul și butonul sunt prea ridicate”): jos 16px (era 28px), deci mai aproape de marginea ecranului,
+     cu aceeași safe-area; inelul cu text rămâne pe deasupra, partea lui de jos e transparentă. Pastila din FloatCta.css se aliniază la el (+4px). */
+  .noma-contact-widget {
+    left: calc(20px + env(safe-area-inset-left, 0px));
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  }
 }

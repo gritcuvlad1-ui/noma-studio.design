@@ -1,26 +1,24 @@
 import type { Language } from '../i18n/types';
-import { ANALYTICS_ENABLED } from '../lib/analytics';
+import { FAQ_CONTENT } from './faqContent';
+import { PRIVACY_BODY_RU, PRIVACY_BODY_EN, COOKIES_BODY_RU, COOKIES_BODY_EN } from './legalTranslations';
 
-/* Paginile /privacy și /terms: conținut PROVIZORIU, scris doar din fapte care
-   există deja pe site sau care se verifică în cod:
-   - pachetele și prețurile pe m²: pagina Servicii (src/pages/Servicii.tsx,
-     src/i18n/*.ts, `features`), design exterior „ofertă individuală" (FAQ);
-   - cursul: pagina /curs (src/pages/CursLanding.tsx, secțiunea „Formatul");
-   - date colectate: câmpurile din HomeContactForm/Contact (nume, email,
-     telefon, mesaj, pachet/curs ales, poze opționale, bifa de acord);
-   - cookie-uri: niciunul, ÎN AFARA măsurării GA4 (src/lib/analytics.ts), care există doar
-     dacă build-ul are VITE_GA_ID și pornește doar după acord; `localStorage` păstrează limba
-     aleasă (src/i18n/LanguageContext.tsx) și alegerea din banner; fonturile vin de la
-     Google Fonts; găzduire Vercel.
-   Ce NU se știe încă (denumirea juridică, durata exactă de păstrare, termene și
-   condiții de plată/anulare pentru design) NU e inventat: apare în nota de la
-   sfârșitul fiecărei pagini. La actualizare, schimbă și `updatedIso`/`updatedLabel`
-   și `lastmod` în public/sitemap.xml. */
+/* Paginile /privacy, /cookies și /terms.
+   /privacy și /cookies (2026-11-17): textele sunt cele trimise de avocatul firmei (Ghenadie Borță),
+   puse CUVÂNT CU CUVÂNT; nu le reformulez fără acordul lui. Singurele intervenții: cuvintele rupte
+   la capăt de rând în Word (ex. „e-\nmail”) au fost lipite, iar la „respectivi.NOMA” am pus spațiul lipsă.
+   Versiunea oficială e cea în română; traducerile RU și EN (src/data/legalTranslations.ts, făcute de Claude,
+   nevăzute de avocat) au o notă că prevalează româna. Dacă avocatul schimbă textul, se schimbă în toate 3.
+   /terms (2026-11-17): fapte de pe site + clauze de cadru în vocea avocatului, neaprobate de el (vezi comentariul de la secțiunea TERMS).
+   La orice actualizare schimbă `updatedIso`/`updatedLabel` și `lastmod` în public/sitemap.xml. */
 
 export type LegalBlock =
   | { type: 'p'; text: string }
   | { type: 'h2'; text: string }
+  | { type: 'h3'; text: string }
+  | { type: 'qa'; question: string; answer: string }
   | { type: 'ul'; items: string[] }
+  | { type: 'table'; head: string[]; rows: string[][] }
+  | { type: 'link'; text: string; path: string; /** adresă fără prefix de limbă (pagină doar în română) */ plain?: boolean }
   | { type: 'note'; text: string };
 
 export type LegalPageContent = {
@@ -30,262 +28,490 @@ export type LegalPageContent = {
   updatedIso: string;
   updatedLabel: string;
   updatedPrefix: string;
+  /** limba în care e scris corpul, când diferă de limba paginii (se pune `lang` pe corp) */
+  bodyLang?: Language;
+  /** noduri JSON-LD adăugate în @graph-ul paginii (ex. FAQPage) */
+  jsonLd?: Record<string, any>[];
   body: LegalBlock[];
 };
 
-export type LegalKind = 'privacy' | 'terms';
+export type LegalKind = 'privacy' | 'terms' | 'cookies' | 'intrebari-frecvente';
 
 const PHONE = '+373 62 167 165';
-const UPDATED_ISO = '2026-10-13';
+const LAW_ISO = '2026-11-17';
 
+/* ───────────────────────── PRIVACY (text avocat) ───────────────────────── */
 
-/* Paragrafele despre cookie-uri depind de build: dacă nu există VITE_GA_ID, nu se măsoară nimic
-   și textul rămâne cel vechi („fără cookie-uri”). Altfel spune exact ce face măsurarea. */
-const COOKIES_RO: LegalBlock[] = ANALYTICS_ENABLED
-  ? [
-      { type: 'p', text: 'Dacă accepți măsurarea vizitelor, folosim Google Analytics ca să vedem câte persoane ajung pe site, din ce sursă vin și ce pagini și butoane de contact folosesc: formularul trimis, apăsarea pe număr de telefon, pe WhatsApp, Viber, Telegram sau pe Instagram. Către Analytics nu trimitem numele, emailul, telefonul sau mesajul tău.' },
-      { type: 'p', text: 'Măsurarea pornește doar după ce apeși „Accept” în banner; până atunci site-ul nu cere nimic de la Google Analytics. Dacă accepți, în browser apar cookie-urile _ga și _ga_ urmat de un cod, valabile până la 2 ani de la ultima vizită. Nu folosim datele pentru reclame și nu activăm funcțiile de publicitate ale Google. Poți refuza sau retrage acordul oricând din linkul „Setări cookie” din subsolul paginii; la refuz ștergem cookie-urile Analytics puse în browserul tău.' },
-      { type: 'p', text: 'Browserul tău mai reține alegerea făcută în banner și limba aleasă, ca să le găsești la următoarea vizită; informația rămâne în browserul tău.' },
-      { type: 'note', text: 'De confirmat cu un jurist: temeiul legal al măsurării și perioada de păstrare a datelor din Analytics.' },
-    ]
-  : [{ type: 'p', text: 'Site-ul nu folosește cookie-uri și nu are instrumente de analiză sau de publicitate. Browserul tău reține doar limba aleasă, ca s-o găsești la următoarea vizită; informația rămâne în browserul tău.' }];
+const PRIVACY_BODY_RO: LegalBlock[] = [
+  { type: 'p', text: '„NOMA DESIGN” S.R.L.' },
 
-const COOKIES_RU: LegalBlock[] = ANALYTICS_ENABLED
-  ? [
-      { type: 'p', text: 'Если вы соглашаетесь на измерение посещаемости, мы используем Google Analytics, чтобы видеть, сколько людей заходит на сайт, откуда они приходят и какие страницы и кнопки связи используют: отправленную форму, нажатие на номер телефона, на WhatsApp, Viber, Telegram или Instagram. В Analytics мы не передаём ваше имя, электронную почту, телефон или сообщение.' },
-      { type: 'p', text: 'Измерение включается только после нажатия «Принять» в баннере; до этого сайт ничего не запрашивает у Google Analytics. Если вы согласитесь, в браузере появятся файлы cookie _ga и _ga_ с кодом, действующие до 2 лет с последнего визита. Мы не используем данные для рекламы и не включаем рекламные функции Google. Вы можете отказаться или отозвать согласие в любой момент по ссылке «Настройки cookie» внизу страницы; при отказе мы удаляем файлы cookie Analytics из вашего браузера.' },
-      { type: 'p', text: 'Браузер также запоминает ваш выбор в баннере и выбранный язык, чтобы вы нашли их при следующем визите; эта информация остаётся в вашем браузере.' },
-      { type: 'note', text: 'Требуется подтверждение юриста: правовое основание измерения и срок хранения данных в Analytics.' },
-    ]
-  : [{ type: 'p', text: 'Сайт не использует файлы cookie и не имеет инструментов аналитики или рекламы. Браузер запоминает только выбранный язык, чтобы вы нашли его при следующем визите; эта информация остаётся в вашем браузере.' }];
+  { type: 'h2', text: '1. Informații generale' },
+  { type: 'p', text: 'Prezenta Politică de confidențialitate descrie modul în care „NOMA DESIGN” S.R.L. colectează, utilizează, stochează și protejează datele cu caracter personal ale persoanelor care accesează site-ul www.noma.md, solicită informații despre serviciile oferite, solicită o ofertă, se înscriu la cursurile organizate sau interacționează cu societatea prin intermediul canalelor sale de comunicare.' },
+  { type: 'p', text: '„NOMA DESIGN” S.R.L. (în continuare „NOMA” sau „Operatorul”), IDNO 1026023147756, cu sediul juridic în mun. Chișinău, str. Gheorghe Asachi 79/2, of. 20, Republica Moldova, este operatorul datelor cu caracter personal prelucrate în scopurile descrise în prezenta politică.' },
+  { type: 'p', text: 'Pentru orice întrebări sau solicitări privind prelucrarea datelor cu caracter personal, ne puteți contacta la:' },
+  { type: 'ul', items: ['E-mail: office@noma.md', `Telefon: ${PHONE}`, 'Adresa: mun. Chișinău, str. Gheorghe Asachi 79/2, of. 20.'] },
+  { type: 'p', text: 'Prelucrarea datelor cu caracter personal se realizează în conformitate cu Legea nr. 195/2024 privind protecția datelor cu caracter personal și celelalte acte normative aplicabile.' },
 
-const COOKIES_EN: LegalBlock[] = ANALYTICS_ENABLED
-  ? [
-      { type: 'p', text: 'If you accept visit measurement, we use Google Analytics to see how many people reach the site, where they come from and which pages and contact buttons they use: a sent form, a tap on the phone number, WhatsApp, Viber, Telegram or Instagram. We do not send your name, email, phone number or message to Analytics.' },
-      { type: 'p', text: 'Measurement only starts after you press "Accept" in the banner; until then the site requests nothing from Google Analytics. If you accept, the cookies _ga and _ga_ followed by a code are set in your browser, valid for up to 2 years from your last visit. We do not use the data for advertising and we do not turn on Google\'s advertising features. You can decline or withdraw your consent at any time from the "Cookie settings" link in the page footer; if you decline, we delete the Analytics cookies from your browser.' },
-      { type: 'p', text: 'Your browser also remembers the choice you made in the banner and the language you picked, so you find them on your next visit; that information stays in your browser.' },
-      { type: 'note', text: 'To be confirmed with a lawyer: the legal basis for the measurement and how long Analytics data is kept.' },
-    ]
-  : [{ type: 'p', text: 'The site does not use cookies and has no analytics or advertising tools. Your browser only remembers the language you chose, so you find it on your next visit; that information stays in your browser.' }];
+  { type: 'h2', text: '2. Ce categorii de date cu caracter personal prelucrăm' },
+  { type: 'p', text: 'În funcție de interacțiunea dumneavoastră cu NOMA, putem prelucra următoarele categorii de date:' },
+  { type: 'h3', text: 'a) Date furnizate prin formularul de contact:' },
+  { type: 'ul', items: ['numele și prenumele;', 'adresa de e-mail;', 'numărul de telefon;', 'conținutul mesajului transmis;', 'serviciul, pachetul sau cursul pentru care solicitați informații;', 'fotografii sau alte fișiere atașate formularului.'] },
+  { type: 'h3', text: 'b) Date aferente relației contractuale:' },
+  { type: 'ul', items: ['date de identificare și contact;', 'date necesare întocmirii și executării contractelor;', 'informații privind proiectul solicitat și caracteristicile acestuia;', 'informații privind facturarea și efectuarea plăților;', 'corespondența și documentele aferente colaborării.'] },
+  { type: 'h3', text: 'c) Date aferente înscrierii la cursuri:' },
+  { type: 'ul', items: ['date de identificare și contact;', 'informații privind înscrierea și participarea;', 'date privind plățile;', 'comunicările și materialele transmise în cadrul cursului.'] },
+  { type: 'h3', text: 'd) Date colectate automat prin intermediul site-ului:' },
+  { type: 'ul', items: ['adresa IP;', 'informații despre dispozitiv și browser;', 'data și ora accesării site-ului;', 'paginile accesate;', 'informații privind interacțiunea cu site-ul, în măsura în care a fost acordat consimțământul pentru instrumentele de analiză.'] },
+  { type: 'h3', text: 'e) Date obținute prin intermediul canalelor de comunicare:' },
+  { type: 'p', text: 'În cazul în care ne contactați prin WhatsApp, Viber, Telegram, Instagram, Facebook sau alte canale de comunicare, putem prelucra numele de utilizator, numărul de telefon, adresa de e-mail, conținutul mesajelor și alte informații pe care ni le transmiteți voluntar.' },
+  { type: 'p', text: 'Nu solicităm în mod obișnuit categorii speciale de date cu caracter personal. Vă rugăm să nu transmiteți asemenea date decât dacă sunt strict necesare și există un temei legal pentru prelucrarea lor.' },
 
-/* ───────────────────────── PRIVACY ───────────────────────── */
+  { type: 'h2', text: '3. Scopurile și temeiurile juridice ale prelucrării' },
+  { type: 'p', text: 'Datele cu caracter personal sunt prelucrate numai în scopuri determinate, explicite și legitime, după cum urmează:' },
+  {
+    type: 'table',
+    head: ['Scopul prelucrării', 'Temeiul juridic: Legea nr. 195/2024'],
+    rows: [
+      ['Examinarea solicitărilor și furnizarea ofertelor', 'Art. 6 alin. (1) lit. b)'],
+      ['Programarea consultațiilor și comunicarea cu potențialii clienți', 'Art. 6 alin. (1) lit. b)'],
+      ['Încheierea și executarea contractelor', 'Art. 6 alin. (1) lit. b)'],
+      ['Organizarea și desfășurarea cursurilor', 'Art. 6 alin. (1) lit. b)'],
+      ['Respectarea obligațiilor contabile și fiscale', 'Art. 6 alin. (1) lit. c)'],
+      ['Asigurarea securității și funcționării site-ului', 'Art. 6 alin. (1) lit. f), după caz'],
+      ['Analiza traficului și a modului de utilizare a site-ului prin Google Analytics', 'Art. 6 alin. (1) lit. a), pe baza consimțământului'],
+    ],
+  },
+  { type: 'p', text: 'În cazul prelucrărilor bazate pe interesul legitim, NOMA va asigura că interesele sale nu prevalează asupra drepturilor și libertăților fundamentale ale persoanelor vizate.' },
+  { type: 'p', text: 'Consimțământul, atunci când este temeiul juridic aplicabil, trebuie să fie liber exprimat, specific, informat și lipsit de ambiguitate. Acesta poate fi retras în orice moment, fără a afecta legalitatea prelucrării efectuate anterior retragerii.' },
+
+  { type: 'h2', text: '4. Caracterul obligatoriu sau facultativ al furnizării datelor' },
+  { type: 'p', text: 'Furnizarea datelor solicitate prin formularele de contact este, în general, voluntară. Totuși, anumite informații, precum numele, numărul de telefon sau adresa de e-mail, pot fi necesare pentru a putea răspunde solicitării dumneavoastră.' },
+  { type: 'p', text: 'În cazul în care nu furnizați datele strict necesare, este posibil să nu putem examina solicitarea, să vă transmitem o ofertă sau să inițiem colaborarea.' },
+
+  { type: 'h2', text: '5. Destinatarii datelor cu caracter personal' },
+  { type: 'p', text: 'Datele cu caracter personal pot fi accesate, în limita atribuțiilor și necesităților, de către:' },
+  { type: 'ul', items: ['personalul și colaboratorii autorizați ai NOMA;', 'furnizorii de servicii de găzduire și mentenanță a site-ului;', 'furnizorii de servicii de transmitere și administrare a mesajelor electronice;', 'furnizorii serviciilor de analiză a traficului web, în cazul acordării consimțământului;', 'furnizorii platformelor de comunicare utilizate în relația cu clienții și cursanții;', 'prestatorii de servicii contabile, juridice și alte servicii profesionale, în măsura necesară;', 'autoritățile publice, în cazurile prevăzute de lege.'] },
+  { type: 'p', text: 'NOMA nu comercializează și nu vinde datele cu caracter personal către terți. Furnizorii care prelucrează date în numele NOMA vor fi contractați în condițiile legislației aplicabile privind protecția datelor cu caracter personal, inclusiv prin stabilirea obligațiilor de confidențialitate și securitate.' },
+
+  { type: 'h2', text: '6. Transferul datelor în afara Republicii Moldova' },
+  { type: 'p', text: 'Întrucât anumite servicii tehnologice utilizate pentru funcționarea site-ului și comunicarea cu utilizatorii pot fi furnizate de companii internaționale, datele cu caracter personal pot fi prelucrate sau transferate în afara Republicii Moldova.' },
+  { type: 'p', text: 'Orice asemenea transfer va fi efectuat cu respectarea condițiilor prevăzute de Legea nr. 195/2024, inclusiv prin existența unei decizii privind caracterul adecvat al nivelului de protecție sau prin utilizarea garanțiilor corespunzătoare prevăzute de lege. Persoanele vizate pot solicita informații suplimentare privind transferurile internaționale și garanțiile aplicate.' },
+
+  { type: 'h2', text: '7. Perioada de păstrare a datelor' },
+  { type: 'p', text: 'NOMA păstrează datele cu caracter personal numai pentru perioada necesară îndeplinirii scopurilor pentru care acestea au fost colectate sau pentru perioada impusă de obligațiile legale.' },
+  { type: 'p', text: 'În principiu, se aplică următoarele criterii:' },
+  { type: 'ul', items: ['Solicitările de ofertă și consultație care nu conduc la încheierea unui contract: până la 12 luni de la ultima comunicare relevantă;', 'Datele aferente relațiilor contractuale: pe durata executării contractului și ulterior, timp de 3 ani de la încetarea relațiilor contractuale;', 'Documentele contabile și fiscale: pe perioada prevăzută de legislația contabilă și fiscală;', 'Datele privind participarea la cursuri: pe durata desfășurării cursului și ulterior, în măsura necesară pentru gestionarea obligațiilor contractuale și legale;', 'Datele utilizate pentru comunicări comerciale: până la retragerea consimțământului sau exercitarea dreptului de opoziție, după caz;', 'Datele colectate prin Google Analytics: conform perioadei de păstrare configurate în serviciul respectiv și informațiilor din Politica privind cookie-urile.'] },
+  { type: 'p', text: 'La expirarea perioadelor aplicabile, datele vor fi șterse sau anonimizate, cu excepția situațiilor în care păstrarea lor este necesară în temeiul unei obligații legale ori pentru apărarea unui drept în instanță.' },
+
+  { type: 'h2', text: '8. Drepturile persoanelor vizate' },
+  { type: 'p', text: 'În condițiile și limitele prevăzute de Legea nr. 195/2024, beneficiați de următoarele drepturi:' },
+  { type: 'ul', items: ['dreptul de a fi informat cu privire la prelucrarea datelor;', 'dreptul de acces la datele cu caracter personal;', 'dreptul la rectificarea datelor inexacte sau incomplete;', 'dreptul la ștergerea datelor, în condițiile legii;', 'dreptul la restricționarea prelucrării;', 'dreptul la portabilitatea datelor, atunci când sunt îndeplinite condițiile legale;', 'dreptul de a vă opune prelucrării, în cazurile prevăzute de lege;', 'dreptul de a retrage consimțământul, atunci când prelucrarea se bazează pe acesta;', 'dreptul de a nu face obiectul unei decizii individuale automatizate, inclusiv crearea de profiluri, în condițiile legii;', 'dreptul de a depune o plângere la Centrul Național pentru Protecția Datelor cu Caracter Personal al Republicii Moldova.'] },
+  { type: 'p', text: 'Pentru exercitarea drepturilor, ne puteți transmite o solicitare la adresa office@noma.md. NOMA va examina solicitarea și va comunica răspunsul în termenul prevăzut de legislația aplicabilă, de regulă în termen de o lună de la primirea cererii. În cazurile prevăzute de lege, termenul poate fi prelungit.' },
+  { type: 'p', text: 'Pentru protejarea datelor, NOMA poate solicita informații suplimentare rezonabile pentru verificarea identității solicitantului. Dacă apreciați că drepturile dumneavoastră nu au fost respectate, aveți dreptul să depuneți o plângere la Centrul Național pentru Protecția Datelor cu Caracter Personal al Republicii Moldova.' },
+  { type: 'p', text: 'Datele de contact ale Centrului Național pentru Protecția Datelor cu Caracter Personal sunt: mun. Chișinău, str. Serghei Lazo, 48, tel: (022) 820 801, e-mail: centru@datepersonale.md, web: datepersonale.md' },
+
+  { type: 'h2', text: '9. Securitatea datelor' },
+  { type: 'p', text: 'NOMA aplică măsuri tehnice și organizatorice adecvate pentru protejarea datelor cu caracter personal împotriva accesului neautorizat, pierderii, distrugerii, modificării sau divulgării neautorizate.' },
+  { type: 'p', text: 'Aceste măsuri includ, după caz, controlul accesului la date, protejarea conturilor și sistemelor informatice, gestionarea drepturilor de acces ale personalului și colaboratorilor, precum și măsuri de securitate aplicate de furnizorii de servicii.' },
+  { type: 'p', text: 'În cazul producerii unui incident de securitate care afectează datele cu caracter personal, NOMA va acționa în conformitate cu obligațiile de notificare și informare prevăzute de legislația aplicabilă.' },
+
+  { type: 'h2', text: '10. Cookie-uri și tehnologii similare' },
+  { type: 'p', text: 'Site-ul www.noma.md utilizează cookie-uri și tehnologii similare pentru asigurarea funcționării acestuia, memorarea preferințelor utilizatorilor și, în cazul acordării consimțământului, analiza traficului și a interacțiunilor cu site-ul.' },
+  { type: 'p', text: 'Informații detaliate despre categoriile de cookie-uri, scopurile utilizării și modalitățile de gestionare a consimțământului sunt disponibile în Politica privind cookie-urile, publicată separat pe site.' },
+
+  { type: 'h2', text: '11. Comunicarea prin platforme externe' },
+  { type: 'p', text: 'În cazul în care alegeți să comunicați cu NOMA prin WhatsApp, Viber, Telegram, Instagram, Facebook sau alte platforme externe, prelucrarea anumitor date poate fi supusă și politicilor de confidențialitate ale furnizorilor respectivi. NOMA nu controlează în totalitate modul în care aceste platforme prelucrează datele utilizatorilor și recomandă consultarea politicilor proprii ale acestora.' },
+
+  { type: 'h2', text: '12. Modificarea politicii' },
+  { type: 'p', text: 'NOMA își rezervă dreptul de a actualiza prezenta Politică de confidențialitate atunci când intervin modificări legislative, tehnologice sau operaționale care influențează modul de prelucrare a datelor cu caracter personal.' },
+  { type: 'p', text: 'Versiunea actualizată va fi publicată pe site-ul www.noma.md, împreună cu data ultimei modificări.' },
+
+  { type: 'p', text: '„NOMA DESIGN” S.R.L.' },
+  { type: 'p', text: `office@noma.md\n${PHONE}` },
+];
+
+/* ───────────────────────── COOKIE-URI (text avocat) ───────────────────────── */
+
+const COOKIES_BODY_RO: LegalBlock[] = [
+  { type: 'p', text: '„NOMA DESIGN” S.R.L.' },
+
+  { type: 'h2', text: '1. Ce sunt cookie-urile?' },
+  { type: 'p', text: 'Cookie-urile sunt fișiere de mici dimensiuni, formate din litere și cifre, care sunt stocate pe dispozitivul utilizatorului atunci când acesta accesează un site web. Acestea permit recunoașterea dispozitivului la vizitele ulterioare, memorarea anumitor preferințe și asigurarea funcționării corespunzătoare a site-ului. Pe lângă cookie-uri, site-ul poate utiliza tehnologii similare, precum stocarea locală în browser (local storage) sau identificatori online.' },
+
+  { type: 'h2', text: '2. Cine utilizează cookie-urile?' },
+  { type: 'p', text: 'Site-ul www.noma.md este administrat de „NOMA DESIGN” S.R.L., IDNO 1026023147756, cu sediul în mun. Chișinău, str. Gheorghe Asachi 79/2, of. 20, Republica Moldova.' },
+  { type: 'p', text: 'Pentru întrebări privind utilizarea cookie-urilor ne puteți contacta la:' },
+  { type: 'ul', items: ['E-mail: office@noma.md', `Telefon: ${PHONE}`] },
+
+  { type: 'h2', text: '3. Ce categorii de cookie-uri utilizăm?' },
+  { type: 'p', text: 'În funcție de scopul utilizării, cookie-urile pot fi clasificate în următoarele categorii:' },
+  { type: 'h3', text: '3.1. Cookie-uri strict necesare' },
+  { type: 'p', text: 'Aceste cookie-uri sunt necesare pentru funcționarea tehnică a site-ului și pentru furnizarea serviciilor solicitate de utilizator. Ele pot asigura:' },
+  { type: 'ul', items: ['funcționarea și securitatea site-ului;', 'memorarea preferințelor privind utilizarea cookie-urilor;', 'păstrarea limbii selectate;', 'funcționarea formularelor și a altor elemente tehnice.'] },
+  { type: 'p', text: 'Cookie-urile strict necesare nu necesită consimțământul utilizatorului, în măsura în care sunt utilizate exclusiv pentru scopurile tehnice necesare.' },
+  { type: 'h3', text: '3.2. Cookie-uri analitice și de performanță' },
+  { type: 'p', text: 'Cu acordul utilizatorului, „NOMA DESIGN” S.R.L. utilizează Google Analytics pentru a analiza modul în care vizitatorii interacționează cu site-ul.' },
+  { type: 'p', text: 'Acest instrument permite obținerea unor informații statistice privind:' },
+  { type: 'ul', items: ['numărul de vizitatori;', 'sursele din care provin vizitatorii;', 'paginile accesate;', 'durata și frecvența vizitelor;', 'interacțiunile cu elementele site-ului;', 'utilizarea formularelor și accesarea canalelor de contact.'] },
+  { type: 'p', text: 'Prin intermediul Google Analytics nu se urmărește colectarea directă a numelui, adresei de e-mail, numărului de telefon sau conținutului mesajelor transmise prin formularul de contact.' },
+  { type: 'p', text: 'Cookie-urile analitice sunt activate numai după exprimarea consimțământului prin intermediul bannerului de cookie-uri.' },
+  { type: 'h3', text: '3.3. Cookie-uri de marketing și publicitate' },
+  { type: 'p', text: 'În prezent, „NOMA DESIGN” S.R.L. nu utilizează cookie-uri de marketing sau publicitate pentru profilarea utilizatorilor și afișarea reclamelor personalizate prin intermediul site-ului. În cazul introducerii unor asemenea instrumente, politica va fi actualizată, iar consimțământul utilizatorilor va fi solicitat înainte de activarea acestora.' },
+
+  { type: 'h2', text: '4. Cookie-urile utilizate de Google Analytics' },
+  { type: 'p', text: 'În cadrul instrumentului Google Analytics pot fi utilizate următoarele cookie-uri:' },
+  {
+    type: 'table',
+    head: ['Denumire', 'Scop', 'Durată indicată'],
+    rows: [
+      ['_ga', 'Distingerea utilizatorilor în scopuri statistice', 'Până la 2 ani'],
+      ['_ga_[ID]', 'Păstrarea informațiilor privind sesiunea și măsurarea interacțiunilor', 'Până la 2 ani'],
+    ],
+  },
+  { type: 'p', text: 'Durata efectivă poate depinde de configurarea serviciului și de setările browserului utilizatorului.' },
+  { type: 'p', text: 'Google Analytics este furnizat de Google LLC și/sau de entitățile sale afiliate, în conformitate cu condițiile aplicabile serviciului. Informații suplimentare despre modul în care Google utilizează datele pot fi consultate în documentația și politica de confidențialitate Google.' },
+
+  { type: 'h2', text: '5. Cookie-uri și resurse furnizate de terți' },
+  { type: 'p', text: 'Site-ul poate utiliza servicii furnizate de terți, necesare pentru funcționarea și îmbunătățirea acestuia. Printre acestea se pot regăsi:' },
+  { type: 'ul', items: ['Vercel – furnizor de servicii de găzduire și infrastructură tehnică;', 'Google Analytics – instrument de analiză a traficului, activat numai după acordarea consimțământului;', 'Google Fonts – serviciu utilizat pentru încărcarea fonturilor site-ului.'] },
+  { type: 'p', text: 'Încărcarea unor resurse externe poate determina transmiterea anumitor informații tehnice, precum adresa IP, către furnizorii respectivi, chiar dacă acestea nu reprezintă cookie-uri. Prelucrarea datelor de către furnizorii terți este supusă și propriilor politici de confidențialitate și condiții de utilizare.' },
+
+  { type: 'h2', text: '6. Cum vă exprimați sau retrageți consimțământul?' },
+  { type: 'p', text: 'La prima accesare a site-ului, utilizatorului îi este prezentat un banner prin care poate accepta sau refuza utilizarea cookie-urilor care nu sunt strict necesare. Utilizatorul are posibilitatea:' },
+  { type: 'ul', items: ['să accepte utilizarea cookie-urilor analitice;', 'să refuze cookie-urile care nu sunt strict necesare;', 'să își modifice ulterior preferințele.'] },
+  { type: 'p', text: 'Refuzul cookie-urilor analitice nu afectează accesul la conținutul și funcționalitățile esențiale ale site-ului. Consimțământul poate fi retras sau modificat în orice moment prin accesarea opțiunii „Setări cookie”, disponibilă în subsolul site-ului. Retragerea consimțământului nu afectează legalitatea utilizării cookie-urilor înainte de momentul retragerii.' },
+
+  { type: 'h2', text: '7. Gestionarea cookie-urilor prin intermediul browserului' },
+  { type: 'p', text: 'Pe lângă instrumentul de gestionare disponibil pe site, utilizatorii pot configura browserul pentru a bloca sau șterge cookie-urile. Instrucțiunile privind gestionarea cookie-urilor pot fi consultate în secțiunea de ajutor a browserului utilizat.' },
+  { type: 'p', text: 'Dezactivarea anumitor cookie-uri poate afecta funcționarea unor componente ale site-ului.' },
+
+  { type: 'h2', text: '8. Perioada de păstrare' },
+  { type: 'p', text: 'Cookie-urile sunt păstrate pe dispozitivul utilizatorului pentru perioada stabilită de fiecare cookie sau până la ștergerea acestora de către utilizator. Informațiile statistice agregate, colectate prin intermediul serviciului Google Analytics, sunt păstrate pe serverele Google pentru o perioadă de 14 luni, după care sunt șterse automat.' },
+
+  { type: 'h2', text: '9. Dispoziții finale' },
+  { type: 'p', text: '„NOMA DESIGN” S.R.L. poate modifica prezenta Politică privind cookie-urile în cazul schimbării tehnologiilor utilizate, al introducerii unor noi servicii sau al modificării cadrului normativ aplicabil.' },
+  { type: 'p', text: 'Versiunea actualizată va fi publicată pe site-ul www.noma.md.' },
+  { type: 'p', text: 'Pentru mai multe informații despre modul în care protejăm datele cu caracter personal și despre drepturile dumneavoastră (dreptul de acces, ștergere, restricționare etc.), vă rugăm să consultați Politica de Confidențialitate publicată pe site-ul www.noma.md.' },
+
+  { type: 'p', text: 'NOMA DESIGN S.R.L.' },
+  { type: 'p', text: `office@noma.md\n${PHONE}` },
+];
+
+/* Pe /ru și /en: traducerea (legalTranslations.ts, fără verificare juridică) cu o notă că prevalează româna. */
+const TRANSLATION_NOTE: Record<'ru' | 'en', string> = {
+  ru: 'Это перевод с румынского языка. В случае расхождений приоритет имеет румынская версия документа.',
+  en: 'This is a translation from Romanian. If there is any difference, the Romanian version of the document prevails.',
+};
+
+const withNote = (lang: 'ru' | 'en', body: LegalBlock[]): LegalBlock[] => [{ type: 'note', text: TRANSLATION_NOTE[lang] }, ...body];
 
 const PRIVACY_RO: LegalPageContent = {
   title: 'Politica de confidențialitate',
   seoTitle: 'Politica de confidențialitate | NOMA Design',
   seoDescription:
-    'Ce date personale primește NOMA Design prin formulare, cum le folosește, ce cookie-uri are site-ul și cum îți poți exercita drepturile.',
-  updatedIso: UPDATED_ISO,
-  updatedLabel: '13 octombrie 2026',
+    'Ce date personale prelucrează NOMA DESIGN S.R.L., în ce scopuri și pe ce temei, cât timp le păstrează și ce drepturi ai conform Legii nr. 195/2024.',
+  updatedIso: LAW_ISO,
+  updatedLabel: '17 noiembrie 2026',
   updatedPrefix: 'Ultima actualizare',
-  body: [
-    { type: 'p', text: 'Aici explicăm ce date personale primim prin site-ul noma.md, de ce le folosim și ce poți face în legătură cu ele.' },
-    { type: 'h2', text: 'Cine suntem' },
-    { type: 'p', text: `Site-ul noma.md aparține NOMA DESIGN S.R.L. (IDNO 1026023147756), cu sediul juridic în Chișinău, str. Gheorghe Asachi 79/2, of. 20, Republica Moldova. Biroul pentru clienți este pe Șos. Hîncești 104, Chișinău. Ne poți contacta prin pagina de Contact sau la telefon, la ${PHONE}.` },
-    { type: 'h2', text: 'Ce date primim' },
-    { type: 'p', text: 'Primim doar datele pe care ni le trimiți tu prin formularul de contact:' },
-    { type: 'ul', items: ['numele tău', 'adresa de email', 'numărul de telefon', 'mesajul scris de tine', 'pachetul sau cursul ales, dacă ai ales unul', 'pozele pe care le atașezi, dacă atașezi'] },
-    { type: 'p', text: 'Dacă ne scrii pe WhatsApp, Viber sau Telegram, aplicația respectivă ne arată numele și numărul tău, iar conversația urmează regulile aplicației.' },
-    { type: 'h2', text: 'De ce folosim datele' },
-    { type: 'p', text: 'Folosim datele ca să-ți răspundem: pentru o consultație, o ofertă de design sau înscrierea la un curs. Nu le folosim pentru alte scopuri fără acordul tău.' },
-    { type: 'h2', text: 'Acordul tău' },
-    { type: 'p', text: 'Formularul se trimite doar după ce bifezi acordul cu această politică. Îți poți retrage acordul oricând, scriindu-ne.' },
-    { type: 'h2', text: 'Cine primește datele' },
-    { type: 'p', text: 'Datele trimise prin formular sunt folosite de echipa NOMA ca să-ți răspundă. Site-ul este găzduit de Vercel, iar pentru livrarea mesajelor folosim servicii de infrastructură ale unor furnizori externi. Nu vindem datele tale.' },
-    { type: 'h2', text: 'Cookie-uri și fișiere din browser' },
-    ...COOKIES_RO,
-    { type: 'p', text: 'Fonturile paginii se încarcă de la Google Fonts, deci serverele Google primesc adresa ta IP când deschizi site-ul, ca la orice resursă încărcată din exterior. Serverul de găzduire poate păstra și jurnale tehnice (adresa IP, ora, pagina cerută), necesare pentru securitate și funcționare.' },
-    { type: 'h2', text: 'Cât păstrăm datele' },
-    { type: 'p', text: 'Păstrăm datele cât este necesar ca să-ți răspundem și să ducem colaborarea la capăt.' },
-    { type: 'h2', text: 'Drepturile tale' },
-    { type: 'p', text: 'Poți cere oricând să afli ce date avem despre tine, să le corectăm sau să le ștergem. Scrie-ne prin pagina de Contact sau sună-ne. Te poți adresa și autorității pentru protecția datelor personale din Republica Moldova.' },
-    { type: 'h2', text: 'Modificări' },
-    { type: 'p', text: 'Dacă această politică se schimbă, actualizăm pagina și data de la început.' },
-    { type: 'note', text: 'Pagina urmează să fie completată cu durata exactă de păstrare a datelor.' },
-  ],
+  body: PRIVACY_BODY_RO,
 };
 
 const PRIVACY_RU: LegalPageContent = {
   title: 'Политика конфиденциальности',
   seoTitle: 'Политика конфиденциальности | NOMA Design',
   seoDescription:
-    'Какие персональные данные получает NOMA Design через формы, как их использует, какие файлы cookie есть на сайте и как реализовать свои права.',
-  updatedIso: UPDATED_ISO,
-  updatedLabel: '13 октября 2026',
+    'Какие персональные данные обрабатывает NOMA DESIGN S.R.L., для чего, на каком основании, как долго хранит и какие права вы имеете по Закону № 195/2024.',
+  updatedIso: LAW_ISO,
+  updatedLabel: '17 ноября 2026',
   updatedPrefix: 'Последнее обновление',
-  body: [
-    { type: 'p', text: 'Здесь мы объясняем, какие персональные данные получаем через сайт noma.md, зачем их используем и что вы можете с ними делать.' },
-    { type: 'h2', text: 'Кто мы' },
-    { type: 'p', text: `Сайт noma.md принадлежит NOMA DESIGN S.R.L. (IDNO 1026023147756), юридический адрес: Кишинёв, ул. Георге Асаки 79/2, оф. 20, Республика Молдова. Офис для клиентов: Кишинёв, шос. Хынчешть 104. Связаться с нами можно через страницу «Контакт» или по телефону ${PHONE}.` },
-    { type: 'h2', text: 'Какие данные мы получаем' },
-    { type: 'p', text: 'Мы получаем только те данные, которые вы сами отправляете через форму обратной связи:' },
-    { type: 'ul', items: ['ваше имя', 'адрес электронной почты', 'номер телефона', 'ваше сообщение', 'выбранный пакет или курс, если вы его выбрали', 'фотографии, если вы их прикрепили'] },
-    { type: 'p', text: 'Если вы пишете нам в WhatsApp, Viber или Telegram, соответствующее приложение показывает нам ваше имя и номер, а переписка подчиняется правилам этого приложения.' },
-    { type: 'h2', text: 'Зачем мы используем данные' },
-    { type: 'p', text: 'Мы используем данные, чтобы ответить вам: для консультации, предложения по дизайну или записи на курс. Мы не используем их для других целей без вашего согласия.' },
-    { type: 'h2', text: 'Ваше согласие' },
-    { type: 'p', text: 'Форма отправляется только после того, как вы отметите согласие с этой политикой. Вы можете отозвать согласие в любой момент, написав нам.' },
-    { type: 'h2', text: 'Кто получает данные' },
-    { type: 'p', text: 'Данные, отправленные через форму, использует команда NOMA, чтобы ответить вам. Сайт размещён на Vercel, а для доставки сообщений мы пользуемся инфраструктурными сервисами внешних поставщиков. Мы не продаём ваши данные.' },
-    { type: 'h2', text: 'Файлы cookie и данные в браузере' },
-    ...COOKIES_RU,
-    { type: 'p', text: 'Шрифты страницы загружаются с Google Fonts, поэтому серверы Google получают ваш IP-адрес при открытии сайта, как и при любом ресурсе, загружаемом извне. Сервер хостинга также может хранить технические журналы (IP-адрес, время, запрошенная страница), необходимые для безопасности и работы сайта.' },
-    { type: 'h2', text: 'Как долго мы храним данные' },
-    { type: 'p', text: 'Мы храним данные столько, сколько нужно, чтобы ответить вам и довести сотрудничество до конца.' },
-    { type: 'h2', text: 'Ваши права' },
-    { type: 'p', text: 'Вы можете в любой момент узнать, какие данные о вас у нас есть, попросить исправить или удалить их. Напишите нам через страницу «Контакт» или позвоните. Вы также можете обратиться в орган по защите персональных данных Республики Молдова.' },
-    { type: 'h2', text: 'Изменения' },
-    { type: 'p', text: 'Если эта политика изменится, мы обновим страницу и дату в начале.' },
-    { type: 'note', text: 'Страница будет дополнена точным сроком хранения данных.' },
-  ],
+  body: withNote('ru', PRIVACY_BODY_RU),
 };
 
 const PRIVACY_EN: LegalPageContent = {
   title: 'Privacy policy',
   seoTitle: 'Privacy policy | NOMA Design',
   seoDescription:
-    'What personal data NOMA Design receives through its forms, how it is used, which cookies the site has and how you can exercise your rights.',
-  updatedIso: UPDATED_ISO,
-  updatedLabel: 'October 13, 2026',
+    'What personal data NOMA DESIGN S.R.L. processes, for what purposes and on what basis, how long it keeps it and what rights you have under Law no. 195/2024.',
+  updatedIso: LAW_ISO,
+  updatedLabel: 'November 17, 2026',
   updatedPrefix: 'Last updated',
-  body: [
-    { type: 'p', text: 'This page explains what personal data we receive through noma.md, why we use it and what you can do about it.' },
-    { type: 'h2', text: 'Who we are' },
-    { type: 'p', text: `The noma.md website belongs to NOMA DESIGN S.R.L. (IDNO 1026023147756), registered office: 79/2 Gheorghe Asachi St., office 20, Chisinau, Republic of Moldova. Our client office is at 104 Hîncești Highway, Chisinau. You can reach us through the Contact page or by phone at ${PHONE}.` },
-    { type: 'h2', text: 'What data we receive' },
-    { type: 'p', text: 'We only receive the data you send us yourself through the contact form:' },
-    { type: 'ul', items: ['your name', 'your email address', 'your phone number', 'your message', 'the package or course you chose, if you chose one', 'photos you attach, if you attach any'] },
-    { type: 'p', text: "If you write to us on WhatsApp, Viber or Telegram, that app shows us your name and number, and the conversation follows the app's own rules." },
-    { type: 'h2', text: 'Why we use the data' },
-    { type: 'p', text: 'We use the data to reply to you: for a consultation, a design offer or a course enrollment. We do not use it for other purposes without your consent.' },
-    { type: 'h2', text: 'Your consent' },
-    { type: 'p', text: 'The form can only be sent after you tick the consent to this policy. You can withdraw your consent at any time by writing to us.' },
-    { type: 'h2', text: 'Who receives the data' },
-    { type: 'p', text: 'Data sent through the form is used by the NOMA team to reply to you. The site is hosted on Vercel, and we use infrastructure services from external providers to deliver messages. We do not sell your data.' },
-    { type: 'h2', text: 'Cookies and browser storage' },
-    ...COOKIES_EN,
-    { type: 'p', text: 'The page fonts are loaded from Google Fonts, so Google servers receive your IP address when you open the site, as with any resource loaded from outside. The hosting server may also keep technical logs (IP address, time, requested page) needed for security and operation.' },
-    { type: 'h2', text: 'How long we keep the data' },
-    { type: 'p', text: 'We keep the data for as long as needed to reply to you and see the collaboration through.' },
-    { type: 'h2', text: 'Your rights' },
-    { type: 'p', text: 'You can ask at any time what data we hold about you, and ask us to correct or delete it. Write to us through the Contact page or call us. You can also contact the personal data protection authority of the Republic of Moldova.' },
-    { type: 'h2', text: 'Changes' },
-    { type: 'p', text: 'If this policy changes, we update the page and the date at the top.' },
-    { type: 'note', text: 'This page will be completed with the exact data retention period.' },
-  ],
+  body: withNote('en', PRIVACY_BODY_EN),
 };
 
-/* ───────────────────────── TERMS ───────────────────────── */
+const COOKIES_RO: LegalPageContent = {
+  title: 'Politica privind cookie-urile',
+  seoTitle: 'Politica privind cookie-urile | NOMA Design',
+  seoDescription:
+    'Ce cookie-uri folosește site-ul noma.md, în ce scop, cât timp rămân în browser și cum îți dai sau îți retragi acordul pentru cele analitice.',
+  updatedIso: LAW_ISO,
+  updatedLabel: '17 noiembrie 2026',
+  updatedPrefix: 'Ultima actualizare',
+  body: COOKIES_BODY_RO,
+};
+
+const COOKIES_RU: LegalPageContent = {
+  title: 'Политика использования cookie',
+  seoTitle: 'Политика использования cookie | NOMA Design',
+  seoDescription:
+    'Какие файлы cookie использует сайт noma.md, для чего, как долго они хранятся в браузере и как дать или отозвать согласие на аналитические cookie.',
+  updatedIso: LAW_ISO,
+  updatedLabel: '17 ноября 2026',
+  updatedPrefix: 'Последнее обновление',
+  body: withNote('ru', COOKIES_BODY_RU),
+};
+
+const COOKIES_EN: LegalPageContent = {
+  title: 'Cookie policy',
+  seoTitle: 'Cookie policy | NOMA Design',
+  seoDescription:
+    'Which cookies the noma.md site uses, for what purpose, how long they stay in your browser and how you give or withdraw consent for analytics cookies.',
+  updatedIso: LAW_ISO,
+  updatedLabel: 'November 17, 2026',
+  updatedPrefix: 'Last updated',
+  body: withNote('en', COOKIES_BODY_EN),
+};
+
+/* ───────────────────────── TERMS (2026-11-17: structură și ton ca ale textelor avocatului) ─────────────────────────
+   Faptele (pachete, prețuri, curs, renovare) sunt cele publicate pe site. Clauzele „de cadru” (caracter informativ,
+   proprietate intelectuală, utilizare, limitarea răspunderii, legea aplicabilă, modificare) sunt redactări standard,
+   scrise în vocea avocatului, DAR NEAPROBATE de el: de arătat avocatului înainte de a le considera definitive
+   (în special §5, §9 și §11). Nu am inventat termene de execuție, condiții de plată sau de anulare/rambursare:
+   textul trimite la contractul scris, unde se stabilesc. */
+
+const TERMS_BODY_RO: LegalBlock[] = [
+  { type: 'p', text: '„NOMA DESIGN” S.R.L.' },
+
+  { type: 'h2', text: '1. Informații generale' },
+  { type: 'p', text: 'Prezenții Termeni și condiții reglementează accesarea și utilizarea site-ului www.noma.md, precum și informațiile publicate pe acesta cu privire la serviciile prestate de „NOMA DESIGN” S.R.L.' },
+  { type: 'p', text: '„NOMA DESIGN” S.R.L. (în continuare „NOMA”), IDNO 1026023147756, cu sediul juridic în mun. Chișinău, str. Gheorghe Asachi 79/2, of. 20, Republica Moldova, administrează site-ul www.noma.md. Ne puteți contacta la:' },
+  { type: 'ul', items: ['E-mail: office@noma.md', `Telefon: ${PHONE}`, 'Sediul juridic: mun. Chișinău, str. Gheorghe Asachi 79/2, of. 20;', 'Biroul pentru clienți: mun. Chișinău, Șos. Hîncești 104.'] },
+  { type: 'p', text: 'Prin accesarea și utilizarea site-ului, utilizatorul confirmă că a luat cunoștință de prezenții Termeni și condiții. Dacă nu sunteți de acord cu aceștia, vă rugăm să nu utilizați site-ul.' },
+
+  { type: 'h2', text: '2. Serviciile prezentate pe site' },
+  { type: 'p', text: 'Pe site sunt prezentate următoarele servicii:' },
+  { type: 'ul', items: ['design interior;', 'design exterior;', 'renovare la cheie;', 'cursul avansat de design interior.'] },
+  { type: 'p', text: 'Informațiile despre servicii, prețuri și condiții sunt cele afișate, la data accesării, pe paginile „Servicii” și „Renovare” și pe pagina cursului.' },
+
+  { type: 'h2', text: '3. Design interior: pachete și prețuri' },
+  { type: 'p', text: 'Prețurile sunt exprimate în euro, pe metru pătrat (€/m²). Pachetele diferă prin nivelul de detaliu tehnic și de supraveghere.' },
+  { type: 'h3', text: 'a) Pachetul NOMA Basic: 17 €/m²' },
+  { type: 'ul', items: ['o vizită inițială pe șantier;', 'plan releveu;', 'un plan de amplasare a mobilierului;', 'plan final de compartimentare;', 'o variantă de randări 3D, fără modificări ulterioare.'] },
+  { type: 'h3', text: 'b) Pachetul NOMA Tehnic: 28 €/m²' },
+  { type: 'ul', items: ['album tehnic;', '2 variante de amplasare a mobilierului;', 'randări 3D, cu câte o modificare pe cameră;', 'consultanță post-proiect.'] },
+  { type: 'h3', text: 'c) Pachetul NOMA Signature: 37 €/m²' },
+  { type: 'ul', items: ['compartimentări interioare ale mobilierului;', 'supraveghere pe șantier;', 'consultanță post-proiect;', '5 vizite în magazine partenere (pardoseală, corpuri de iluminat, mobilier la comandă, tare și moale, obiecte sanitare).'] },
+  { type: 'p', text: 'Pentru design exterior nu este afișat un preț. Oferta se stabilește individual, în funcție de caracteristicile proiectului. Pentru o ofertă, ne puteți contacta prin butonul „Programează o consultație” de pe pagina „Servicii” sau prin pagina „Contact”.' },
+
+  { type: 'h2', text: '4. Renovarea la cheie' },
+  { type: 'p', text: 'Serviciul de renovare la cheie constă în coordonarea întregului proces de renovare și amenajare, în conformitate cu proiectul de design aprobat de client. Potrivit informațiilor publicate pe site, serviciul poate include:' },
+  { type: 'ul', items: ['executarea lucrărilor de instalații tehnice, de construcții și de finisaje de către echipa NOMA;', 'supravegherea tehnică a șantierului și verificarea conformității execuției cu proiectul;', 'proiectarea tehnică, producerea și montajul mobilierului la comandă, precum și coordonarea comenzii mobilierului moale;', 'achiziționarea, recepția și livrarea materialelor de finisaj și de instalații, a echipamentelor și a accesoriilor necesare.'] },
+  { type: 'p', text: 'Obiectul, etapele, termenele de execuție, prețul și modalitatea de plată se stabilesc în contractul încheiat cu clientul, în baza proiectului aprobat.' },
+
+  { type: 'h2', text: '5. Caracterul informativ al informațiilor publicate' },
+  { type: 'p', text: 'Informațiile publicate pe site au caracter informativ și nu constituie ofertă publică. Raporturile dintre NOMA și client se nasc numai prin contractul încheiat în formă scrisă, în care se stabilesc obiectul, prețul, termenele și condițiile de plată.' },
+  { type: 'p', text: 'Solicitarea transmisă prin formularul de contact sau prin celelalte canale de comunicare nu obligă niciuna dintre părți la încheierea contractului. NOMA poate actualiza prețurile, pachetele și condițiile publicate; modificările nu afectează contractele deja încheiate.' },
+
+  { type: 'h2', text: '6. Cursul avansat de design interior' },
+  { type: 'p', text: 'Informațiile de mai jos sunt cele afișate pe pagina cursului, pentru seria care începe la 1 februarie 2027:' },
+  { type: 'ul', items: ['Durata: 4 luni, de la 1 februarie 2027 până la 11 iunie 2027;', 'Lecții live: luni și vineri, între orele 17:30 și 19:30;', 'Prețul: 1500 €, care poate fi achitat în 2 sau mai multe tranșe;', 'Rezervarea locului: avans de 200 €, inclus în prețul cursului, nu o sumă adițională;', 'Numărul de locuri este limitat.'] },
+  { type: 'p', text: 'Înscrierea se desfășoară astfel: NOMA și solicitantul discută detaliile cursului și modalitatea de plată; solicitantul achită avansul de 200 € și este înregistrat la curs; ulterior, părțile semnează contractul.' },
+  { type: 'p', text: 'Pentru fiecare lecție, participanții primesc pe Telegram linkul de conectare la lecția live, desfășurată pe platforma Zoom. Înregistrarea lecției este transmisă participanților imediat după încheierea acesteia. Materialele cursului sunt organizate în grupul de Telegram al cursului.' },
+  { type: 'p', text: 'La ultima întâlnire, participanții primesc certificatul de absolvire, împreună cu feedback individual.' },
+  { type: 'link', text: 'Pagina cursului, cu programa și formatul', path: '/curs', plain: true },
+
+  { type: 'h2', text: '7. Proprietatea intelectuală' },
+  { type: 'p', text: 'Textele, fotografiile, randările și celelalte materiale publicate pe site prezintă proiectele NOMA și sunt protejate de legislația privind dreptul de autor și drepturile conexe.' },
+  { type: 'p', text: 'Reproducerea, copierea, distribuirea sau utilizarea acestor materiale în alt scop decât consultarea personală este permisă numai cu acordul scris prealabil al NOMA, pe care îl puteți solicita la datele de contact de mai sus.' },
+
+  { type: 'h2', text: '8. Utilizarea site-ului' },
+  { type: 'p', text: 'Utilizatorul se obligă să folosească site-ul în conformitate cu legislația aplicabilă și cu prezenții Termeni și condiții. Este interzis:' },
+  { type: 'ul', items: ['utilizarea site-ului în scopuri ilegale sau care pot prejudicia NOMA ori terți;', 'accesarea neautorizată a sistemelor site-ului sau orice încercare de a-i afecta funcționarea;', 'transmiterea, prin formularele de contact, a unor informații false, a datelor altor persoane fără drept sau a unor conținuturi ilicite.'] },
+
+  { type: 'h2', text: '9. Limitarea răspunderii' },
+  { type: 'p', text: 'NOMA depune diligențele necesare pentru ca informațiile publicate pe site să fie corecte și actualizate, însă nu garantează absența oricăror erori sau omisiuni.' },
+  { type: 'p', text: 'Site-ul poate conține trimiteri către site-uri și platforme ale unor terți (rețele sociale, aplicații de mesagerie, hărți). NOMA nu controlează conținutul și politicile acestora și nu răspunde pentru ele. NOMA nu răspunde nici pentru întreruperile temporare ale site-ului cauzate de motive tehnice independente de voința sa.' },
+
+  { type: 'h2', text: '10. Protecția datelor cu caracter personal și cookie-urile' },
+  { type: 'p', text: 'Prelucrarea datelor cu caracter personal se realizează în conformitate cu Politica de confidențialitate, iar utilizarea cookie-urilor în conformitate cu Politica privind cookie-urile, ambele publicate pe site-ul www.noma.md.' },
+
+  { type: 'h2', text: '11. Legea aplicabilă și soluționarea litigiilor' },
+  { type: 'p', text: 'Prezenții Termeni și condiții sunt guvernați de legislația Republicii Moldova. Eventualele neînțelegeri se soluționează pe cale amiabilă, iar în lipsa unui acord, de către instanțele judecătorești competente din Republica Moldova.' },
+
+  { type: 'h2', text: '12. Modificarea termenilor' },
+  { type: 'p', text: 'NOMA își rezervă dreptul de a actualiza prezenții Termeni și condiții atunci când intervin modificări ale serviciilor, ale site-ului sau ale legislației aplicabile. Versiunea actualizată va fi publicată pe site-ul www.noma.md, împreună cu data ultimei modificări.' },
+
+  { type: 'p', text: '„NOMA DESIGN” S.R.L.' },
+  { type: 'p', text: `office@noma.md\n${PHONE}` },
+];
+
+const TERMS_BODY_RU: LegalBlock[] = [
+  { type: 'p', text: '«NOMA DESIGN» S.R.L.' },
+
+  { type: 'h2', text: '1. Общая информация' },
+  { type: 'p', text: 'Настоящие Условия использования регулируют доступ к сайту www.noma.md и его использование, а также информацию, опубликованную на нём об услугах, оказываемых «NOMA DESIGN» S.R.L.' },
+  { type: 'p', text: '«NOMA DESIGN» S.R.L. (далее «NOMA»), IDNO 1026023147756, юридический адрес: мун. Кишинэу, ул. Георге Асаки 79/2, оф. 20, Республика Молдова, администрирует сайт www.noma.md. Вы можете связаться с нами:' },
+  { type: 'ul', items: ['E-mail: office@noma.md', `Телефон: ${PHONE}`, 'Юридический адрес: мун. Кишинэу, ул. Георге Асаки 79/2, оф. 20;', 'Офис для клиентов: мун. Кишинэу, шос. Хынчешть 104.'] },
+  { type: 'p', text: 'Заходя на сайт и пользуясь им, пользователь подтверждает, что ознакомился с настоящими Условиями использования. Если вы с ними не согласны, просим не пользоваться сайтом.' },
+
+  { type: 'h2', text: '2. Услуги, представленные на сайте' },
+  { type: 'p', text: 'На сайте представлены следующие услуги:' },
+  { type: 'ul', items: ['дизайн интерьера;', 'дизайн экстерьера;', 'ремонт под ключ;', 'продвинутый курс дизайна интерьера.'] },
+  { type: 'p', text: 'Информация об услугах, ценах и условиях соответствует данным, размещённым на страницах «Услуги» и «Ремонт» и на странице курса на момент посещения.' },
+
+  { type: 'h2', text: '3. Дизайн интерьера: пакеты и цены' },
+  { type: 'p', text: 'Цены указаны в евро за квадратный метр (€/м²). Пакеты различаются уровнем технической детализации и надзора.' },
+  { type: 'h3', text: 'a) Пакет NOMA Basic: 17 €/м²' },
+  { type: 'ul', items: ['первичный выезд на объект;', 'план обмеров;', 'один план расстановки мебели;', 'финальный план перегородок;', 'один вариант 3D-визуализаций без последующих изменений.'] },
+  { type: 'h3', text: 'b) Пакет NOMA Tehnic: 28 €/м²' },
+  { type: 'ul', items: ['технический альбом;', '2 варианта расстановки мебели;', '3D-визуализации с одной правкой на комнату;', 'консультация после проекта.'] },
+  { type: 'h3', text: 'c) Пакет NOMA Signature: 37 €/м²' },
+  { type: 'ul', items: ['внутренние отделения мебели;', 'надзор на объекте;', 'консультация после проекта;', '5 визитов в партнёрские магазины (напольное покрытие, осветительные приборы, мебель на заказ, корпусная и мягкая, сантехника).'] },
+  { type: 'p', text: 'Для дизайна экстерьера цена не указана. Предложение определяется индивидуально, в зависимости от характеристик проекта. Чтобы получить предложение, свяжитесь с нами через кнопку «Записаться на консультацию» на странице «Услуги» или через страницу «Контакт».' },
+
+  { type: 'h2', text: '4. Ремонт под ключ' },
+  { type: 'p', text: 'Услуга ремонта под ключ состоит в координации всего процесса ремонта и обустройства в соответствии с дизайн-проектом, утверждённым клиентом. Согласно информации, опубликованной на сайте, услуга может включать:' },
+  { type: 'ul', items: ['выполнение инженерных, строительных и отделочных работ силами команды NOMA;', 'технический надзор за объектом и проверку соответствия выполнения проекту;', 'техническое проектирование, изготовление и монтаж мебели на заказ, а также координацию заказа мягкой мебели;', 'закупку, приёмку и доставку отделочных и инженерных материалов, оборудования и необходимых аксессуаров.'] },
+  { type: 'p', text: 'Предмет, этапы, сроки выполнения, цена и порядок оплаты определяются в договоре, заключённом с клиентом, на основании утверждённого проекта.' },
+
+  { type: 'h2', text: '5. Информационный характер опубликованных сведений' },
+  { type: 'p', text: 'Информация, опубликованная на сайте, носит информационный характер и не является публичной офертой. Отношения между NOMA и клиентом возникают только на основании договора, заключённого в письменной форме, в котором определяются предмет, цена, сроки и условия оплаты.' },
+  { type: 'p', text: 'Запрос, направленный через форму обратной связи или иные каналы связи, не обязывает ни одну из сторон заключить договор. NOMA может обновлять опубликованные цены, пакеты и условия; изменения не затрагивают уже заключённые договоры.' },
+
+  { type: 'h2', text: '6. Продвинутый курс дизайна интерьера' },
+  { type: 'p', text: 'Информация ниже соответствует данным на странице курса для потока, который начинается 1 февраля 2027 года:' },
+  { type: 'ul', items: ['Длительность: 4 месяца, с 1 февраля 2027 года по 11 июня 2027 года;', 'Живые занятия: по понедельникам и пятницам, с 17:30 до 19:30;', 'Стоимость: 1500 €, можно оплатить в 2 или более платежа;', 'Бронирование места: аванс 200 €, входящий в стоимость курса, а не дополнительная сумма;', 'Количество мест ограничено.'] },
+  { type: 'p', text: 'Запись проходит следующим образом: NOMA и заявитель обсуждают детали курса и порядок оплаты; заявитель вносит аванс 200 € и регистрируется на курс; затем стороны подписывают договор.' },
+  { type: 'p', text: 'На каждое занятие участники получают в Telegram ссылку для подключения к живому уроку на платформе Zoom. Запись урока направляется участникам сразу после его окончания. Материалы курса собраны в Telegram-группе курса.' },
+  { type: 'p', text: 'На последней встрече участники получают сертификат об окончании курса с индивидуальной обратной связью.' },
+  { type: 'link', text: 'Страница курса (на румынском): программа и формат', path: '/curs', plain: true },
+
+  { type: 'h2', text: '7. Интеллектуальная собственность' },
+  { type: 'p', text: 'Тексты, фотографии, визуализации и другие материалы, опубликованные на сайте, представляют проекты NOMA и защищены законодательством об авторском праве и смежных правах.' },
+  { type: 'p', text: 'Воспроизведение, копирование, распространение или использование этих материалов в целях, отличных от личного ознакомления, допускается только с предварительного письменного согласия NOMA, которое вы можете запросить по указанным выше контактным данным.' },
+
+  { type: 'h2', text: '8. Использование сайта' },
+  { type: 'p', text: 'Пользователь обязуется использовать сайт в соответствии с применимым законодательством и настоящими Условиями использования. Запрещается:' },
+  { type: 'ul', items: ['использовать сайт в незаконных целях или способом, который может причинить ущерб NOMA или третьим лицам;', 'несанкционированно обращаться к системам сайта или пытаться нарушить его работу;', 'передавать через формы обратной связи ложную информацию, данные других лиц без права на это или противоправный контент.'] },
+
+  { type: 'h2', text: '9. Ограничение ответственности' },
+  { type: 'p', text: 'NOMA прилагает необходимые усилия, чтобы информация на сайте была точной и актуальной, но не гарантирует отсутствия каких-либо ошибок или пропусков.' },
+  { type: 'p', text: 'Сайт может содержать ссылки на сайты и платформы третьих лиц (социальные сети, мессенджеры, карты). NOMA не контролирует их содержание и политики и не отвечает за них. NOMA также не отвечает за временные перебои в работе сайта, вызванные техническими причинами, не зависящими от её воли.' },
+
+  { type: 'h2', text: '10. Защита персональных данных и файлы cookie' },
+  { type: 'p', text: 'Обработка персональных данных осуществляется в соответствии с Политикой конфиденциальности, а использование файлов cookie в соответствии с Политикой использования cookie, обе опубликованы на сайте www.noma.md.' },
+
+  { type: 'h2', text: '11. Применимое право и разрешение споров' },
+  { type: 'p', text: 'Настоящие Условия использования регулируются законодательством Республики Молдова. Возможные разногласия разрешаются путём переговоров, а при отсутствии согласия компетентными судами Республики Молдова.' },
+
+  { type: 'h2', text: '12. Изменение условий' },
+  { type: 'p', text: 'NOMA оставляет за собой право обновлять настоящие Условия использования при изменении услуг, сайта или применимого законодательства. Обновлённая версия будет опубликована на сайте www.noma.md вместе с датой последнего изменения.' },
+
+  { type: 'p', text: '«NOMA DESIGN» S.R.L.' },
+  { type: 'p', text: `office@noma.md\n${PHONE}` },
+];
+
+const TERMS_BODY_EN: LegalBlock[] = [
+  { type: 'p', text: '“NOMA DESIGN” S.R.L.' },
+
+  { type: 'h2', text: '1. General information' },
+  { type: 'p', text: 'These Terms and Conditions govern access to and use of the website www.noma.md, as well as the information published on it about the services provided by “NOMA DESIGN” S.R.L.' },
+  { type: 'p', text: '“NOMA DESIGN” S.R.L. (hereinafter “NOMA”), IDNO 1026023147756, with its registered office in Chisinau, 79/2 Gheorghe Asachi St., office 20, Republic of Moldova, runs the website www.noma.md. You can contact us at:' },
+  { type: 'ul', items: ['E-mail: office@noma.md', `Phone: ${PHONE}`, 'Registered office: Chisinau, 79/2 Gheorghe Asachi St., office 20;', 'Client office: Chisinau, 104 Hîncești Highway.'] },
+  { type: 'p', text: 'By accessing and using the website, the user confirms that they have read these Terms and Conditions. If you do not agree with them, please do not use the website.' },
+
+  { type: 'h2', text: '2. Services presented on the website' },
+  { type: 'p', text: 'The following services are presented on the website:' },
+  { type: 'ul', items: ['interior design;', 'exterior design;', 'turnkey renovation;', 'the advanced interior design course.'] },
+  { type: 'p', text: 'The information about services, prices and conditions is the information shown, at the time you visit, on the “Services” and “Renovation” pages and on the course page.' },
+
+  { type: 'h2', text: '3. Interior design: packages and prices' },
+  { type: 'p', text: 'Prices are expressed in euro, per square meter (€/m²). The packages differ in the level of technical detail and supervision.' },
+  { type: 'h3', text: 'a) NOMA Basic package: €17/m²' },
+  { type: 'ul', items: ['an initial site visit;', 'survey plan;', 'one furniture layout plan;', 'final partition plan;', 'one version of 3D renders, without later modifications.'] },
+  { type: 'h3', text: 'b) NOMA Tehnic package: €28/m²' },
+  { type: 'ul', items: ['technical album;', '2 furniture layout variants;', '3D renders, with one revision per room;', 'post-project consultancy.'] },
+  { type: 'h3', text: 'c) NOMA Signature package: €37/m²' },
+  { type: 'ul', items: ['interior furniture compartments;', 'site supervision;', 'post-project consultancy;', '5 visits to partner stores (flooring, lighting fixtures, custom hard and soft furniture, sanitary fixtures).'] },
+  { type: 'p', text: 'No price is shown for exterior design. The offer is set individually, depending on the characteristics of the project. For an offer, you can contact us through the “Book a consultation” button on the “Services” page or through the “Contact” page.' },
+
+  { type: 'h2', text: '4. Turnkey renovation' },
+  { type: 'p', text: 'The turnkey renovation service consists of coordinating the whole renovation and fit-out process, in line with the design project approved by the client. According to the information published on the website, the service may include:' },
+  { type: 'ul', items: ['carrying out technical installations, construction and finishing works by the NOMA team;', 'technical supervision of the site and checking that the execution matches the project;', 'technical design, production and installation of custom furniture, and coordinating the order of soft furniture;', 'purchasing, receiving and delivering finishing and installation materials, equipment and the necessary accessories.'] },
+  { type: 'p', text: 'The subject matter, stages, execution deadlines, price and payment method are set in the contract concluded with the client, based on the approved project.' },
+
+  { type: 'h2', text: '5. Informative nature of the published information' },
+  { type: 'p', text: 'The information published on the website is informative and does not constitute a public offer. The relationship between NOMA and the client arises only through the contract concluded in writing, which sets the subject matter, the price, the deadlines and the payment terms.' },
+  { type: 'p', text: 'A request sent through the contact form or the other communication channels does not oblige either party to conclude a contract. NOMA may update the published prices, packages and conditions; the changes do not affect contracts already concluded.' },
+
+  { type: 'h2', text: '6. The advanced interior design course' },
+  { type: 'p', text: 'The information below is the information shown on the course page, for the group starting on February 1, 2027:' },
+  { type: 'ul', items: ['Duration: 4 months, from February 1, 2027 to June 11, 2027;', 'Live lessons: Mondays and Fridays, between 17:30 and 19:30;', 'Price: €1500, payable in 2 or more installments;', 'Booking a place: a €200 advance, included in the course price, not an additional sum;', 'The number of places is limited.'] },
+  { type: 'p', text: 'Enrollment works as follows: NOMA and the applicant discuss the course details and the payment method; the applicant pays the €200 advance and is registered for the course; afterwards, the parties sign the contract.' },
+  { type: 'p', text: 'Before each lesson, participants receive on Telegram the link to join the live lesson held on the Zoom platform. The recording of the lesson is sent to participants immediately after it ends. The course materials are organized in the course Telegram group.' },
+  { type: 'p', text: 'At the last meeting, participants receive the graduation certificate, together with individual feedback.' },
+  { type: 'link', text: 'Course page (in Romanian), with the program and format', path: '/curs', plain: true },
+
+  { type: 'h2', text: '7. Intellectual property' },
+  { type: 'p', text: 'The texts, photos, renders and other materials published on the website present NOMA’s projects and are protected by copyright and related rights legislation.' },
+  { type: 'p', text: 'Reproducing, copying, distributing or using these materials for any purpose other than personal viewing is permitted only with NOMA’s prior written consent, which you can request at the contact details above.' },
+
+  { type: 'h2', text: '8. Use of the website' },
+  { type: 'p', text: 'The user undertakes to use the website in accordance with the applicable legislation and these Terms and Conditions. It is prohibited to:' },
+  { type: 'ul', items: ['use the website for unlawful purposes or in a way that may harm NOMA or third parties;', 'access the website’s systems without authorization or attempt to affect their operation;', 'send, through the contact forms, false information, other people’s data without the right to do so, or unlawful content.'] },
+
+  { type: 'h2', text: '9. Limitation of liability' },
+  { type: 'p', text: 'NOMA takes the necessary care to keep the information on the website correct and up to date, but does not guarantee that there are no errors or omissions.' },
+  { type: 'p', text: 'The website may contain links to the websites and platforms of third parties (social networks, messaging apps, maps). NOMA does not control their content and policies and is not responsible for them. NOMA is also not responsible for temporary interruptions of the website caused by technical reasons beyond its control.' },
+
+  { type: 'h2', text: '10. Personal data protection and cookies' },
+  { type: 'p', text: 'Personal data is processed in accordance with the Privacy Policy, and cookies are used in accordance with the Cookie Policy, both published on the website www.noma.md.' },
+
+  { type: 'h2', text: '11. Governing law and dispute resolution' },
+  { type: 'p', text: 'These Terms and Conditions are governed by the legislation of the Republic of Moldova. Any disagreements are settled amicably and, failing an agreement, by the competent courts of the Republic of Moldova.' },
+
+  { type: 'h2', text: '12. Changes to the terms' },
+  { type: 'p', text: 'NOMA reserves the right to update these Terms and Conditions when changes occur in the services, the website or the applicable legislation. The updated version will be published on the website www.noma.md, together with the date of the last change.' },
+
+  { type: 'p', text: '“NOMA DESIGN” S.R.L.' },
+  { type: 'p', text: `office@noma.md\n${PHONE}` },
+];
 
 const TERMS_RO: LegalPageContent = {
   title: 'Termeni și condiții',
   seoTitle: 'Termeni și condiții | NOMA Design',
   seoDescription:
-    'Condițiile ofertelor NOMA Design: pachetele de design interior cu prețurile pe metru pătrat, consultațiile și cursul avansat de design interior.',
-  updatedIso: UPDATED_ISO,
-  updatedLabel: '13 octombrie 2026',
+    'Termenii și condițiile site-ului noma.md: serviciile NOMA DESIGN S.R.L., pachetele de design interior cu prețurile pe metru pătrat, renovarea la cheie, cursul avansat de design interior, proprietatea intelectuală și legea aplicabilă.',
+  updatedIso: LAW_ISO,
+  updatedLabel: '17 noiembrie 2026',
   updatedPrefix: 'Ultima actualizare',
-  body: [
-    { type: 'p', text: 'Aici găsești pe scurt condițiile din ofertele publicate pe site: pachetele de design interior, consultațiile și cursul. Informațiile sunt cele afișate pe pagina Servicii și pe pagina cursului.' },
-    { type: 'h2', text: 'Folosirea site-ului' },
-    { type: 'p', text: 'Textele, fotografiile și randările de pe acest site prezintă proiectele NOMA Design. Dacă vrei să le folosești în altă parte, scrie-ne mai întâi.' },
-    { type: 'h2', text: 'Design interior: pachete și prețuri' },
-    { type: 'p', text: 'Prețurile sunt în euro, pe metru pătrat (€/m²). Pachetele diferă prin nivelul de detaliu tehnic și de supraveghere.' },
-    { type: 'p', text: 'Pachetul NOMA Basic, 17 €/m²:' },
-    { type: 'ul', items: ['o vizită inițială pe șantier', 'plan releveu', 'un plan de amplasare a mobilierului', 'plan final de compartimentare', 'o variantă de randări 3D, fără modificări ulterioare'] },
-    { type: 'p', text: 'Pachetul NOMA Tehnic, 28 €/m²:' },
-    { type: 'ul', items: ['album tehnic', '2 variante de amplasare a mobilierului', 'randări 3D cu câte o modificare pe cameră', 'consultanță post-proiect'] },
-    { type: 'p', text: 'Pachetul NOMA Signature, 37 €/m²:' },
-    { type: 'ul', items: ['compartimentări interioare ale mobilierului', 'supraveghere pe șantier', 'consultanță post-proiect', '5 vizite în magazine partenere (pardoseală, corpuri de iluminat, mobilier la comandă, tare și moale, obiecte sanitare)'] },
-    { type: 'p', text: 'Pentru design exterior nu avem un preț afișat: oferta se stabilește individual, în funcție de proiect.' },
-    { type: 'p', text: 'Pentru o ofertă, folosește butonul „Solicită ofertă” de pe pagina Servicii sau scrie-ne prin pagina de Contact.' },
-    { type: 'h2', text: 'Consultații de design' },
-    { type: 'p', text: 'Consultațiile se pot face online, prin apel video, fizic la birou sau direct pe șantier, după cum ți se potrivește. Pentru programare, scrie-ne prin pagina de Contact.' },
-    { type: 'h2', text: 'Cursul avansat de design interior' },
-    { type: 'p', text: 'Informațiile sunt cele afișate pe pagina cursului, pentru seria care începe pe 1 februarie 2027:' },
-    { type: 'ul', items: ['Durată: 4 luni, de la 1 februarie 2027 până la 11 iunie 2027', 'Lecții live: luni și vineri, între 17:30 și 19:30', 'Preț: 1500 €, care se poate plăti în 2 sau mai multe tranșe', 'Rezervare: avans de 200 €, inclus în preț, nu o sumă adițională', 'Locurile sunt limitate'] },
-    { type: 'p', text: 'Cum te înscrii: discutăm detaliile cursului și plata, achiți avansul de 200 € și ești înregistrat automat la curs, apoi semnăm contractul.' },
-    { type: 'p', text: 'La fiecare lecție primești pe Telegram linkul de conectare la lecția live de pe Zoom, iar înregistrarea ți-o trimitem imediat ce se termină lecția. Materialele cursului sunt organizate în grupul de Telegram al cursului.' },
-    { type: 'p', text: 'La ultima întâlnire primești certificatul de absolvire, cu feedback individual.' },
-    { type: 'h2', text: 'Contact' },
-    { type: 'p', text: `Pentru întrebări despre aceste condiții, scrie-ne prin pagina de Contact sau sună la ${PHONE}.` },
-    { type: 'note', text: 'Pagina urmează să fie completată cu termenele de realizare, condițiile de plată și de anulare pentru serviciile de design.' },
-  ],
+  body: TERMS_BODY_RO,
 };
 
 const TERMS_RU: LegalPageContent = {
   title: 'Условия использования',
   seoTitle: 'Условия использования | NOMA Design',
   seoDescription:
-    'Условия предложений NOMA Design: пакеты дизайна интерьера с ценами за квадратный метр, консультации и продвинутый курс дизайна интерьера.',
-  updatedIso: UPDATED_ISO,
-  updatedLabel: '13 октября 2026',
+    'Условия использования сайта noma.md: услуги NOMA DESIGN S.R.L., пакеты дизайна интерьера с ценами за квадратный метр, ремонт под ключ, продвинутый курс дизайна интерьера, интеллектуальная собственность и применимое право.',
+  updatedIso: LAW_ISO,
+  updatedLabel: '17 ноября 2026',
   updatedPrefix: 'Последнее обновление',
-  body: [
-    { type: 'p', text: 'Здесь кратко изложены условия из предложений, опубликованных на сайте: пакеты дизайна интерьера, консультации и курс. Информация соответствует данным на странице «Услуги» и на странице курса.' },
-    { type: 'h2', text: 'Использование сайта' },
-    { type: 'p', text: 'Тексты, фотографии и визуализации на этом сайте представляют проекты NOMA Design. Если вы хотите использовать их где-то ещё, сначала напишите нам.' },
-    { type: 'h2', text: 'Дизайн интерьера: пакеты и цены' },
-    { type: 'p', text: 'Цены указаны в евро за квадратный метр (€/м²). Пакеты различаются уровнем технической детализации и надзора.' },
-    { type: 'p', text: 'Пакет NOMA Basic, 17 €/м²:' },
-    { type: 'ul', items: ['Первичный выезд на объект', 'План обмеров', 'Один план расстановки мебели', 'Финальный план перегородок', '3D визуализации: один вариант без изменений'] },
-    { type: 'p', text: 'Пакет NOMA Tehnic, 28 €/м²:' },
-    { type: 'ul', items: ['Технический альбом', '2 варианта расстановки мебели', '3D визуализации с одной правкой на комнату', 'Консультация после проекта'] },
-    { type: 'p', text: 'Пакет NOMA Signature, 37 €/м²:' },
-    { type: 'ul', items: ['Внутренние отделения мебели', 'Авторский надзор', 'Консультация после проекта', '5 визитов в партнёрские магазины (напольное покрытие, освещение, корпусная и мягкая мебель, сантехника)'] },
-    { type: 'p', text: 'Для дизайна экстерьера цена не указана: предложение определяется индивидуально, в зависимости от проекта.' },
-    { type: 'p', text: 'Чтобы получить предложение, нажмите кнопку «Запросить предложение» на странице «Услуги» или напишите нам через страницу «Контакт».' },
-    { type: 'h2', text: 'Консультации по дизайну' },
-    { type: 'p', text: 'Консультации проходят онлайн по видеосвязи, лично в офисе или прямо на объекте, как вам удобнее. Чтобы записаться, напишите нам через страницу «Контакт».' },
-    { type: 'h2', text: 'Продвинутый курс дизайна интерьера' },
-    { type: 'p', text: 'Информация соответствует данным на странице курса, для потока, который начинается 1 февраля 2027 года:' },
-    { type: 'ul', items: ['Длительность: 4 месяца, с 1 февраля 2027 года по 11 июня 2027 года', 'Живые занятия: по понедельникам и пятницам, с 17:30 до 19:30', 'Стоимость: 1500 €, можно оплатить в 2 или более платежа', 'Бронирование: аванс 200 €, входит в стоимость, а не является дополнительной суммой', 'Количество мест ограничено'] },
-    { type: 'p', text: 'Как записаться: мы обсуждаем детали курса и оплату, вы вносите аванс 200 € и автоматически регистрируетесь на курс, затем мы подписываем договор.' },
-    { type: 'p', text: 'На каждое занятие вы получаете в Telegram ссылку для подключения к живому уроку в Zoom, а запись урока мы присылаем сразу после его окончания. Материалы курса собраны в Telegram-группе курса.' },
-    { type: 'p', text: 'На последней встрече вы получаете сертификат об окончании с индивидуальной обратной связью.' },
-    { type: 'h2', text: 'Контакты' },
-    { type: 'p', text: `По вопросам об этих условиях напишите нам через страницу «Контакт» или позвоните по телефону ${PHONE}.` },
-    { type: 'note', text: 'Страница будет дополнена сроками выполнения, условиями оплаты и отмены для услуг дизайна.' },
-  ],
+  body: withNote('ru', TERMS_BODY_RU),
 };
 
 const TERMS_EN: LegalPageContent = {
   title: 'Terms and conditions',
   seoTitle: 'Terms and conditions | NOMA Design',
   seoDescription:
-    'The terms of NOMA Design offers: interior design packages with prices per square meter, consultations and the advanced interior design course.',
-  updatedIso: UPDATED_ISO,
-  updatedLabel: 'October 13, 2026',
+    'Terms and conditions of the noma.md website: the services of NOMA DESIGN S.R.L., interior design packages with prices per square meter, turnkey renovation, the advanced interior design course, intellectual property and governing law.',
+  updatedIso: LAW_ISO,
+  updatedLabel: 'November 17, 2026',
   updatedPrefix: 'Last updated',
-  body: [
-    { type: 'p', text: 'Here is a short summary of the terms in the offers published on the site: the interior design packages, consultations and the course. The information is the one shown on the Services page and on the course page.' },
-    { type: 'h2', text: 'Using the site' },
-    { type: 'p', text: 'The texts, photos and renders on this site present NOMA Design projects. If you want to use them elsewhere, please write to us first.' },
-    { type: 'h2', text: 'Interior design: packages and prices' },
-    { type: 'p', text: 'Prices are in euro, per square meter (€/m²). The packages differ in the level of technical detail and supervision.' },
-    { type: 'p', text: 'NOMA Basic package, €17/m²:' },
-    { type: 'ul', items: ['Initial site visit', 'Survey plan', 'One furniture layout plan', 'Final partition plan', '3D renders: one version without modifications'] },
-    { type: 'p', text: 'NOMA Tehnic package, €28/m²:' },
-    { type: 'ul', items: ['Technical album', '2 furniture layout variants', '3D renders with one revision per room', 'Post-project consultancy'] },
-    { type: 'p', text: 'NOMA Signature package, €37/m²:' },
-    { type: 'ul', items: ['Interior furniture compartments', 'Site supervision', 'Post-project consultancy', '5 visits to partner stores (flooring, lighting fixtures, custom hard and soft furniture, sanitary fixtures)'] },
-    { type: 'p', text: 'We do not show a price for exterior design: the offer is set individually, depending on the project.' },
-    { type: 'p', text: 'To get an offer, use the “Request a quote” button on the Services page or write to us through the Contact page.' },
-    { type: 'h2', text: 'Design consultations' },
-    { type: 'p', text: 'Consultations can take place online by video call, in person at the office or directly on site, whichever suits you. To book one, write to us through the Contact page.' },
-    { type: 'h2', text: 'Advanced interior design course' },
-    { type: 'p', text: 'The information is the one shown on the course page, for the group starting on February 1, 2027:' },
-    { type: 'ul', items: ['Duration: 4 months, from February 1, 2027 to June 11, 2027', 'Live lessons: Mondays and Fridays, 17:30–19:30', 'Price: €1500, payable in 2 or more installments', 'Booking: a €200 advance, included in the price, not an extra sum', 'Places are limited'] },
-    { type: 'p', text: 'How to enroll: we discuss the course details and payment, you pay the €200 advance and are registered for the course automatically, then we sign the contract.' },
-    { type: 'p', text: 'Before each lesson you receive on Telegram the link to join the live lesson on Zoom, and we send you the recording as soon as the lesson ends. The course materials are organized in the course Telegram group.' },
-    { type: 'p', text: 'At the last meeting you receive the graduation certificate, with individual feedback.' },
-    { type: 'h2', text: 'Contact' },
-    { type: 'p', text: `For questions about these terms, write to us through the Contact page or call ${PHONE}.` },
-    { type: 'note', text: 'This page will be completed with delivery times, payment terms and cancellation terms for the design services.' },
-  ],
+  body: withNote('en', TERMS_BODY_EN),
 };
 
 export const LEGAL_CONTENT: Record<LegalKind, Record<Language, LegalPageContent>> = {
   privacy: { ro: PRIVACY_RO, ru: PRIVACY_RU, en: PRIVACY_EN },
+  cookies: { ro: COOKIES_RO, ru: COOKIES_RU, en: COOKIES_EN },
+  'intrebari-frecvente': FAQ_CONTENT,
   terms: { ro: TERMS_RO, ru: TERMS_RU, en: TERMS_EN },
 };

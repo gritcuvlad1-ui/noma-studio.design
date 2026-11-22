@@ -1,0 +1,61 @@
+/* Efectul „cade frumos” al pozelor (2026-11-20, cerut: copiat de pe /work de la productionportugal.com, cardurile „feature”).
+   Valorile sunt cele din codul lor (createFeatureTimeline + getHiddenMediaState), traduse în CSS (fără GSAP, ca să nu adăugăm ~70 KB):
+   - perdea: clip-path de la o margine, 1,5 s, power4.inOut = cubic-bezier(.83, 0, .17, 1);
+   - așezare: rotație −1,5° + rotateY −6° + deplasare −4% + scale 1,06 + blur 6 px → 0, 1,75 s, curba lor „reveal” (M0,0 C.16,1 .3,1 1,1);
+   - direcția alternează (--fall-dir: −1 = din stânga, 1 = din dreapta).
+   Se aplică pe poza/clipul din interior, NU pe card: rama (box-shadow) și colțurile rotunjite ale cardului rămân fixe, iar tăierea nu taie rama.
+   Pornește prin `.is-in` pe `.fall-box` (hook: utils/useCardReveal). Stările finale: transform none + filter none, deci nicio suprafață de filtrare rămasă.
+   Telefon (≤ 991 px): ca la ei, doar apariție scurtă (opacitate + 12 px), fără rotații și blur. */
+.fall-box { --fall-dir: -1; }
+.fall-box.fall-right { --fall-dir: 1; }
+.fall-box :is(img, video) {
+  clip-path: inset(0 100% 0 0);
+  transform: translateX(calc(var(--fall-dir) * 4%)) perspective(1400px) rotate(calc(var(--fall-dir) * 1.5deg)) rotateY(calc(var(--fall-dir) * 6deg)) scale(1.06);
+  transform-origin: left center;
+  filter: blur(6px);
+  transition:
+    clip-path 1.5s cubic-bezier(0.83, 0, 0.17, 1),
+    transform 1.75s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 1.75s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.5s ease; /* clipul care rulează își păstrează apariția lui (is-playing) */
+}
+.fall-box.fall-right :is(img, video) {
+  clip-path: inset(0 0 0 100%);
+  transform-origin: right center;
+}
+.fall-box.is-in :is(img, video) {
+  clip-path: inset(0 0 0 0);
+  transform: none;
+  filter: none;
+}
+.fall-box.is-fast :is(img, video) { transition-duration: 0.75s; }
+/* Varianta „side” (2026-11-20, cerut: cum apar cele 2 clipuri din rândul „comercial” de pe /work): poza se rotește din colț (180° → 0; la cea din dreapta 180° → 360°),
+   cu perdea din aceeași parte, blur 4 px, 1,8 s, curba lor „rotate” (M0,0 C.19,1 .22,1 1,1). Doar desktop; pe telefon rămâne apariția scurtă. */
+@media (min-width: 992px) and (prefers-reduced-motion: no-preference) {
+  .fall-box.fall-side :is(img, video) {
+    clip-path: inset(0 100% 0 0);
+    transform: rotate(180deg);
+    transform-origin: top left;
+    filter: blur(4px);
+    transition: clip-path 1.8s cubic-bezier(0.19, 1, 0.22, 1), transform 1.8s cubic-bezier(0.19, 1, 0.22, 1), filter 1.8s cubic-bezier(0.19, 1, 0.22, 1), opacity 0.5s ease;
+  }
+  .fall-box.fall-side.fall-right :is(img, video) { clip-path: inset(0 0 0 100%); transform-origin: top right; }
+  .fall-box.fall-side.is-in :is(img, video) { clip-path: inset(0 0 0 0); transform: rotate(0deg); filter: none; }
+  .fall-box.fall-side.fall-right.is-in :is(img, video) { transform: rotate(360deg); }
+  .fall-box.fall-side.is-fast :is(img, video) { transition-duration: 0.9s; }
+}
+@media (max-width: 991px) {
+  .fall-box :is(img, video) {
+    clip-path: none;
+    transform: translateY(12px);
+    filter: none;
+    transition: transform 0.55s ease-out, opacity 0.55s ease-out;
+  }
+  .fall-box img { opacity: 0; }
+  .fall-box.is-in :is(img, video) { transform: none; }
+  .fall-box.is-in img { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fall-box :is(img, video) { clip-path: none; transform: none; filter: none; transition: none; }
+  .fall-box img { opacity: 1; }
+}

@@ -9,9 +9,11 @@ interface ImageSliderProps {
   interval?: number;
   /** `sizes` pt. selecția variantei — cât din lățimea ecranului ocupă slider-ul */
   sizes?: string;
+  /** prioritatea primei poze: 'high' = primul ecran (LCP), 'low' = cardurile de mai jos, cerute imediat dar după primele */
+  priority?: 'high' | 'low' | 'auto';
 }
 
-const ImageSlider = ({ images, autoPlay = true, interval = 4000, sizes = '100vw' }: ImageSliderProps) => {
+const ImageSlider = ({ images, autoPlay = true, interval = 4000, sizes = '100vw', priority = 'auto' }: ImageSliderProps) => {
   const [currentIndex, setCurrentIndex] = useState(0);
 
   useEffect(() => {
@@ -46,6 +48,7 @@ const ImageSlider = ({ images, autoPlay = true, interval = 4000, sizes = '100vw'
                loc de unde mai putea veni o întârziere vizibilă la deschiderea
                paginii; restul rămân lazy, se încarcă la rotația slider-ului */
             loading={index === 0 ? 'eager' : 'lazy'}
+            {...(index === 0 && priority !== 'auto' ? ({ fetchpriority: priority } as object) : {})}
             decoding="async"
           />
         ))}

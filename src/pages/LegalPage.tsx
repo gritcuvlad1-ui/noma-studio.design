@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Head as Helmet } from 'vite-react-ssg';
 import { useLanguage, withLang } from '../i18n/LanguageContext';
 import { LEGAL_CONTENT, type LegalBlock, type LegalKind } from '../data/legalContent';
+import type { Language } from '../i18n/types';
 import {
   canonicalUrl,
   hreflangLinks,
@@ -9,19 +10,53 @@ import {
   organizationSchema,
   breadcrumbSchema,
 } from '../utils/seo';
+import FaqItem from '../components/FaqItem';
 import './BlogPost.css';
 
-/* Pagină legală (/privacy, /terms). Refolosește EXACT stilul articolelor de
+/* Pagină legală (/privacy, /cookies, /terms, /intrebari-frecvente). Refolosește EXACT stilul articolelor de
    blog (clasele `post-*` din BlogPost.css: aceeași lățime de 720px, aceleași
    fonturi, culori și nota „de completat" cu margine aurie), ca să arate ca
    restul site-ului. Conținutul vine din src/data/legalContent.ts. */
 
 const OG_IMAGE = `${SITE_URL}/og-image.jpg`;
 
-function renderBlock(block: LegalBlock, i: number) {
+function renderBlock(block: LegalBlock, i: number, language: Language) {
   switch (block.type) {
     case 'h2':
       return <h2 key={i}>{block.text}</h2>;
+    case 'link':
+      return (
+        <p key={i}>
+          {block.plain ? <a href={block.path}>{block.text}</a> : <Link to={withLang(block.path, language)}>{block.text}</Link>}
+        </p>
+      );
+    case 'qa':
+      return <FaqItem key={i} question={block.question} answer={block.answer} />;
+    case 'h3':
+      return <h3 key={i}>{block.text}</h3>;
+    case 'table':
+      return (
+        <div key={i} className="post-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                {block.head.map((h, j) => (
+                  <th key={j} scope="col">{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {block.rows.map((row, r) => (
+                <tr key={r}>
+                  {row.map((cell, j) => (
+                    <td key={j}>{cell}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
     case 'ul':
       return (
         <ul key={i}>
@@ -37,7 +72,7 @@ function renderBlock(block: LegalBlock, i: number) {
         </p>
       );
     default:
-      return <p key={i}>{block.text}</p>;
+      return <p key={i} className={block.text.includes('\n') ? 'post-lines' : undefined}>{block.text}</p>;
   }
 }
 
@@ -81,6 +116,7 @@ const LegalPage = ({ kind }: { kind: LegalKind }) => {
                 dateModified: c.updatedIso,
                 breadcrumb: breadcrumbSchema(language, t.nav.home, [{ name: c.title, path }]),
               },
+              ...(c.jsonLd ?? []),
             ],
           })}
         </script>
@@ -91,7 +127,7 @@ const LegalPage = ({ kind }: { kind: LegalKind }) => {
           <Link to={withLang('/', language)}>{t.nav.home}</Link>
         </nav>
 
-        <article className="post-article">
+        <article className={`post-article post-article--sand${kind === 'intrebari-frecvente' ? ' post-article--faq' : ''}`}>
           <header className="post-header">
             <h1 className="post-title">{c.title}</h1>
             <p className="post-meta">
@@ -99,7 +135,7 @@ const LegalPage = ({ kind }: { kind: LegalKind }) => {
             </p>
           </header>
 
-          <div className="post-body">{c.body.map(renderBlock)}</div>
+          <div className="post-body" lang={c.bodyLang}>{c.body.map((b, i) => renderBlock(b, i, language))}</div>
         </article>
       </div>
     </div>

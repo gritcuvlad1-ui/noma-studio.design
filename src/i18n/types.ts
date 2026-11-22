@@ -5,8 +5,15 @@ export interface Translations {
     home: string;
     about: string;
     services: string;
+    servicesRenovation: string;
+    /* etichetele din bara de sus (2026-11-11): Acasă, Despre noi, Proiecte, Renovări, Prețuri, Contact */
+    navProjects: string;
+    navResidential: string;
+    navCommercial: string;
+    navRenovations: string;
+    navPrices: string;
     portfolio: string;
-    courses: string;
+    blog: string;
     contact: string;
     mainNavAria: string;
     openMenuAria: string;
@@ -26,29 +33,34 @@ export interface Translations {
     slideOfAria: string;
   };
   home: {
-    topicMeasurements: string;
-    topicSiteAnalysis: string;
-    topicShowroom: string;
-    inquiryAriaLabel: string;
-    inquiryHeadline1: string;
-    inquiryHeadline2: string;
-    inquiryCta: string;
+    servicesAria: string;
+    servicesPhoto1Alt: string;
+    servicesPhoto2Alt: string;
+    servicesHeadline1: string;
+    servicesHeadline2: string;
+    servicesText1: string;
+    servicesText2: string;
+    servicesPackagesLead: string;
+    servicesPkg1Name: string;
+    servicesPkg1Desc: string;
+    servicesPkg2Name: string;
+    servicesPkg2Desc: string;
+    servicesPkg3Name: string;
+    servicesPkg3Desc: string;
+    servicesText3: string;
+    servicesText4: string;
+    nomaAria: string;
+    nomaTitle1: string;
+    nomaTitle2: string;
+    nomaWhere: string;
+    nomaText1: string;
+    nomaText2: string;
+    nomaText3: string;
+    nomaText4: string;
+    nomaAltFounders: string;
+    nomaAltOffice: string;
+    floatingCta: string;
     /** cuvintele marcate `*asa*` devin <em> la randare — vezi renderEmphasized în SplineDesignSection.tsx */
-    videoQuote: string;
-    videoAuthorRole: string;
-    videoOpenAria: string;
-    videoModalAria: string;
-    videoCloseAria: string;
-    videoSectionAria: string;
-    courseCardAria: string;
-    courseCardAlt: string;
-    courseCardCta: string;
-    pillGuidance: string;
-    pillRealProjects: string;
-    photoShootLabel: string;
-    floorPlanAria: string;
-    learnDesignLine1: string;
-    learnDesignLine2: string;
     whatWeOffer: string;
     servicesSubtitle: string;
     interiorDesign: string;
@@ -118,12 +130,10 @@ export interface Translations {
     ogImageAlt: string;
     twitterImageAlt: string;
     manifestoAria: string;
-    consultationDetailAlt: string;
-    consultationCaption: string;
+    canvasText: string;
+    caseDetailAlt: string;
     itemListName: string;
     itemListDescription: string;
-    faqEyebrow: string;
-    faqTitle: string;
     serviceBasicName: string;
     serviceBasicDescription: string;
     serviceTechnicName: string;
@@ -166,8 +176,7 @@ export interface Translations {
     phonePlaceholder: string;
     messageLabel: string;
     messagePlaceholder: string;
-    uploadTitle: string;
-    uploadSub: string;
+    callbackNote: string;
     progressLabel: string;
     submitDesktop: string;
     submitMobile: string;
@@ -191,8 +200,6 @@ export interface Translations {
     nameError: string;
     emailError: string;
     phoneError: string;
-    messageError: string;
-    maxFilesError: string;
     successTitle: string;
     successDesc: string;
     errorTitle: string;
@@ -207,21 +214,6 @@ export interface Translations {
     privacyConsentAfter: string;
     privacyLink: string;
     termsError: string;
-  };
-  courses: {
-    pageTitle: string;
-    intro: string;
-    course1Title: string;
-    course1Meta: string;
-    course1Desc: string;
-    course2Title: string;
-    course2Meta: string;
-    course2Desc: string;
-    course3Title: string;
-    course3Meta: string;
-    course3Desc: string;
-    ctaText: string;
-    ctaButton: string;
   };
   blog: {
     pageTitle: string;
@@ -239,7 +231,19 @@ export interface Translations {
   portfolio: {
     pageTitle: string;
     pageSubtitle: string;
+    pageTitleResidential: string;
+    pageTitleCommercial: string;
+    introLeadResidential: string;
+    introTextResidential: string;
+    introLeadCommercial: string;
+    introTextCommercial: string;
+    sectionResidential: string;
+    sectionCommercial: string;
+    otherResidential: string;
+    otherCommercial: string;
     backToPortfolio: string;
+    backToHome: string;
+    backGeneric: string;
     galleryTitle: string;
     gallerySubtitle: string;
     roomAll: string;
@@ -257,8 +261,6 @@ export interface Translations {
   footer: {
     contactTitle: string;
     contactDesc: string;
-    contactDescLink1: string;
-    contactDescLink2: string;
     company: string;
     home: string;
     about: string;
@@ -266,13 +268,13 @@ export interface Translations {
     projects: string;
     contact: string;
     privacy: string;
+    cookiePolicy: string;
     terms: string;
     resources: string;
-    blogDesign: string;
-    designCourses: string;
+    legal: string;
+    faq: string;
     fullDesign: string;
     renders3d: string;
-    consultancy: string;
     sitemapXml: string;
     cookieSettings: string;
   };
@@ -295,6 +297,7 @@ export interface Translations {
     whatsappLabel: string;
     telegramLabel: string;
     phoneLabel: string;
+    phonePill: string;
     widgetAria: string;
     contactAria: string;
   };
@@ -302,6 +305,19 @@ export interface Translations {
      ale variantei RO, ci text scris pt. cum caută oamenii în limba respectivă.
      /curs lipsește intenționat (are noindex, e link doar pt. Instagram bio —
      nu are nevoie de variante de limbă pt. căutare). */
+  renovare: {
+    pageTitle: string;
+    intro: string;
+    beforeAfterTitle: string;
+    beforeAfterLabel: string;
+    clipsTitle: string;
+    clipLabel: string;
+    clipAlt: string;
+    service: {
+      blocks: { title: string; lead: string; items: { label: string; text: string }[] }[];
+      outro: string;
+    };
+  };
   seo: {
     homeTitle: string;
     homeDescription: string;
@@ -311,14 +327,18 @@ export interface Translations {
     portfolioDescription: string;
     portfolioOgTitle: string;
     portfolioOgDescription: string;
+    portfolioCommercialTitle: string;
+    portfolioCommercialDescription: string;
+    portfolioCommercialOgTitle: string;
+    portfolioCommercialOgDescription: string;
+    renovareTitle: string;
+    renovareDescription: string;
+    renovareOgTitle: string;
+    renovareOgDescription: string;
     serviciiTitle: string;
     serviciiDescription: string;
     serviciiOgTitle: string;
     serviciiOgDescription: string;
-    cursuriTitle: string;
-    cursuriDescription: string;
-    cursuriOgTitle: string;
-    cursuriOgDescription: string;
     blogTitle: string;
     blogDescription: string;
     contactTitle: string;

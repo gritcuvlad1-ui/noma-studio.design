@@ -11,7 +11,7 @@
   --c-contact-border-inner: rgba(150, 128, 103, 0.15);
   --c-contact-accent: #c4a24a;
   --t-contact-primary: #2d241c;
-  --font-contact-display: 'Cormorant Garamond', serif;
+  --font-contact-display: 'Jost', 'Inter', sans-serif;
   --font-contact-body: 'Jost', sans-serif;
   --ease-contact-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -100,7 +100,7 @@
 
 /* Titlul „Hai să vorbim" — aceeași rețetă ca celelalte titluri de pe homepage
    (.spline-title „de la zero", .inquiry-title „un proiect?"): corp în espresso,
-   cuvântul-cheie în vișiniul-accent + glow static.
+   cuvântul-cheie în ciocolata accent + glow static.
    Scoped pe .home-contact-header, NU pe `.editorial-title` global — clasa aia
    e folosită pe tot site-ul (Servicii, Portofoliu, Despre…), unde titlurile
    au alt tratament (Cormorant Garamond, weight 300 — CORECT acolo). `em`-ul
@@ -113,18 +113,19 @@
    (era 63px vs 48-58px la celelalte, dar SE VEDEA mai firav). Copiat 1:1
    fontul de la .spline-title, ca titlul cel mai apropiat ca rol în pagină. */
 .home-contact-header .editorial-title {
-  font-family: 'Playfair Display', serif;
-  font-size: clamp(2.2rem, 3.8vw, 3.6rem);
-  font-weight: 400;
-  line-height: 1.08;
-  letter-spacing: -0.01em;
+  font-family: 'Jost', 'Inter', sans-serif; /* 2026-11-19: titlu arhitectural, ca restul (vezi .editorial-title în index.css) */
+  font-size: clamp(1.5rem, 2.8vw, 2.4rem);
+  font-weight: 300;
+  text-transform: uppercase;
+  line-height: 1.2;
+  letter-spacing: 0.14em;
   color: #1c1410;
 }
 
 .home-contact-header .editorial-title em {
-  font-style: italic;
-  color: #7d4448;
-  text-shadow: 0 0 18px rgba(125, 68, 72, 0.55), 0 0 34px rgba(125, 68, 72, 0.3);
+  font-style: normal; /* majuscule Jost: fără italic (ar fi oblic fals) */
+  color: #5b3a29;
+  text-shadow: 0 0 18px rgba(91, 58, 41, 0.55), 0 0 34px rgba(91, 58, 41, 0.3);
 }
 
 /* Pe MOBIL titlul e învelit într-o mască de clip-reveal (`.sh-clip`, doar în
@@ -204,7 +205,7 @@
 
 /* ── Carduri de contact — stivă verticală, FIX ca la /contact (Contact.css
    .contact-side / .contact-info-card), doar recolorate în nuanțele de
-   roșu-vișiniu #7d4448 deja folosite pe homepage (un singur ton), în loc
+   ciocolată #5b3a29 deja folosite pe homepage (un singur ton), în loc
    de crem-ul de pe /contact. */
 .contact-info-grid-home {
   position: relative;
@@ -229,7 +230,7 @@
   z-index: 2;
   width: 540px;
   height: 540px;
-  color: #7d4448;
+  color: #5b3a29;
   opacity: 0.2;
   transform: translate(-50%, -50%) rotate(-14deg);
   transform-origin: center;
@@ -238,13 +239,6 @@
   user-select: none;
 }
 
-.home-contact-mark text {
-  font-family: var(--font-contact-display);
-  font-weight: 500;
-  font-size: 540px;
-  fill: #000;
-  stroke: none;
-}
 
 /* flex:1 pe listă + flex:1 pe fiecare card → coloana se întinde exact cât
    înălțimea formularului (align-items:stretch pe grid), spațiul în plus
@@ -270,15 +264,15 @@
   border-radius: 16px;
   overflow: hidden;
   text-decoration: none;
-  /* fundal în nuanțe de roșu-vișiniu (accentul homepage-ului), un singur
+  /* fundal în nuanțe de ciocolată (accentul homepage-ului), un singur
      ton — nu mai amestecat cu gri ca înainte */
-  background: linear-gradient(160deg, rgba(125, 68, 72, 0.18) 0%, rgba(125, 68, 72, 0.09) 100%);
+  background: linear-gradient(160deg, rgba(91, 58, 41, 0.18) 0%, rgba(91, 58, 41, 0.09) 100%);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   border-style: solid;
   border-width: 1px 1px 2.5px;
-  border-color: rgba(125, 68, 72, 0.4);
-  box-shadow: 0 0 30px rgba(125, 68, 72, 0.12), 0 0 8px rgba(125, 68, 72, 0.16);
+  border-color: rgba(91, 58, 41, 0.4);
+  box-shadow: 0 0 30px rgba(91, 58, 41, 0.12), 0 0 8px rgba(91, 58, 41, 0.16);
   transition:
     border-color 0.6s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow   0.6s cubic-bezier(0.22, 1, 0.36, 1),
@@ -294,13 +288,13 @@
 @media (hover: hover) and (pointer: fine) {
   .contact-card-home:hover {
     transform: translateY(-3px);
-    border-color: rgba(214, 132, 152, 0.75);
-    box-shadow: 0 10px 24px rgba(28, 20, 16, 0.14), 0 0 20px rgba(214, 132, 152, 0.28);
+    border-color: rgba(176, 138, 112, 0.75);
+    box-shadow: 0 10px 24px rgba(28, 20, 16, 0.14), 0 0 20px rgba(176, 138, 112, 0.28);
   }
 
   .contact-card-home:hover .contact-card__icon-home {
-    border-color: rgba(214, 132, 152, 0.7);
-    color: #8f5153;
+    border-color: rgba(176, 138, 112, 0.7);
+    color: #724d38;
     transform: rotate(8deg);
   }
 }
@@ -308,13 +302,13 @@
 /* apăsare pe mobil — aceeași ramă roz ca hover-ul de mai sus (fără
    translateY-ul de acolo, care nu are sens fără cursor) */
 .contact-card-home:active {
-  border-color: rgba(214, 132, 152, 0.75);
-  box-shadow: 0 10px 24px rgba(28, 20, 16, 0.14), 0 0 20px rgba(214, 132, 152, 0.28);
+  border-color: rgba(176, 138, 112, 0.75);
+  box-shadow: 0 10px 24px rgba(28, 20, 16, 0.14), 0 0 20px rgba(176, 138, 112, 0.28);
 }
 
 .contact-card-home:active .contact-card__icon-home {
-  border-color: rgba(214, 132, 152, 0.7);
-  color: #8f5153;
+  border-color: rgba(176, 138, 112, 0.7);
+  color: #724d38;
 }
 
 .contact-card__text-home {
@@ -330,7 +324,7 @@
   font-weight: 600;
   letter-spacing: 0.13em;
   text-transform: uppercase;
-  color: #a37678;
+  color: #64432f;
 }
 
 .contact-card__icon-home {
@@ -341,9 +335,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #7d4448;
-  background: rgba(125, 68, 72, 0.1);
-  border: 1px solid rgba(125, 68, 72, 0.3);
+  color: #5b3a29;
+  background: rgba(91, 58, 41, 0.1);
+  border: 1px solid rgba(91, 58, 41, 0.3);
   transition: border-color 0.6s cubic-bezier(0.22, 1, 0.36, 1), color 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
 }
@@ -367,9 +361,9 @@
 }
 
 .signature-text {
-  font-family: 'Playfair Display', serif;
+  font-family: 'Jost', 'Inter', sans-serif;
   font-size: 22px;
-  font-style: italic;
+  font-style: normal;
   color: var(--c-contact-accent);
   opacity: 0.8;
 }
@@ -393,22 +387,22 @@
   /* permite shrink-ul (altfel coloana crește ca sa incapa textul lung al badge-ului) */
   min-width: 0;
   margin: 0 auto;
-  /* fundal vișiniu, aceeași familie ca la cardurile din stânga
-     (rgba(125,68,72,...)), puțin mai luminat — cerut explicit */
-  background: linear-gradient(160deg, rgba(125, 68, 72, 0.22) 0%, rgba(125, 68, 72, 0.12) 100%);
+  /* fundal ciocolată, aceeași familie ca la cardurile din stânga
+     (rgba(91, 58, 41,...)), puțin mai luminat — cerut explicit */
+  background: linear-gradient(160deg, rgba(91, 58, 41, 0.22) 0%, rgba(91, 58, 41, 0.12) 100%);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  /* rămuța cu lumină, aceeași nuanță ca „de la zero" (#7d4448) */
-  border: 1px solid rgba(125, 68, 72, 0.34);
+  /* rămuța cu lumină, aceeași nuanță ca „de la zero" (#5b3a29) */
+  border: 1px solid rgba(91, 58, 41, 0.34);
   border-radius: 20px;
   padding: 24px 28px 20px;
   box-sizing: border-box;
   box-shadow:
-    0 4px 20px rgba(0, 0, 0, 0.02),
+    0 10px 24px rgba(0, 0, 0, 0.02),
     0 0 0 1px rgba(255, 255, 255, 0.85) inset,
     0 0 0 1px rgba(150, 128, 103, 0.12) inset,
-    0 0 30px rgba(125, 68, 72, 0.12),
-    0 0 8px rgba(125, 68, 72, 0.16);
+    0 0 30px rgba(91, 58, 41, 0.12),
+    0 0 8px rgba(91, 58, 41, 0.16);
   position: relative;
   overflow: visible;
 }
@@ -452,7 +446,7 @@
 .contact-content__inner-home .form-textarea-modern {
   width: 100%;
   padding: 12px 16px;
-  border: 1px solid rgba(125, 68, 72, 0.12);
+  border: 1px solid rgba(91, 58, 41, 0.12);
   border-radius: 10px;
   font-family: var(--font-contact-body);
   font-size: 16.5px;
@@ -468,8 +462,8 @@
 .contact-content__inner-home .form-input-modern:focus,
 .contact-content__inner-home .form-textarea-modern:focus {
   background: rgba(255, 255, 255, 0.55);
-  border-color: #7d4448;
-  box-shadow: 0 0 0 4px rgba(125, 68, 72, 0.1);
+  border-color: #5b3a29;
+  box-shadow: 0 0 0 4px rgba(91, 58, 41, 0.1);
 }
 
 /* Chrome pune fundal propriu pe câmpurile autocompletate — forțat la
@@ -479,7 +473,7 @@
    (0.55) ca fundalul de dedesubt, cele două se adunau optic și ieșeau
    mai deschise decât restul câmpurilor (numele/emailul completate cu
    date reale ieșeau vizibil "altă nuanță de bej"). Fix: opac, calculat
-   ca aproximarea a ceea ce dă alb 0.55 peste panoul vișiniu — un singur
+   ca aproximarea a ceea ce dă alb 0.55 peste panoul ciocolată — un singur
    strat, nu două suprapuse. */
 .contact-content__inner-home .form-input-modern:-webkit-autofill,
 .contact-content__inner-home .form-input-modern:-webkit-autofill:hover,
@@ -491,9 +485,9 @@
 
 /* TOATE cele 5 câmpuri (select pachet, nume, email, telefon, mesaj) au
    EXACT aceeași culoare ca pastila „Pachet selectat"
-   (.selected-package-badge: alb semi-transparent peste panoul vișiniu =
+   (.selected-package-badge: alb semi-transparent peste panoul ciocolată =
    bej cald), stare de repaus, fără efect de hover diferit. Singurul care
-   rămâne vișiniu e ULTIMUL field, cel de poze (.inspiration-upload-area,
+   rămâne ciocolată e ULTIMUL field, cel de poze (.inspiration-upload-area,
    mai jos) — cerut explicit. */
 .contact-content__inner-home .form-input-modern,
 .contact-content__inner-home .form-textarea-modern,
@@ -530,32 +524,32 @@
   height: 49px !important;
 }
 
-/* Accent vișiniu pt. starea deschisă/focus a fieldului de telefon și
+/* Accent ciocolată pt. starea deschisă/focus a fieldului de telefon și
    pentru meniul cu țări portalat (document.body — nu poate moșteni tonul
    din `.contact-content__inner-home` prin CSS normal, primește clasa
    `.noma-phone-selector-solid--wine` explicit din PhoneField.tsx via
    prop-ul `accent="wine"`). Fără astea, deschiderea selectorului de
    telefon pe homepage arăta un fulger auriu, în contrast cu restul
-   paginii (vișiniu peste tot altundeva). */
+   paginii (ciocolată peste tot altundeva). */
 /* !important — măsurat: fără el câștiga tot regula bară din
    PhoneSelector.css (0,1,0), deși are specificitate mai mică decât aici
    (0,2,0); aceeași coliziune de ordine de bundling Vite documentată și-n
    alte fișiere ale proiectului (ex. .noma-phone-wrap height, Contact.css). */
 .contact-content__inner-home .noma-phone-wrap--open,
 .contact-content__inner-home .noma-phone-wrap:focus-within {
-  border-color: #7d4448 !important;
+  border-color: #5b3a29 !important;
   box-shadow:
-    0 0 0 3px rgba(125, 68, 72, 0.15),
-    0 8px 20px rgba(125, 68, 72, 0.08) !important;
+    0 0 0 3px rgba(91, 58, 41, 0.15),
+    0 10px 24px rgba(91, 58, 41, 0.08) !important;
 }
 
 .contact-content__inner-home .noma-phone-arrow-icon {
-  color: #7d4448 !important;
+  color: #5b3a29 !important;
 }
 
 .noma-phone-selector-solid.noma-phone-selector-solid--wine {
-  --phone-accent: #7d4448;
-  --phone-accent-rgb: 125, 68, 72;
+  --phone-accent: #5b3a29;
+  --phone-accent-rgb: 91, 58, 41;
 }
 
 /* Select-ul de pachet moștenea padding/font din Contact.css (nescopat,
@@ -635,13 +629,13 @@
 /* Bifa "Sunt de acord..." — era un checkbox HTML simplu reskin-uit (16px,
    2px radius, un singur ton plat la bifare), semnalat explicit "fără
    nimic premium". Recolorată/redesenată în stilul paginii: mai mare,
-   colțuri mai rotunjite, gradient vișiniu + glow la bifare, în loc de
+   colțuri mai rotunjite, gradient ciocolată + glow la bifare, în loc de
    umplere plată auriu. Scopată — vezi nota de mai sus. */
 .contact-content__inner-home .form-terms-checkbox {
   width: 20px;
   height: 20px;
   border-radius: 6px;
-  border: 1.5px solid rgba(125, 68, 72, 0.3);
+  border: 1.5px solid rgba(91, 58, 41, 0.3);
   background: rgba(255, 255, 255, 0.65);
   box-shadow: inset 0 1px 2px rgba(28, 20, 16, 0.05);
   transition: all 0.3s var(--ease-contact-out);
@@ -649,24 +643,24 @@
 
 @media (hover: hover) and (pointer: fine) {
   .contact-content__inner-home .form-terms-checkbox:hover {
-    border-color: rgba(125, 68, 72, 0.6);
+    border-color: rgba(91, 58, 41, 0.6);
     background: rgba(255, 255, 255, 0.9);
   }
 }
 @media (hover: none) {
   .contact-content__inner-home .form-terms-checkbox:active {
-    border-color: rgba(125, 68, 72, 0.6);
+    border-color: rgba(91, 58, 41, 0.6);
     background: rgba(255, 255, 255, 0.9);
     transition-delay: 0.1s; /* atingerile de scroll nu aprind efectul */
   }
 }
 
 .contact-content__inner-home .form-terms-checkbox:checked {
-  background: linear-gradient(135deg, #8f5153 0%, #7d4448 100%);
-  border-color: #7d4448;
+  background: linear-gradient(135deg, #724d38 0%, #5b3a29 100%);
+  border-color: #5b3a29;
   box-shadow:
-    0 3px 10px rgba(125, 68, 72, 0.35),
-    0 0 0 4px rgba(125, 68, 72, 0.1);
+    0 2px 8px rgba(91, 58, 41, 0.35),
+    0 0 0 4px rgba(91, 58, 41, 0.1);
 }
 
 .contact-content__inner-home .form-terms-checkbox:checked::after {
@@ -735,100 +729,6 @@
   animation: errorPulse 2s infinite ease-in-out;
 }
 
-/* ── Upload Area ── — vișiniu, ca să fie în același ton cu restul
-   panoului/cardurilor (era auriu — culoare diferită), cerut explicit.
-   Scopat — vezi nota de la .contact-content__inner-home mai sus. */
-.contact-content__inner-home .inspiration-upload-area {
-  border: 1.5px dashed rgba(125, 68, 72, 0.25);
-  border-radius: 12px;
-  padding: 16px;
-  background: rgba(125, 68, 72, 0.07);
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.contact-content__inner-home .inspiration-upload-area--drag {
-  background: rgba(125, 68, 72, 0.12);
-  border-color: #7d4448;
-}
-@media (hover: hover) and (pointer: fine) {
-  .contact-content__inner-home .inspiration-upload-area:hover {
-    background: rgba(125, 68, 72, 0.12);
-    border-color: #7d4448;
-  }
-}
-@media (hover: none) {
-  .contact-content__inner-home .inspiration-upload-area:active {
-    background: rgba(125, 68, 72, 0.12);
-    border-color: #7d4448;
-    transition-delay: 0.1s; /* atingerile de scroll nu aprind efectul */
-  }
-}
-
-.inspiration-upload-inner {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.inspiration-upload-icon {
-  color: var(--c-contact-accent);
-}
-
-.inspiration-upload-title {
-  display: block;
-  font-family: var(--font-contact-body);
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--t-contact-primary);
-}
-
-.inspiration-upload-sub {
-  font-size: 11px;
-  color: rgba(74, 62, 53, 0.6);
-}
-
-.inspiration-preview {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 12px;
-}
-
-.inspiration-chip {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  background: #fff;
-  border: 1px solid rgba(196, 162, 74, 0.15);
-  border-radius: 20px;
-  padding: 4px 10px 4px 4px;
-  font-size: 11px;
-  color: #4a3e35;
-}
-
-.inspiration-chip img {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  object-fit: cover;
-}
-
-.inspiration-chip-remove {
-  color: #c0392b;
-  opacity: 0.6;
-  cursor: pointer;
-  transition: opacity 0.2s;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .inspiration-chip-remove:hover { opacity: 1; }
-}
-@media (hover: none) {
-  .inspiration-chip-remove:active { opacity: 1;
-    transition-delay: 0.1s; /* atingerile de scroll nu aprind efectul */
-  }
-}
 
 /* ── Actions Row & Button ── */
 .form-actions-row-home {
@@ -855,7 +755,7 @@
 /* Buton PREMIUM 3D — chenar asimetric, glow jos→sus la hover.
    FĂRĂ transform:rotate — cerut explicit „să fie drept".
    Culoare vișinie PALIDĂ (era #bda27e, un bej fără nicio legătură cu restul
-   site-ului) — #a5686a, aceeași nuanță medie deja folosită în familia
+   site-ului) — #8c6a53, aceeași nuanță medie deja folosită în familia
    vișinie de pe homepage (shimmer-ul „un proiect?", vechea umplere a
    butonului CTA), doar că aici e fundal plin, nu accent pe text. */
 .btn-submit-home {
@@ -867,19 +767,22 @@
   /* era 10px/20px → 41px înălțime, vizibil mai scund decât cele 4 fielduri
      de deasupra (49px) — cerut explicit „proporțiile să fie în concordanță".
      14px sus/jos ridică butonul la 49px, aceeași linie ca fielduri-le. */
-  padding: 14px 24px;
+  padding: 15px 25px; /* +1px: rama nu mai e border (mecanismul navarro, vezi mai jos) */
   box-sizing: border-box;
-  background: #a5686a;
+  /* 2026-11-09, cerut („fix ca la navarro, cu toate finisajele”): FĂRĂ border. Gradient cu vârful în culoarea ramei (#c9a384), 48% la
+     mijloc (#8c6a53, nuanța butonului), jos #724d38; rama = `inset 0 -.3px 0 1px` în culoarea vârfului ⇒ subțire sus, treptat mai
+     groasă jos. La hover doar rama + haloul trec în accent. Rețeta: design-premium/references/buton-navarro.md */
+  background: linear-gradient(#c9a384 0%, #8c6a53 48%, #724d38 100%);
   color: #fff;
   border-radius: 999px;
-  border-style: solid;
-  border-width: 1px 1px 2.5px;
-  border-color: rgba(255, 255, 255, 0.28);
-  font-weight: 700;
+  border: 0;
+  font-weight: 500; /* 2026-11-19: arhitectural (era 700) */
   font-size: 11.5px;
   text-transform: uppercase;
-  letter-spacing: 0.09em;
-  box-shadow: 0 4px 12px rgba(125, 68, 72, 0.22);
+  letter-spacing: 0.14em;
+  box-shadow:
+    inset 0 -0.3px 0 1px #c9a384,
+    -1px 3px 20px 0 rgba(217, 184, 155, 0.25);
   /* text-shadow în repaus — aceeași rețetă ca .btn-submit-modern pe
      /contact (contur negru fin, pt. lizibilitate), ca la hover să poată
      "lumina" alb, cerut explicit ("la fel ca pe /contact"). */
@@ -889,12 +792,7 @@
     0 0 3px rgba(0, 0, 0, 0.6),
     0 1px 4px rgba(0, 0, 0, 0.35);
   /* Explicit only — 'transition: all' catches parent filter/opacity and causes flicker */
-  transition:
-    background-color 0.3s ease,
-    border-color 0.3s ease,
-    box-shadow 0.3s ease,
-    text-shadow 0.4s ease-out,
-    transform 0.3s ease;
+  transition: box-shadow var(--hv-ease);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
@@ -913,28 +811,21 @@
    senzația de "două rămuțe" una peste alta). */
 @media (hover: hover) and (pointer: fine) {
   .btn-submit-home:hover {
-    background: #8f5153;
-    border-color: rgba(255, 210, 222, 0.95);
-    transform: translateY(-2px);
     box-shadow:
-      0 6px 20px rgba(214, 132, 152, 0.4),
-      0 0 38px rgba(255, 179, 199, 0.55),
-      0 0 16px rgba(255, 232, 238, 0.55);
-    text-shadow:
-      0 0 2px rgba(0, 0, 0, 0.8),
-      0 0 8px rgba(255, 255, 255, 0.4);
+      inset 0 -0.3px 0 1px var(--hv-ring),
+      var(--hv-halo);
   }
 }
 
 /* apăsare pe mobil — aceeași ramă/fundal ca hover-ul de mai sus, fără
    translateY (n-are sens fără cursor care „ridică" butonul) */
 .btn-submit-home:active {
-  background: #8f5153;
-  border-color: rgba(255, 210, 222, 0.95);
   box-shadow:
-    0 6px 20px rgba(214, 132, 152, 0.4),
-    0 0 38px rgba(255, 179, 199, 0.55),
-    0 0 16px rgba(255, 232, 238, 0.55);
+    inset 0 -0.3px 0 1px var(--hv-ring),
+    var(--hv-halo);
+}
+@media (hover: none) {
+  .btn-submit-home:active { transition-delay: 0.1s; }
 }
 
 /* Verde ÎNAPOI — cerut explicit, dar DOAR pentru starea reală de succes
@@ -943,9 +834,10 @@
    nescopate cu Contact.css, deja reparată — vezi `.btn-submit-home`); acum
    că e izolat corect, verdele poate reveni exact unde trebuie. */
 .btn-submit-home.success {
-  background: linear-gradient(135deg, #3aa06a 0%, #2a7d52 100%);
-  border-color: rgba(255, 255, 255, 0.32);
-  box-shadow: 0 4px 12px rgba(42, 125, 82, 0.28);
+  background: linear-gradient(#5fbf8c 0%, #2a7d52 48%, #236b45 100%);
+  box-shadow:
+    inset 0 -0.3px 0 1px #5fbf8c,
+    -1px 3px 20px 0 rgba(42, 125, 82, 0.28);
 }
 
 /* ── Conținutul butonului (iconiță + text) ── */
@@ -1105,6 +997,15 @@
     font-size: 13px;
     line-height: 1.25;
   }
+
+  /* Instagram + TikTok: un rând de două butoane sub cele 4 carduri, același gol de 10px */
+  .mobile-only-contact-info .contact-social-home {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .mobile-only-contact-info .contact-social-home .contact-card__icon-home i { font-size: 13px; }
 }
 
 /* Valoarea NU se mai rupe pe rând 2 (ex. „@noma.design.srl" pe un card
@@ -1138,11 +1039,11 @@
   }
 
   .contact-content__inner-home {
-    background: linear-gradient(160deg, rgba(125, 68, 72, 0.32) 0%, rgba(125, 68, 72, 0.2) 100%);
+    background: linear-gradient(160deg, rgba(91, 58, 41, 0.32) 0%, rgba(91, 58, 41, 0.2) 100%);
   }
 
   .contact-card-home {
-    background: linear-gradient(160deg, rgba(125, 68, 72, 0.26) 0%, rgba(125, 68, 72, 0.15) 100%);
+    background: linear-gradient(160deg, rgba(91, 58, 41, 0.26) 0%, rgba(91, 58, 41, 0.15) 100%);
   }
 
   .contact-content__inner-home {
@@ -1216,10 +1117,9 @@
      natural lipit de marginea din stânga, fără nimic suplimentar de scris
      pentru poziționare — doar renunț la `width:100%`. */
   .btn-submit-home {
-    padding: 8px 16px;
+    padding: 9px 17px;
     font-size: 10.5px;
     min-width: 0;
-    border-width: 1px 1px 2.5px;
   }
 
   .form-actions-row-home {
@@ -1231,4 +1131,501 @@
   .contact-content__inner-home .form-field-modern--terms {
     margin-top: 10px;
   }
+}
+
+/* 5 carduri în coloană, cu telefonul (2026-11-04, cerut: „mai mici, totul în concordanță”): coloana
+   rămâne exact cât formularul, cardurile sunt mai compacte. Doar pe desktop: pe telefon sunt deja
+   mici, câte 2 pe rând, iar al cincilea ocupă tot rândul. */
+@media (min-width: 993px) {
+  .contact-info-grid__inner-home {
+    gap: 12px;
+  }
+  .contact-card-home {
+    padding: 11px 18px;
+    border-radius: 14px;
+  }
+  .contact-card__title-home {
+    font-size: 11px;
+  }
+  .contact-card__value-home {
+    font-size: 18px;
+    line-height: 1.28;
+  }
+  .contact-card__icon-home {
+    width: 38px;
+    height: 38px;
+  }
+  .contact-card__icon-home svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+/* (2026-11-05: fără cardul Instagram pe telefon, deci al cincilea nu mai ocupă tot rândul: 4 carduri, 2 × 2) */
+
+/* Toată secțiunea încape fix într-un ecran de calculator, cu titlul sub navbar (2026-11-04, cerut).
+   Măsurat pe laptopul lui Vlad: ~1440×765, logo-ul se termină la 52px. Mărimile se leagă de înălțimea
+   ecranului, deci și un ecran mai scund încape. */
+@media (min-width: 993px) {
+  .home-contact-modern {
+    min-height: calc(var(--app-vh, 1vh) * 100);
+    display: flex;
+    align-items: flex-start;
+    /* aceleași distanțe ca la „Ai nevoie de un proiect?” (Home.css, .project-inquiry), cerut 11-04 */
+    padding: clamp(76px, calc(var(--app-vh, 1vh) * 10), 100px) 0 clamp(8px, calc(var(--app-vh, 1vh) * 1.6), 16px);
+    box-sizing: border-box;
+  }
+  .home-contact-modern-grid {
+    row-gap: clamp(8px, calc(var(--app-vh, 1vh) * 1.8), 18px);
+  }
+  .section-header-luxury.home-contact-header {
+    margin-bottom: 0;
+  }
+  /* aceeași mărime ca titlul din secțiunea a doua: rămâne regula de bază, clamp(2.2rem, 3.8vw, 3.6rem) */
+  .home-contact-header .editorial-title {
+    line-height: 1.12;
+  }
+  .contact-info-grid__inner-home {
+    gap: clamp(7px, calc(var(--app-vh, 1vh) * 1.2), 12px);
+  }
+  .contact-card-home {
+    padding: clamp(5px, calc(var(--app-vh, 1vh) * 1.1), 11px) 18px;
+  }
+  .contact-card__text-home {
+    gap: 2px;
+  }
+  .contact-card__value-home {
+    font-size: clamp(15px, calc(var(--app-vh, 1vh) * 2.2), 18px);
+    line-height: 1.22;
+  }
+  .contact-card__icon-home {
+    width: clamp(30px, calc(var(--app-vh, 1vh) * 4.8), 38px);
+    height: clamp(30px, calc(var(--app-vh, 1vh) * 4.8), 38px);
+  }
+  .contact-content__inner-home {
+    padding: clamp(10px, calc(var(--app-vh, 1vh) * 2), 20px) 26px;
+  }
+  .contact-content__inner-home .contact-form-modern {
+    gap: clamp(6px, calc(var(--app-vh, 1vh) * 1.1), 11px);
+  }
+  .contact-content__inner-home .form-input-modern,
+  .contact-content__inner-home .luxury-select-trigger,
+  .contact-content__inner-home .noma-phone-wrap {
+    min-height: 0;
+    height: clamp(34px, calc(var(--app-vh, 1vh) * 5.2), 49px);
+    padding-top: 0;
+    padding-bottom: 0;
+    font-size: 15px;
+  }
+  .contact-content__inner-home textarea.form-textarea-modern {
+    min-height: 0;
+    height: clamp(44px, calc(var(--app-vh, 1vh) * 8.6), 102px);
+    padding-top: 8px;
+    padding-bottom: 8px;
+    font-size: 15px;
+  }
+  .contact-content__inner-home .noma-phone-wrap {
+    height: clamp(34px, calc(var(--app-vh, 1vh) * 5.2), 49px) !important; /* !important: vezi nota regulii de bază */
+  }
+  .contact-content__inner-home .noma-phone-wrap input,
+  .contact-content__inner-home .luxury-select-trigger__content span {
+    font-size: 15px;
+  }
+  .contact-content__inner-home .noma-phone-wrap input,
+  .contact-content__inner-home .noma-phone-wrap button {
+    height: 100%;
+    min-height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  .form-actions-row-home {
+    margin-top: clamp(4px, calc(var(--app-vh, 1vh) * 1), 10px);
+  }
+  .btn-submit-home {
+    height: clamp(34px, calc(var(--app-vh, 1vh) * 5.2), 49px);
+    min-height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    font-size: 12px;
+  }
+}
+
+
+/* ═══ „Hai să vorbim” umple fix un ecran de calculator (2026-11-05, cerut: „mărim dimensiunile la totul, un pic de
+   distanță, fix de o pagină, fără spații moarte”). Măsurat pe laptopul lui Vlad, 1470×835: 148 px goi jos, 135 px pe laturi.
+   Toate mărimile cresc împreună cu înălțimea ecranului, deci rămân proporționale între ele; ce mai rămâne liber sus-jos
+   intră în câmpul de mesaj (flex), iar cardurile țin aceeași înălțime cu formularul. Titlul rămâne la mărimea celorlalte
+   titluri de pe homepage (cerut 11-04). Doar pe 2 coloane; sub 1101 px și pe telefon nu se schimbă nimic. */
+@media (min-width: 1101px) {
+  .home-contact-modern {
+    --hc-v: var(--app-vh, 1vh);
+    --hc-field: clamp(34px, calc(var(--hc-v) * 7.44 - 10px), 64px);
+    --hc-text: clamp(15px, calc(var(--hc-v) * 2.1), 19px);
+    --hc-mark: clamp(440px, calc(var(--hc-v) * 80), 960px);
+    align-items: stretch;
+    padding-bottom: clamp(12px, calc(var(--hc-v) * 2.8), 32px);
+  }
+  .home-contact-container {
+    display: flex;
+    max-width: 1840px;
+    /* norișorul fix (stânga 24 px, ~64 px lățime cu rama) stă în marginea asta, nu peste carduri */
+    padding: 0 clamp(96px, 6.6vw, 120px);
+  }
+  .home-contact-modern-grid {
+    flex: 1;
+    width: 100%;
+    column-gap: clamp(32px, 4.4vw, 72px);
+    row-gap: clamp(8px, calc(var(--hc-v) * 2.2), 24px);
+  }
+
+  /* cardurile */
+  .contact-info-grid__inner-home {
+    gap: clamp(7px, calc(var(--hc-v) * 1.7), 18px);
+  }
+  .contact-card-home {
+    padding: clamp(5px, calc(var(--hc-v) * 1.1), 14px) clamp(18px, 1.7vw, 30px);
+    border-radius: 16px;
+  }
+  .contact-card__text-home {
+    gap: 3px;
+  }
+  .contact-card__title-home {
+    font-size: clamp(11px, calc(var(--hc-v) * 1.6), 15px);
+  }
+  .contact-card__value-home {
+    font-size: clamp(15px, calc(var(--hc-v) * 2.65), 26px);
+  }
+  .contact-card__icon-home {
+    width: clamp(30px, calc(var(--hc-v) * 6.2), 64px);
+    height: clamp(30px, calc(var(--hc-v) * 6.2), 64px);
+  }
+  .contact-card__icon-home svg {
+    width: clamp(16px, calc(var(--hc-v) * 2.9), 30px);
+    height: clamp(16px, calc(var(--hc-v) * 2.9), 30px);
+  }
+  .home-contact-mark {
+    width: var(--hc-mark);
+    height: var(--hc-mark);
+  }
+
+  /* formularul: ține coloana până jos, iar câmpul de mesaj ia ce rămâne */
+  .home-contact-form-wrapper {
+    display: flex;
+  }
+  .contact-content__inner-home {
+    flex: 1;
+    max-width: none;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(10px, calc(var(--hc-v) * 2.6), 30px) clamp(22px, 2.2vw, 40px);
+    border-radius: 22px;
+  }
+  .contact-content__inner-home .form-progress {
+    flex: none;
+    margin: 4px 0 clamp(10px, calc(var(--hc-v) * 2), 24px);
+  }
+  .contact-content__inner-home .contact-form-modern {
+    flex: 1;
+    gap: clamp(6px, calc(var(--hc-v) * 1.6), 18px);
+  }
+  .contact-content__inner-home .form-field-modern--textarea {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .contact-content__inner-home textarea.form-textarea-modern {
+    flex: 1 1 0;
+    height: auto;
+    min-height: clamp(44px, calc(var(--hc-v) * 7), 96px);
+    padding-top: clamp(8px, calc(var(--hc-v) * 1.4), 16px);
+    padding-bottom: clamp(8px, calc(var(--hc-v) * 1.4), 16px);
+    font-size: var(--hc-text) !important; /* !important: index.css are `input, textarea { font-size: 16px !important }`, pentru iOS */
+  }
+  .contact-content__inner-home .form-input-modern,
+  .contact-content__inner-home .luxury-select-trigger,
+  .contact-content__inner-home .selected-package-badge {
+    height: var(--hc-field);
+    font-size: var(--hc-text) !important;
+  }
+  .contact-content__inner-home .noma-phone-wrap {
+    height: var(--hc-field) !important; /* !important: vezi nota regulii de bază */
+  }
+  .contact-content__inner-home .noma-phone-wrap input,
+  .contact-content__inner-home .luxury-select-trigger__content span,
+  .contact-content__inner-home .selected-package-badge__text {
+    font-size: var(--hc-text) !important;
+  }
+  .contact-content__inner-home .form-terms-text {
+    font-size: clamp(13px, calc(var(--hc-v) * 1.8), 16px);
+  }
+  .btn-submit-home {
+    height: var(--hc-field);
+    padding-left: clamp(24px, 2vw, 36px);
+    padding-right: clamp(24px, 2vw, 36px);
+    font-size: clamp(12px, calc(var(--hc-v) * 1.6), 15px);
+  }
+}
+
+/* Secțiunea umple ecranul până jos, deci pastila „Vezi prețurile” ar sta peste butonul „Trimite mesajul” și peste carduri
+   (2026-11-05). Cât formularul e pe ecran, ea coboară lin, ca la inactivitate: omul a ajuns deja la contact.
+   body[data-home-contact] îl pune HomeContactForm.tsx. Pe telefon nu se schimbă deocamdată. */
+@media (min-width: 1101px) {
+  body[data-home-contact] .site-float-cta-wrap {
+    translate: 0 calc(100% + 48px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: translate 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease, visibility 0s linear 0.7s;
+  }
+}
+
+/* Pe telefon sticla stă peste un fond plin, deci blurul nu schimbă nimic la vedere, dar costă mult la derulare (2026-11-05). */
+@media (hover: none), (max-width: 992px) {
+  .contact-card-home,
+  .contact-content__inner-home {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Telefon (2026-11-05, cerut): mai mult loc jos. Secțiunea e mai înaltă decât ecranul și se lipește cu marginea de jos la marginea
+   ecranului, apoi footerul urcă peste ea. Cu padding mic, butonul „Trimite” ajungea sub fade-ul footerului și sub norișor.
+   Marginea include fade-ul (--home-fade-h, 68 px) și norișorul (54 px + 28 px de jos). */
+@media (max-width: 1100px) {
+  .home-contact-modern {
+    padding-bottom: calc(var(--home-fade-h, 68px) + 96px);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   „Hai să vorbim” PE VERDE (2026-11-18, cerut): fundalul = verdele-nisipos al secțiunii „Cine suntem noi?” (#76714f, vezi Home.css `.home-rise-last`),
+   iar toate detaliile (titlu, carduri, formular, butoane) în bej. Doar pe homepage: totul scopat pe `.home-contact-modern`, ca /contact să rămână cum e.
+   Ierarhia: fond verde #76714f → suprafață sticlă bej (crem .14 → .07) → text crem #faf3e4 → accent bej #e6d6b4 → ramă crem .5 → câmpuri crem opace (text închis).
+   ═══════════════════════════════════════════════════════════════════════════════ */
+.home-contact-modern .home-contact-header .editorial-title { color: #faf3e4; }
+.home-contact-modern .home-contact-header .editorial-title em {
+  color: #e6d6b4;
+  text-shadow: 0 0 18px rgba(250, 243, 228, 0.32), 0 0 34px rgba(250, 243, 228, 0.16);
+}
+.home-contact-modern .home-contact-mark { color: #e6d6b4; opacity: 0.14; }
+
+/* cardurile de contact */
+.home-contact-modern .contact-card-home {
+  background: linear-gradient(160deg, rgba(250, 243, 228, 0.15) 0%, rgba(250, 243, 228, 0.07) 100%);
+  border-color: rgba(243, 232, 207, 0.5);
+  box-shadow: 0 8px 22px rgba(40, 38, 20, 0.16);
+}
+@media (hover: hover) and (pointer: fine) {
+  .home-contact-modern .contact-card-home:hover {
+    border-color: rgba(255, 228, 189, 0.9);
+    box-shadow: 0 10px 24px rgba(40, 38, 20, 0.2), 0 0 14px rgba(255, 228, 189, 0.25);
+  }
+  .home-contact-modern .contact-card-home:hover .contact-card__icon-home {
+    border-color: rgba(255, 228, 189, 0.85);
+    color: #fff;
+  }
+}
+.home-contact-modern .contact-card-home:active {
+  border-color: rgba(255, 228, 189, 0.9);
+  box-shadow: 0 10px 24px rgba(40, 38, 20, 0.2), 0 0 14px rgba(255, 228, 189, 0.25);
+}
+.home-contact-modern .contact-card-home:active .contact-card__icon-home {
+  border-color: rgba(255, 228, 189, 0.85);
+  color: #fff;
+}
+.home-contact-modern .contact-card__title-home { color: #e6d6b4; }
+.home-contact-modern .contact-card__value-home { color: #faf3e4; }
+.home-contact-modern .contact-card__icon-home {
+  color: #faf3e4;
+  background: rgba(250, 243, 228, 0.1);
+  border-color: rgba(243, 232, 207, 0.45);
+}
+
+/* panoul formularului */
+.home-contact-modern .contact-content__inner-home {
+  background: linear-gradient(160deg, rgba(250, 243, 228, 0.15) 0%, rgba(250, 243, 228, 0.07) 100%);
+  border-color: rgba(243, 232, 207, 0.5);
+  box-shadow: 0 10px 28px rgba(40, 38, 20, 0.18), 0 0 0 1px rgba(250, 243, 228, 0.1) inset;
+}
+.home-contact-modern .form-progress { background: rgba(250, 243, 228, 0.16); }
+.home-contact-modern .form-progress__bar {
+  background: linear-gradient(90deg, #d9c79c 0%, #faf3e4 100%);
+  box-shadow: 0 0 8px rgba(250, 243, 228, 0.35);
+}
+
+/* câmpurile: crem opac, text închis (lizibile pe verde) */
+.home-contact-modern .contact-content__inner-home .form-input-modern,
+.home-contact-modern .contact-content__inner-home .form-textarea-modern,
+.home-contact-modern .contact-content__inner-home .noma-phone-wrap,
+.home-contact-modern .contact-content__inner-home .luxury-select-trigger,
+.home-contact-modern .contact-content__inner-home .form-input-modern:hover,
+.home-contact-modern .contact-content__inner-home .form-textarea-modern:hover,
+.home-contact-modern .contact-content__inner-home .noma-phone-wrap:hover,
+.home-contact-modern .contact-content__inner-home .luxury-select-trigger:hover {
+  background: rgba(250, 243, 228, 0.93);
+  border-color: rgba(243, 232, 207, 0.7);
+}
+.home-contact-modern .contact-content__inner-home .form-input-modern:focus,
+.home-contact-modern .contact-content__inner-home .form-textarea-modern:focus {
+  background: rgba(250, 243, 228, 0.93);
+  border-color: #faf3e4;
+  box-shadow: 0 0 0 4px rgba(250, 243, 228, 0.25);
+}
+.home-contact-modern .contact-content__inner-home .form-input-modern:-webkit-autofill,
+.home-contact-modern .contact-content__inner-home .form-input-modern:-webkit-autofill:hover,
+.home-contact-modern .contact-content__inner-home .form-input-modern:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px rgb(247, 240, 225) inset;
+  box-shadow: 0 0 0 1000px rgb(247, 240, 225) inset;
+}
+.home-contact-modern .contact-content__inner-home .noma-phone-wrap--open,
+.home-contact-modern .contact-content__inner-home .noma-phone-wrap:focus-within {
+  border-color: #faf3e4 !important;
+  box-shadow: 0 0 0 3px rgba(250, 243, 228, 0.25), 0 10px 24px rgba(40, 38, 20, 0.12) !important;
+}
+.home-contact-modern .contact-content__inner-home .noma-phone-arrow-icon { color: #4a4528 !important; }
+
+/* bifa „Am luat cunoștință…” */
+.home-contact-modern .contact-content__inner-home .form-terms-text,
+.home-contact-modern .contact-content__inner-home .form-terms-text a { color: #faf3e4; }
+.home-contact-modern .contact-content__inner-home .form-terms-checkbox {
+  border-color: rgba(243, 232, 207, 0.7);
+  background: rgba(250, 243, 228, 0.14);
+  box-shadow: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .home-contact-modern .contact-content__inner-home .form-terms-checkbox:hover {
+    border-color: #faf3e4;
+    background: rgba(250, 243, 228, 0.28);
+  }
+}
+.home-contact-modern .contact-content__inner-home .form-terms-checkbox:checked {
+  background: linear-gradient(135deg, #f4ead2 0%, #d9c79c 100%);
+  border-color: #faf3e4;
+  box-shadow: 0 2px 8px rgba(40, 38, 20, 0.25), 0 0 0 4px rgba(250, 243, 228, 0.15);
+}
+.home-contact-modern .contact-content__inner-home .form-terms-checkbox:checked::after { border-color: #4a4528; }
+
+
+/* butonul „Trimite mesajul”: aceeași mecanică (fără border, ramă = inset 0 -.3px 0 1px, halo la hover), dar în bej */
+.home-contact-modern .btn-submit-home {
+  background: linear-gradient(#f6edd8 0%, #e6d6b4 48%, #cdb98a 100%);
+  color: #3f3a1f;
+  box-shadow:
+    inset 0 -0.3px 0 1px #f6edd8,
+    -1px 3px 20px 0 rgba(250, 243, 228, 0.18);
+  text-shadow: none;
+}
+.home-contact-modern .btn-submit-home svg.btn-loader-svg { color: #3f3a1f; stroke: #3f3a1f; }
+.home-contact-modern .btn-submit-home.success {
+  background: linear-gradient(#5fbf8c 0%, #2a7d52 48%, #236b45 100%);
+  color: #fff;
+}
+
+/* ═══ 2026-11-19, cerut: cardurile de contact și formularul „arhitecturale”, ca restul site-ului (Jost 300, MAJUSCULE distanțate) ═══
+   Valorile din carduri: majuscule fine, mai mici decât înainte (erau ~24 px, minuscule). Textul scris de utilizator în câmpuri rămâne normal
+   (fără majuscule forțate, ca emailul să se vadă corect); doar etichetele, textul-ghid (placeholder) și textele din jur sunt majuscule. */
+.home-contact-modern .contact-card__value-home {
+  font-weight: 300;
+  /* 2026-11-20, cerut: Locația și Programul ca telefonul/emailul de dedesubt (majusculele distanțate le făceau să pară mai mari) */
+  text-transform: none;
+  letter-spacing: 0.03em;
+  font-size: clamp(0.95rem, 1.25vw, 1.15rem);
+  line-height: 1.5;
+}
+.home-contact-modern .contact-card__title-home { font-weight: 400; letter-spacing: 0.2em; }
+.home-contact-modern .form-input-modern::placeholder,
+.home-contact-modern .form-textarea-modern::placeholder, /* 2026-11-20, cerut: comentariul ca celelalte câmpuri (lipsea din listă) */
+.home-contact-modern .luxury-select-trigger__content span,
+.home-contact-modern .selected-package-badge__text,
+.home-contact-modern .form-terms-label {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 300;
+}
+.home-contact-modern .form-input-modern,
+.home-contact-modern .luxury-select-trigger { font-weight: 300; letter-spacing: 0.04em; }
+@media (max-width: 768px) {
+  .home-contact-modern .contact-card__value-home { font-size: 0.82rem; letter-spacing: 0.01em; } /* = cardurile de jos */
+  .home-contact-modern .form-input-modern::placeholder,
+  .home-contact-modern .form-textarea-modern::placeholder,
+  .home-contact-modern .luxury-select-trigger__content span,
+  .home-contact-modern .form-terms-label { letter-spacing: 0.05em; }
+}
+.home-contact-modern .noma-phone-input::placeholder,
+.home-contact-modern .noma-phone-wrap input::placeholder {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 300;
+}
+/* telefon, email, @conturi: rămân fără majuscule (emailul și @-urile se citesc greșit în majuscule; și încap în cardurile înguste) */
+.home-contact-modern .contact-card__value-home--truncate {
+  text-transform: none;
+  letter-spacing: 0.03em;
+  font-size: clamp(0.95rem, 1.25vw, 1.15rem);
+}
+@media (max-width: 768px) {
+  .home-contact-modern .contact-card__value-home--truncate { font-size: 0.82rem; letter-spacing: 0.01em; }
+}
+
+/* 2026-11-20, cerut: nota de sub câmpul de mesaj (în locul atașării de imagini). Pe verde: crem, ramă pe 2 straturi ca rama
+   „Cine suntem noi?” (bej deschis înăuntru, bej-verde afară), sticlă foarte ușoară. */
+.form-callback-note {
+  margin: 0;
+  padding: 14px 18px;
+  border-radius: 12px;
+  font-family: 'Jost', 'Inter', sans-serif;
+  font-weight: 500;
+  font-size: 13px;
+  line-height: 1.45;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-align: center;
+  text-wrap: balance;
+}
+.home-contact-modern .form-callback-note {
+  color: #faf3e4;
+  background: rgba(250, 243, 228, 0.08);
+  box-shadow: 0 0 0 1px rgba(243, 232, 207, 0.92), 0 0 0 2px #aca485;
+}
+
+/* 2026-11-20, cerut: nota fără ramă și scrisul puțin mai mare (13 → 15 px; telefon 14 px) */
+.form-callback-note { padding: 6px 0; font-size: 17px; background: none; box-shadow: none; } /* 15 → 17 px (cerut încă un pic) */
+.home-contact-modern .form-callback-note { background: none; box-shadow: none; }
+@media (max-width: 768px) { .form-callback-note { font-size: 15px; } }
+
+/* ═══ 2026-11-21, cerut („textele din formular nu respectă ierarhia”): o singură ierarhie, desktop și telefon ═══
+   titlu > valorile cardurilor > textul câmpurilor 16 px (și selectul: era 16,5 / 15) > butonul 14 / 13 px (pe telefon era 10,5, mai mic decât bifa)
+   > bifa de confidențialitate 13 / 12 px (era 18 / 15, mai mare decât câmpurile). Nota „Echipa NOMA revine…” rămâne cum a cerut Vlad (17 / 15). */
+.home-contact-modern .contact-content__inner-home .luxury-select-trigger__content span,
+.home-contact-modern .contact-content__inner-home .selected-package-badge__text { font-size: 16px; }
+.home-contact-modern .contact-content__inner-home .form-terms-label { font-size: 13px; line-height: 1.5; }
+.home-contact-modern .contact-content__inner-home .btn-submit-home { font-size: 14px; }
+@media (max-width: 768px) {
+  .home-contact-modern .contact-content__inner-home .form-terms-label { font-size: 12px; }
+  .home-contact-modern .contact-content__inner-home .btn-submit-home { font-size: 13px; }
+}
+
+/* ═══ 2026-11-21, cerut („încă mi se par prea mari mărimile la text, parcă nu respectă ierarhia”), DOAR pe telefon ═══
+   Ierarhia măsurată: titlu 24 > valorile cardurilor 13,1 > câmpuri 16 (iOS nu mărește pagina doar la ≥ 16 px) > buton 13 > notă > bifă (cea mai mică, text legal);
+   eticheta cardului < valoarea lui. Înainte pe telefon: notă 15 px (aproape cât câmpurile, peste buton), bifă 13,5 (peste buton), etichetă card 14 (peste valoarea de 13,1). */
+@media (max-width: 768px) {
+  .home-contact-modern .mobile-only-contact-info .contact-card__title-home { font-size: 12px; }
+  .home-contact-modern .form-callback-note { font-size: 16px; font-weight: 500; } /* cerut: nota „Echipa NOMA revine…” mai mare, înapoi la 15 px (12,5 era prea mic) */
+  .home-contact-modern .contact-content__inner-home .form-terms-text,
+  .home-contact-modern .contact-content__inner-home .form-terms-text a { font-size: 12px; }
+}
+
+/* 2026-11-21, cerut („chiar în field, la placeholder”), telefon: placeholderele (majuscule, spațiate) erau prea mari. Textul scris de utilizator rămâne 16 px
+   (sub 16 px iOS mărește pagina la focus), dar sugestia din câmp coboară la 13 px; la fel eticheta „Alege un pachet” din selectul fals, care are rol de placeholder. */
+@media (max-width: 768px) {
+  .home-contact-modern .form-input-modern::placeholder,
+  .home-contact-modern .form-textarea-modern::placeholder,
+  .home-contact-modern .noma-phone-input::placeholder,
+  .home-contact-modern .noma-phone-wrap input::placeholder { font-size: 13px; }
+  .home-contact-modern .contact-content__inner-home .luxury-select-trigger__content span { font-size: 13px; }
+}
+
+/* 2026-11-21, cerut („Hai să vorbim nu este centrat, nu are distanțe egale”), telefon: 29 px de la marginea de sus a secțiunii verzi până la titlu, 52 px de la titlu
+   până la primul card. Cardurile și formularul urcă 23 px: 29 / 29. Titlul rămâne unde e. */
+@media (max-width: 768px) {
+  .home-contact-modern .home-contact-editorial { margin-bottom: -23px; }
 }

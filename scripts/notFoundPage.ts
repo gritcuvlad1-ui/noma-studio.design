@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { projects } from '../src/data/projects';
-import { getProjectCoverImage } from '../src/utils/projectCover';
+import { getProjectCoverImage, projectPath } from '../src/utils/projectCover';
 import { buildSrcSet, smallestSrc } from '../src/utils/images';
 import {
   NOT_FOUND_COPY,
@@ -10,8 +10,7 @@ import {
 } from '../src/pages/notFoundCopy';
 
 /* 404.html: pagina pe care Vercel o servește, cu cod HTTP 404, pentru orice
-   adresă care nu există (nu e fișier static și nu începe cu /admin, vezi
-   vercel.json). E o pagină STATICĂ, fără bundle JS al aplicației: nu are cum
+   adresă care nu există (nu e fișier static; vezi vercel.json). E o pagină STATICĂ, fără bundle JS al aplicației: nu are cum
    să dea erori de hidratare pe /ru/... sau /en/... și se încarcă instant.
    Stilurile vin din src/pages/NotFound.css (aceeași sursă ca pagina React), iar
    textele din src/pages/notFoundCopy.ts. Un script inline de câteva rânduri
@@ -56,14 +55,15 @@ export function renderNotFoundHtml(root: string): string {
   );
 
   return `<!doctype html>
-<html lang="ro">
+<html lang="ro" class="noma-brown-bars">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>${esc(meta.ro.title)}</title>
     <meta name="robots" content="noindex, follow" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <meta name="theme-color" content="#1c1410" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -72,16 +72,30 @@ export function renderNotFoundHtml(root: string): string {
     <style>
       :root { --noma-page-bg: #e8dcc0; }
       html, body { margin: 0; background: #e8dcc0; }
+      /* barele Safari cafenii, ca pe restul site-ului (vezi index.css .bar-under) */
+      .bar-under, .bar-edge-first { display: none; }
+      @media (max-width: 992px) {
+        html { background: #1c1410; }
+        /* body transparent: Safari ia culoarea barei de sus din html+body; cremul îl ține .notfound-page */
+        body { background: transparent; }
+        .notfound-page { background: #e8dcc0; min-height: 100vh; }
+        .bar-under { display: block; position: sticky; top: 1px; z-index: 0; height: 100vh; margin-bottom: -100vh; background: #1c1410; pointer-events: none; }
+        .notfound-page { position: relative; }
+        .bar-edge-first { display: block; position: fixed; left: 0; right: 0; bottom: -300px; height: 304px; background: #1c1410; z-index: 2998; pointer-events: none; }
+      }
       .notfound-copy[hidden] { display: none; }
 ${css}
     </style>
   </head>
   <body>
+    <div class="bar-under" aria-hidden="true"></div>
+    <div class="bar-edge-first" id="bar-edge-first" aria-hidden="true"></div>
+    <script>addEventListener("scroll",function f(){if(scrollY>0){document.getElementById("bar-edge-first").style.display="none";removeEventListener("scroll",f)}},{passive:true})</script>
     <div class="notfound-page">
       <a class="notfound-wordmark" href="/">NOMA</a>
       <div class="notfound-container">
       ${blocks}
-        <a class="notfound-photo" id="nf-photo" href="/portofoliu/${project.id}" aria-label="${esc(meta.ro.view)}">
+        <a class="notfound-photo" id="nf-photo" href="${projectPath(project)}" aria-label="${esc(meta.ro.view)}">
           <span class="notfound-photo-frame">
             <picture class="rp">
               <source type="image/avif" srcset="${esc(buildSrcSet(cover, false, 'avif'))}" sizes="${esc(NOT_FOUND_PHOTO_SIZES)}" />
@@ -104,7 +118,7 @@ ${css}
         for (var i = 0; i < blocks.length; i++) blocks[i].hidden = blocks[i].getAttribute('data-lang') !== l;
         var a = document.getElementById('nf-photo');
         a.setAttribute('aria-label', m[l].view);
-        a.setAttribute('href', '/' + l + '/portofoliu/${project.id}');
+        a.setAttribute('href', '/' + l + '${projectPath(project)}');
       })();
     </script>
   </body>

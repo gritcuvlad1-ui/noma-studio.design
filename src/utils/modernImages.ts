@@ -8,8 +8,12 @@
 export const MODERN_WIDTHS = {
   'cursuri/lectiile.jpg': [480, 720, 960, 1280], // afișată 825px pe desktop 1350, ~320px pe mobil
   'cursuri/curs-video-poster.jpg': [720], // `poster` acceptă o singură adresă: 328px afișat × 2
-  'portofoliu-studio2/IMG_2616.webp': [320, 480, 640], // /servicii consultatii, inainte: afisata 226-260px, originalul 1536px
-  'portofoliu-studio2/IMG_2620.webp': [320, 480, 640], // idem, dupa
+  // /servicii sus: obiecte 3D separate (Blender, fundal transparent); a doua lățime = decupajul original (DPR 2)
+  'servicii/scena-fotoliu-stabil.webp': [132, 263],
+  'servicii/scena-maslin-scanat.webp': [143, 286],
+  'servicii/scena-podea-travertin.webp': [1610, 3220],
+  'servicii/scena-lampa-maro.webp': [186, 371],
+  'servicii/scena-tablou-cafeniu.webp': [478, 956],
   'cursuri/nicu-avatar.jpg': [96, 160], // 64px desktop, 42px mobil
   'curs-landing/practice-masuratori.webp': [360, 540, 700], // 340px, doar desktop
   'curs-landing/practice-santier.webp': [360, 540, 700],

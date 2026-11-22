@@ -1,0 +1,146 @@
+/* Acordeon de întrebări frecvente, în stilul NOMA (2026-11-17).
+   Card închis la culoare (maroniul paginii, #3d2b1f) pe foaia crem, ca inelul și haloul `#ffe4bd` (tokenii --hv-*, efectul C
+   din ierarhia hover-ului) să se VADĂ: pe crem ar fi dispărut. În repaus: inel fin, aproape stins. La hover și când e deschis:
+   inelul se aprinde + haloul de 8px (aprins „ca un LED”). Fără mutare, fără mărire, fără micșorare la apăsare; doar culoare/ramă,
+   lin (.3s). Iconița + se face − (linia verticală dispare). Panoul: grid 0fr→1fr, zero măsurători JS. Pe telefon fără tranziție de
+   înălțime (orice tranziție de înălțime pe WebKit mobil vibrează). */
+
+.post-body .qa {
+  margin: 0 0 12px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #4a372b 0%, #3d2b1f 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 228, 189, 0.2), inset 0 0 0 2px rgba(255, 255, 255, 0.03), 0 8px 20px -10px rgba(61, 43, 31, 0.55);
+  transition: box-shadow var(--hv-ease, 0.3s ease-in-out);
+}
+
+/* h3 al întrebării: fără marginile paginii */
+.post-body .qa .qa-question {
+  margin: 0;
+  font: inherit;
+}
+
+.qa-summary {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 0 !important;
+  padding: 18px 20px;
+  cursor: pointer;
+  border-radius: 14px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.qa-text {
+  font-family: 'Jost', 'Inter', sans-serif;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.45;
+  color: #f6ead7; /* 12.7:1 pe #3d2b1f */
+}
+
+.qa-summary:focus-visible {
+  outline: 2px solid #ffe4bd;
+  outline-offset: 2px;
+}
+
+/* iconița: cerc cu inel fin, + care devine − */
+.qa-icon {
+  position: relative;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(255, 228, 189, 0.45);
+  transition: box-shadow var(--hv-ease, 0.3s ease-in-out);
+}
+.qa-icon::before,
+.qa-icon::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 11px;
+  height: 1.5px;
+  margin: -0.75px 0 0 -5.5px;
+  border-radius: 1px;
+  background: #ffe4bd;
+  transition: transform 0.3s ease-in-out;
+}
+.qa-icon::after {
+  transform: rotate(90deg);
+}
+.qa--open .qa-icon::after {
+  transform: rotate(0deg);
+}
+
+/* panoul: răspunsul e în HTML și când e închis (înălțime 0, nu display:none) */
+.qa-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.38s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.qa--open .qa-panel {
+  grid-template-rows: 1fr;
+}
+.qa-panel-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+.post-body .qa .qa-answer {
+  margin: 0;
+  padding: 0 20px 20px;
+  font-family: 'Jost', 'Inter', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 300;
+  line-height: 1.7;
+  color: rgba(246, 234, 215, 0.88); /* ~10:1 pe #3d2b1f */
+}
+
+/* deschis = LED aprins (rama + haloul rămân), puțin mai discret decât la hover */
+.qa--open {
+  box-shadow: inset 0 0 0 1px rgba(255, 228, 189, 0.75), inset 0 0 0 2px rgba(255, 255, 255, 0.03), 0 0 8px 0 rgba(255, 228, 189, 0.35), 0 8px 20px -10px rgba(61, 43, 31, 0.55);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .qa:hover {
+    box-shadow: inset 0 0 0 1px var(--hv-ring, #ffe4bd), inset 0 0 0 2px rgba(255, 255, 255, 0.03), var(--hv-halo, 0 0 8px 0 #ffe4bd), 0 8px 20px -10px rgba(61, 43, 31, 0.55);
+  }
+  .qa:hover .qa-icon {
+    box-shadow: inset 0 0 0 1px var(--hv-ring, #ffe4bd);
+  }
+}
+/* geamănul pe telefon: același efect cât ține degetul, cu .1s întârziere ca atingerile de scroll să nu-l aprindă */
+@media (hover: none) {
+  .qa:has(.qa-summary:active) {
+    box-shadow: inset 0 0 0 1px var(--hv-ring, #ffe4bd), inset 0 0 0 2px rgba(255, 255, 255, 0.03), var(--hv-halo, 0 0 8px 0 #ffe4bd), 0 8px 20px -10px rgba(61, 43, 31, 0.55);
+    transition-delay: 0.1s;
+  }
+}
+
+@media (max-width: 768px) {
+  .qa-summary {
+    padding: 16px 16px;
+    gap: 12px;
+  }
+  .qa-text {
+    font-size: 0.95rem;
+  }
+  .post-body .qa .qa-answer {
+    padding: 0 16px 18px;
+  }
+  .qa-panel {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qa-panel,
+  .qa-icon::before,
+  .qa-icon::after {
+    transition: none;
+  }
+}

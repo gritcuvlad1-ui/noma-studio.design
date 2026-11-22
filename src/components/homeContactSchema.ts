@@ -9,9 +9,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
    mesajele sunt exact cele de dinainte. */
 type ContactMessages = {
   nameError: string;
-  emailError: string;
   phoneError: string;
-  messageError: string;
   termsError: string;
 };
 
@@ -19,9 +17,8 @@ export const makeHomeContactResolver = (m: ContactMessages) =>
   zodResolver(
     z.object({
       name: z.string().min(2, { message: m.nameError }),
-      email: z.string().email({ message: m.emailError }),
       phone: z.string().min(6, { message: m.phoneError }),
-      message: z.string().min(10, { message: m.messageError }).max(8000),
+      message: z.string().max(8000), /* opțional (2026-11-20, cerut: „lasă un comentariu (opțional)”) */
       terms: z.boolean().refine((val) => val === true, {
         message: m.termsError,
       }),

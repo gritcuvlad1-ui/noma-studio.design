@@ -23,9 +23,8 @@ import {
   Clock,
   Instagram,
   Loader2,
-  Image as ImageIcon,
+  Phone,
   Tag,
-  BookOpen,
 } from "lucide-react";
 import { IconClose, IconChevronDown, IconCheck } from "../components/PremiumIcons";
 import { Link, useSearchParams } from "react-router-dom";
@@ -59,13 +58,11 @@ const SITE_URL = "https://noma.md";
 // era `/og-contact.jpg` — fișier inexistent (404 la partajare); repointat
 // spre og-image.jpg, singura poză de partajare care există real în public/.
 const OG_IMAGE = `${SITE_URL}/og-image.jpg`;
-const MAX_FILES = 5;
-const ACCEPT = "image/*";
-const FORM_FIELDS = ["name", "email", "phone", "message"] as const;
+const FORM_FIELDS = ["name", "phone"] as const; /* mesajul e opțional (2026-11-20), nu intră în progres */
 
 export interface PackageItem {
   id: string;
-  category: "services" | "courses";
+  category: "services";
   label: {
     ro: string;
     en: string;
@@ -101,42 +98,6 @@ const PACKAGES: PackageItem[] = [
       ru: "Пакет Signature: Премиум Жилой Дизайн (37€/м²)"
     }
   },
-  {
-    id: "consultatie",
-    category: "services",
-    label: {
-      ro: "Consultație de Design (online / la birou / pe șantier)",
-      en: "Design Consultation (online / studio / on-site)",
-      ru: "Дизайн-консультация (онлайн / в офисе / на объекте)"
-    }
-  },
-  {
-    id: "grup-incepatori",
-    category: "courses",
-    label: {
-      ro: "NOMA School: Curs Începători (Grup)",
-      en: "NOMA School: Beginners Course (Group)",
-      ru: "NOMA School: Курс для начинающих (Группа)"
-    }
-  },
-  {
-    id: "individual-avansat",
-    category: "courses",
-    label: {
-      ro: "NOMA School: Curs Avansați (Individual 1:1)",
-      en: "NOMA School: Advanced Course (1:1 Individual)",
-      ru: "NOMA School: Продвинутый курс (Индивидуально 1:1)"
-    }
-  },
-  {
-    id: "3dsmax-grup",
-    category: "courses",
-    label: {
-      ro: "NOMA School: 3Ds Max (Grup)",
-      en: "NOMA School: 3Ds Max (Group)",
-      ru: "NOMA School: 3Ds Max (Группа)"
-    }
-  }
 ];
 
 const LUXURY_EASE = [0.16, 1, 0.3, 1] as const;
@@ -144,7 +105,6 @@ const LUXURY_Y = 52;
 const LUXURY_BLUR = "6px";
 
 const SPRING_UI = { type: "spring", stiffness: 260, damping: 30 } as const;
-const SPRING_POP = { type: "spring", stiffness: 350, damping: 24 } as const;
 
 const fadeUp = {
   hidden: { opacity: 0, y: LUXURY_Y, filter: `blur(${LUXURY_BLUR})` },
@@ -180,39 +140,13 @@ const cardVariant = {
 };
 
 
-const chipVariant = {
-  hidden: { opacity: 0, scale: 0.92, filter: "blur(4px)" },
-  show: {
-    opacity: 1,
-    scale: 1,
-    filter: "blur(0px)",
-    transition: SPRING_POP,
-  },
-  exit: {
-    opacity: 0,
-    scale: 0.92,
-    filter: "blur(4px)",
-    transition: { duration: 0.2 },
-  },
-};
 
-interface PreviewFile {
-  id: string;
-  name: string;
-  preview: string;
-  size: number;
-  /* fișierul în sine: se micșorează și se atașează la trimitere (contactSubmit.ts) */
-  file: File;
-}
 
 
 
 
 const isNameValid = (value: string) => value.trim().length >= 2;
-const isEmailValid = (value: string) =>
-  /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
 const isPhoneValid = (value: string) => value.replace(/\D/g, "").length >= 10;
-const isMessageValid = (value: string) => value.trim().length >= 10;
 
 const Contact = () => {
   const { t, language } = useLanguage();
@@ -220,7 +154,6 @@ const Contact = () => {
 
   const progressId = useId();
   const formRef = useRef<HTMLFormElement | null>(null);
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const honeypotRef = useRef<HTMLInputElement>(null);
   const sectionRef = useRef<HTMLElement | null>(null);
   const cardsRef = useRef<HTMLDivElement | null>(null);
@@ -233,8 +166,6 @@ const Contact = () => {
   const [isPending, setIsPending] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [progress, setProgress] = useState(0);
-  const [previews, setPreviews] = useState<PreviewFile[]>([]);
-  const [isDragging, setIsDragging] = useState(false);
   const [isSelectOpen, setIsSelectOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
 
@@ -245,12 +176,8 @@ const Contact = () => {
     () =>
       z.object({
         name: z.string().min(2, { message: t.contact.nameError }),
-        email: z.string().email({ message: t.contact.emailError }),
         phone: z.string().min(6, { message: t.contact.phoneError }),
-        message: z
-          .string()
-          .min(10, { message: t.contact.messageError })
-          .max(8000),
+        message: z.string().max(8000), /* opțional (2026-11-20) */
         terms: z.boolean().refine((val) => val === true, {
           message: t.contact.termsError,
         }),
@@ -265,7 +192,6 @@ const Contact = () => {
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: "",
-      email: "",
       phone: "",
       message: "",
       terms: false,
@@ -304,9 +230,7 @@ const Contact = () => {
   useEffect(() => {
     const validators: Record<(typeof FORM_FIELDS)[number], (value: string) => boolean> = {
       name: isNameValid,
-      email: isEmailValid,
       phone: isPhoneValid,
-      message: isMessageValid,
     };
 
     const filled = FORM_FIELDS.filter((fieldName) => {
@@ -317,11 +241,6 @@ const Contact = () => {
     setProgress((filled / (FORM_FIELDS.length + 1)) * 100);
   }, [watchedValues]);
 
-  useEffect(() => {
-    return () => {
-      previews.forEach((preview) => URL.revokeObjectURL(preview.preview));
-    };
-  }, [previews]);
 
   useEffect(() => {
     return () => {
@@ -369,60 +288,10 @@ const Contact = () => {
     [form, focusField]
   );
 
-  const handleFiles = useCallback(
-    (files: FileList | null) => {
-      if (!files) return;
 
-      if (previews.length >= MAX_FILES) {
-        toast.error(t.contact.maxFilesError);
-        return;
-      }
 
-      const accepted = Array.from(files)
-        .filter((file) => file.type.startsWith("image/"))
-        .slice(0, MAX_FILES - previews.length);
 
-      if (!accepted.length) return;
 
-      setPreviews((prev) => [
-        ...prev,
-        ...accepted.map((file) => ({
-          id: Math.random().toString(36).substring(2, 9),
-          name: file.name,
-          preview: URL.createObjectURL(file),
-          size: file.size,
-          file,
-        })),
-      ]);
-    },
-    [previews.length, t]
-  );
-
-  const removePreview = useCallback((id: string) => {
-    setPreviews((prev) => {
-      const target = prev.find((item) => item.id === id);
-      if (target) URL.revokeObjectURL(target.preview);
-      return prev.filter((item) => item.id !== id);
-    });
-  }, []);
-
-  const onDragOver = useCallback((event: React.DragEvent) => {
-    event.preventDefault();
-    setIsDragging(true);
-  }, []);
-
-  const onDragLeave = useCallback(() => {
-    setIsDragging(false);
-  }, []);
-
-  const onDrop = useCallback(
-    (event: React.DragEvent) => {
-      event.preventDefault();
-      setIsDragging(false);
-      handleFiles(event.dataTransfer.files);
-    },
-    [handleFiles]
-  );
 
   const onSubmit = useCallback(
     async (data: FormValues) => {
@@ -433,7 +302,7 @@ const Contact = () => {
       const packageLabel = match ? match.label[activeLang] : "";
 
       const finalMessage = packageLabel
-        ? `[Pachet/Curs selectat: ${packageLabel}]\n\n${data.message}`
+        ? `[Pachet selectat: ${packageLabel}]\n\n${data.message}`
         : data.message;
 
       setIsPending(true);
@@ -447,7 +316,6 @@ const Contact = () => {
         await sendContact(
           {
             name: data.name,
-            email: data.email,
             phone: data.phone,
             message: finalMessage,
             terms: data.terms,
@@ -455,7 +323,7 @@ const Contact = () => {
             lang: activeLang,
             website: honeypotRef.current?.value ?? "",
           },
-          previews.map((p) => p.file)
+          []
         );
 
         trackOnce('form_submitted', { form_name: 'contact' }); // doar după succes confirmat de /api/contact
@@ -463,10 +331,6 @@ const Contact = () => {
         setIsSuccess(true);
         form.reset();
 
-        setPreviews((prev) => {
-          prev.forEach((item) => URL.revokeObjectURL(item.preview));
-          return [];
-        });
 
         setProgress(0);
 
@@ -481,7 +345,7 @@ const Contact = () => {
         });
       }
     },
-    [form, t, language, previews]
+    [form, t, language]
   );
 
   const infoItems = useMemo(
@@ -499,6 +363,14 @@ const Contact = () => {
         value: t.contact.cardHoursValue,
         href: undefined as string | undefined,
         external: false,
+      },
+      {
+        Icon: Phone,
+        title: t.contact.phoneLabel,
+        value: "+373 62 167 165",
+        href: "tel:+37362167165",
+        external: false,
+        truncate: true,
       },
       {
         Icon: Mail,
@@ -552,7 +424,6 @@ const Contact = () => {
     ? PACKAGES.find((p) => p.id === selectedPkgValue)
     : null;
   const selectedLabel = selectedPkgMatch ? selectedPkgMatch.label[activeLang] : "";
-  const selectedPkgCategory = selectedPkgMatch ? selectedPkgMatch.category : "";
 
   return (
     <>
@@ -647,11 +518,7 @@ const Contact = () => {
                           <div className="selected-package-badge">
                             <div className="selected-package-badge__content">
                               <div className="selected-package-badge__icon">
-                                {selectedPkgCategory === "courses" ? (
-                                  <BookOpen size={13} strokeWidth={2} />
-                                ) : (
-                                  <Tag size={13} strokeWidth={2} />
-                                )}
+                                <Tag size={13} strokeWidth={2} />
                               </div>
                               <span className="selected-package-badge__text">
                                 {activeLang === "ro" && <>Pachet selectat: <strong>{selectedLabel}</strong></>}
@@ -684,9 +551,9 @@ const Contact = () => {
                                   <Tag size={14} strokeWidth={1.5} />
                                 </div>
                                 <span>
-                                  {activeLang === "ro" && "Alege un pachet sau curs (opțional)"}
-                                  {activeLang === "en" && "Choose a package or course (optional)"}
-                                  {activeLang === "ru" && "Выберите пакет или курс (опционально)"}
+                                  {activeLang === "ro" && "Alege un pachet (opțional)"}
+                                  {activeLang === "en" && "Choose a package (optional)"}
+                                  {activeLang === "ru" && "Выберите пакет (опционально)"}
                                 </span>
                               </div>
                               <div className="luxury-select-trigger__chevron">
@@ -732,34 +599,6 @@ const Contact = () => {
                                     ))}
                                   </div>
 
-                                  {/* Courses Group */}
-                                  <div className="luxury-select-group">
-                                    <div className="luxury-select-group-title">
-                                      {activeLang === "ro" && "NOMA School"}
-                                      {activeLang === "en" && "NOMA School Courses"}
-                                      {activeLang === "ru" && "Курсы NOMA School"}
-                                    </div>
-                                    {PACKAGES.filter((p) => p.category === "courses").map((pkg) => (
-                                      <div
-                                        key={pkg.id}
-                                        className={cn(
-                                          "luxury-select-option",
-                                          field.value === pkg.id && "luxury-select-option--selected"
-                                        )}
-                                        onClick={() => {
-                                          field.onChange(pkg.id);
-                                          setIsSelectOpen(false);
-                                        }}
-                                      >
-                                        <span>{pkg.label[activeLang]}</span>
-                                        {field.value === pkg.id && (
-                                          <div className="luxury-select-option__check">
-                                            <IconCheck size={13} strokeWidth={3} />
-                                          </div>
-                                        )}
-                                      </div>
-                                    ))}
-                                  </div>
                                 </motion.div>
                               )}
                             </AnimatePresence>
@@ -791,7 +630,7 @@ const Contact = () => {
                             aria-required="true"
                             aria-invalid={!!errors.name}
                             {...field}
-                            onKeyDown={createEnterHandler("name", "contactemail")}
+                            onKeyDown={createEnterHandler("name", "clientphone")}
                           />
                         </FormControl>
 
@@ -813,49 +652,6 @@ const Contact = () => {
                   )}
                 />
 
-                <FormField
-                  control={form.control}
-                  name="email"
-                  render={({ field }) => (
-                    <motion.div
-                      variants={mv}
-                      initial="hidden"
-                      animate={sectionInView ? "show" : "hidden"}
-                      transition={{ duration: 0.48, delay: 0.28, ease: LUXURY_EASE }}
-                    >
-                      <FormItem className="form-field-modern" aria-label="client email">
-                        <span className="visually-hidden">{t.contact.emailLabel}</span>
-                        <FormControl>
-                          <Input
-                            id="contactemail"
-                            type="email"
-                            placeholder={t.contact.emailPlaceholder}
-                            className={cn("form-input-modern", !isSuccess && errors.email && "error")}
-                            autoComplete="email"
-                            aria-required="true"
-                            aria-invalid={!!errors.email}
-                            {...field}
-                            onKeyDown={createEnterHandler("email", "clientphone")}
-                          />
-                        </FormControl>
-
-                        <AnimatePresence mode="wait">
-                          {!isSuccess && errors.email && (
-                            <motion.div
-                              key="err-email"
-                              initial={{ opacity: 0, y: -4 }}
-                              animate={{ opacity: 1, y: 0 }}
-                              exit={{ opacity: 0, y: -4 }}
-                              transition={{ duration: 0.2 }}
-                            >
-                              <FormMessage className="form-error-message" />
-                            </motion.div>
-                          )}
-                        </AnimatePresence>
-                      </FormItem>
-                    </motion.div>
-                  )}
-                />
 
                 <FormField
                   control={form.control}
@@ -961,92 +757,8 @@ const Contact = () => {
                   animate={sectionInView ? "show" : "hidden"}
                   transition={{ duration: 0.5, delay: 0.46, ease: LUXURY_EASE }}
                 >
-                  <label
-                    htmlFor="contact-file-upload"
-                    className={cn(
-                      "inspiration-upload-area",
-                      isDragging && "inspiration-upload-area--drag"
-                    )}
-                    onDragOver={onDragOver}
-                    onDragLeave={onDragLeave}
-                    onDrop={onDrop}
-                  >
-                    <div className="inspiration-upload-inner" aria-hidden="true">
-                      <div className="inspiration-upload-icon">
-                        <ImageIcon size={28} strokeWidth={1.2} />
-                      </div>
-                      <div className="inspiration-upload-text">
-                        <span className="inspiration-upload-title">
-                          {t.contact.uploadTitle}
-                        </span>
-                        <span className="inspiration-upload-sub">
-                          {t.contact.uploadSub}
-                        </span>
-                      </div>
-                    </div>
-
-                    <AnimatePresence>
-                      {previews.length > 0 && (
-                        <motion.div
-                          className="inspiration-preview"
-                          initial={{ opacity: 0, y: -8 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -8 }}
-                          transition={{ duration: 0.3, ease: LUXURY_EASE }}
-                        >
-                          {previews.map((preview) => (
-                            <motion.div
-                              key={preview.id}
-                              className="inspiration-chip"
-                              variants={chipVariant}
-                              initial="hidden"
-                              animate="show"
-                              exit="exit"
-                            >
-                              <img
-                                src={preview.preview}
-                                alt=""
-                                width={20}
-                                height={20}
-                                loading="lazy"
-                              />
-                              <span>
-                                {preview.name.length > 18
-                                  ? `${preview.name.slice(0, 15)}...`
-                                  : preview.name}
-                              </span>
-                              <button
-                                type="button"
-                                className="inspiration-chip-remove"
-                                aria-label={`${t.contact.removeFile} ${preview.name}`}
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  removePreview(preview.id);
-                                }}
-                              >
-                                <IconClose size={10} strokeWidth={2.5} />
-                              </button>
-                            </motion.div>
-                          ))}
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-
-                    <input
-                      id="contact-file-upload"
-                      ref={fileInputRef}
-                      type="file"
-                      accept={ACCEPT}
-                      multiple
-                      className="visually-hidden"
-                      aria-hidden="true"
-                      tabIndex={-1}
-                      onChange={(event) => {
-                        handleFiles(event.target.files);
-                        event.target.value = "";
-                      }}
-                    />
-                  </label>
+                  {/* 2026-11-20, cerut: atașarea de imagini scoasă; în locul ei, nota încadrată */}
+                  <p className="form-callback-note">{t.contact.callbackNote}</p>
                 </motion.div>
 
                 <motion.div 
@@ -1171,16 +883,18 @@ const Contact = () => {
                 intersecție traseul se taie exact acolo. */}
             <svg
               className="contact-side__mark"
+              viewBox="0 0 620 620"
               aria-hidden="true"
               focusable="false"
             >
               <defs>
                 <filter
                   id="noma-mark-outline"
-                  x="-5%"
-                  y="-5%"
-                  width="110%"
-                  height="110%"
+                  filterUnits="userSpaceOnUse"
+                  x="0"
+                  y="0"
+                  width="100%"
+                  height="100%"
                   colorInterpolationFilters="sRGB"
                 >
                   <feMorphology
@@ -1200,15 +914,29 @@ const Contact = () => {
                 </filter>
               </defs>
 
-              <text
-                x="50%"
-                y="50%"
-                textAnchor="middle"
-                dominantBaseline="central"
-                filter="url(#noma-mark-outline)"
-              >
-                N
-              </text>
+              {/* 2026-11-11, cerut: „n”-ul NOU din logo, nu „N”-ul cu serife. Rapoartele din NomaLogo.tsx (aceeași înălțime, același gol de 3 între
+                 picioare, capete drepte), picioarele puțin mai subțiri: 7.5 în loc de 9 (cerut 2026-11-11).
+
+                 Filtrul stă pe <g> fără transformare, ca raza de contur (1) să rămână 1px pe ecran; litera e scalată pe <path>.
+                 Zona filtrului = tot pătratul (userSpaceOnUse): implicit e cutia liniei de mijloc, fără grosime, și tăia conturul exterior. */}
+
+              <g filter="url(#noma-mark-outline)">
+
+                <path
+
+                  d="M34.25 93V79A5.25 5.25 0 0 1 44.75 79V93"
+
+                  transform="translate(310 310) scale(17.2) translate(-39.5 -81.5)"
+
+                  fill="none"
+
+                  stroke="#000"
+
+                  strokeWidth="7.5"
+
+                />
+
+              </g>
             </svg>
 
             <div className="contact-side__list">

@@ -43,20 +43,22 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: var(--transition-smooth);
+  border: 1px solid transparent;
+  transition: border-color var(--hv-ease), box-shadow var(--hv-ease);
   z-index: 2;
 }
 
+/* hover comun (index.css, --hv-*): ramă + halou, fără mărire */
 @media (hover: hover) and (pointer: fine) {
   .slider-arrow:hover {
-    background: var(--color-gold);
-    transform: scale(1.1);
+    border-color: var(--hv-ring);
+    box-shadow: var(--hv-halo);
   }
 }
 @media (hover: none) {
   .slider-arrow:active {
-    background: var(--color-gold);
-    transform: scale(1.1);
+    border-color: var(--hv-ring);
+    box-shadow: var(--hv-halo);
     transition-delay: 0.1s; /* atingerile de scroll nu aprind efectul */
   }
 }

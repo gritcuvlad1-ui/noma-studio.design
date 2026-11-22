@@ -244,35 +244,6 @@ export const useRevealActive = (ref: RefObject<Element>, amount: number = 0.25) 
   return active;
 };
 
-/* ── LINIE DELIMITATOARE între secțiuni — copiată de pe /curs (ClDivider):
-   se desenează din centru (scaleX 0→1) ȘI se limpezește din blur 6px, la
-   fiecare intrare (histerezis). Culoarea = a homepage-ului (vișiniu #7d4448,
-   cel din titluri), nu roz ca pe /curs. Ca la /curs, trigger pe un wrapper
-   simplu (un nod cu scaleX:0 are aria 0 și n-ar intra niciodată în view). ── */
-export const HomeDivider = () => {
-  const wrapRef = useRef<HTMLDivElement>(null);
-  const inView = useRevealActive(wrapRef, 0.01);
-  return (
-    <div ref={wrapRef} className="home-divider-wrap" aria-hidden="true">
-      <motion.div
-        className="home-divider"
-        style={{ originX: 0.5 }}
-        initial={DIVIDER_HIDDEN}
-        animate={inView ? DIVIDER_SHOW : DIVIDER_HIDDEN}
-        transition={DIVIDER_TRANSITION}
-      />
-    </div>
-  );
-};
-
-const DIVIDER_HIDDEN = { scaleX: 0, opacity: 0, filter: 'blur(6px)' };
-const DIVIDER_SHOW = { scaleX: 1, opacity: 1, filter: 'blur(0px)', transitionEnd: { filter: 'none' } };
-/* /curs: 0.8s / filtru 0.9s ⇒ −18% */
-const DIVIDER_TRANSITION = {
-  duration: 0.65,
-  ease: REVEAL_EASE,
-  filter: { duration: 0.74, ease: [0.37, 0, 0.63, 1] as const },
-};
 
 const CARD_SHOW = {
   opacity: 1,

@@ -28,7 +28,7 @@ const CookieConsent = () => {
   const boxRef = useRef<HTMLDivElement>(null);
   const { pathname } = useLocation();
   /* pe paginile legale stratul gri nu blochează: omul trebuie să poată citi politica înainte să aleagă */
-  const onLegalPage = /^\/(?:(?:ru|en)\/)?(?:privacy|terms)\/?$/.test(pathname);
+  const onLegalPage = /^\/(?:(?:ru|en)\/)?(?:privacy|cookies|terms)\/?$/.test(pathname);
 
   useEffect(() => {
     if (!ANALYTICS_ENABLED) return;
@@ -75,7 +75,7 @@ const CookieConsent = () => {
     <div className="cookie-banner" role="dialog" aria-modal="true" aria-label={t.cookies.aria} tabIndex={-1} ref={boxRef}>
       <p className="cookie-banner__text">
         {t.cookies.text}{' '}
-        <Link to={withLang('/privacy', language)} className="cookie-banner__link">
+        <Link to={withLang('/cookies', language)} className="cookie-banner__link">
           {t.cookies.more}
         </Link>
       </p>

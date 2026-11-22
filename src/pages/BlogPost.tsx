@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom';
 import { Head as Helmet } from 'vite-react-ssg';
 import { useLanguage, withLang } from '../i18n/LanguageContext';
 import { postBySlug, type BlogBlock } from '../data/blogPosts';
+import type { Language } from '../i18n/types';
 import {
   canonicalUrl,
   SITE_URL,
@@ -16,7 +17,18 @@ const OG_IMAGE = `${SITE_URL}/og-image.jpg`;
 /* eticheta de deasupra unui avertisment (`note`) */
 const NOTE_LABEL: Record<string, string> = { ro: 'De reținut', ru: 'Важно', en: 'Good to know' };
 
-function renderBlock(block: BlogBlock, i: number, language: string) {
+/* Linkuri interne în text (2026-10-28, regula „fără pagini fără linkuri”):
+   în datele articolului se scrie `[textul linkului](/servicii)`; aici devine
+   <Link> spre aceeași pagină în limba curentă. Doar adrese interne (/...). */
+function inline(text: string, language: Language) {
+  const parts = text.split(/(\[[^\]]+\]\(\/[^)\s]*\))/g);
+  return parts.map((part, k) => {
+    const m = part.match(/^\[([^\]]+)\]\((\/[^)\s]*)\)$/);
+    return m ? <Link key={k} to={withLang(m[2], language)}>{m[1]}</Link> : part;
+  });
+}
+
+function renderBlock(block: BlogBlock, i: number, language: Language) {
   switch (block.type) {
     case 'h2':
       return <h2 key={i}>{block.text}</h2>;
@@ -24,7 +36,7 @@ function renderBlock(block: BlogBlock, i: number, language: string) {
       return (
         <ul key={i}>
           {block.items.map((item, j) => (
-            <li key={j}>{item}</li>
+            <li key={j}>{inline(item, language)}</li>
           ))}
         </ul>
       );
@@ -32,13 +44,23 @@ function renderBlock(block: BlogBlock, i: number, language: string) {
       return (
         <aside key={i} className="post-note">
           <span className="post-note__label">{NOTE_LABEL[language] ?? NOTE_LABEL.ro}</span>
-          <p className="post-note__text">{block.text}</p>
+          <p className="post-note__text">{inline(block.text, language)}</p>
         </aside>
       );
     default:
-      return <p key={i}>{block.text}</p>;
+      return <p key={i}>{inline(block.text, language)}</p>;
   }
 }
+
+/* Pasul următor la finalul articolului: cine a citit despre prețuri ajunge la
+   servicii și la cerere. */
+const NEXT_STEP: Record<'design', Partial<Record<Language, { title: string; text: string; links: [string, string][] }>>> = {
+  design: {
+    ro: { title: 'Vrei să afli cât te costă proiectul tău?', text: 'Spune-ne suprafața și ce ai în plan, iar noi îți propunem pachetul potrivit.', links: [['Vezi serviciile și prețurile', '/servicii'], ['Cere o ofertă', '/contact']] },
+    ru: { title: 'Хотите узнать стоимость своего проекта?', text: 'Напишите площадь и что вы планируете, а мы предложим подходящий пакет.', links: [['Услуги и цены', '/servicii'], ['Запросить предложение', '/contact']] },
+    en: { title: 'Want to know what your project would cost?', text: "Tell us the floor area and what you have in mind, and we'll suggest the right package.", links: [['Services and prices', '/servicii'], ['Request a quote', '/contact']] },
+  },
+};
 
 const BlogPost = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -154,6 +176,24 @@ const BlogPost = () => {
 
           <div className="post-body">{content.body.map((block, i) => renderBlock(block, i, language))}</div>
         </article>
+
+        {(() => {
+          const next = NEXT_STEP.design[language];
+          if (!next) return null;
+          return (
+            <aside className="post-next" aria-labelledby="post-next-title">
+              <h2 id="post-next-title" className="post-next__title">{next.title}</h2>
+              <p className="post-next__text">{next.text}</p>
+              <div className="post-next__links">
+                {next.links.map(([label, to], k) => (
+                  <Link key={to} to={withLang(to, language)} className={k === 0 ? 'post-next__link post-next__link--main' : 'post-next__link'}>
+                    {label}
+                  </Link>
+                ))}
+              </div>
+            </aside>
+          );
+        })()}
       </div>
     </div>
   );
