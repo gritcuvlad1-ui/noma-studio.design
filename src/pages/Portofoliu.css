@@ -76,7 +76,7 @@
 
 /* ── 3. PROJECTS GRID ── */
 .projects-section {
-  padding: 10px 0 100px;
+  padding: 10px 0 56px; /* 2026-12-02: 100 → 56 px, egal cu spațiul de deasupra linkului „Vezi și proiectele…” (.portfolio-other margin-top) */
 }
 
 .projects-grid {
@@ -109,7 +109,7 @@
      ramei, dâra se contopește cu rama și conturul rămâne continuu.
      Fundalul nu se vede nicăieri altundeva — poza și panoul crem îl acoperă
      complet. */
-  background: rgb(178, 148, 118);
+  background: rgb(140, 138, 95);
   border-radius: 16px;
   overflow: hidden;
   /* 2026-11-05: într-un rând, cardul cu descriere pe un rând era întins la înălțimea vecinului și
@@ -121,7 +121,7 @@
      în arcele colțurilor pe WebKit (raportat: „la margini unde e rotunjit
      parcă vine mai subțire") — un inset box-shadow urmărește raza cu
      grosime constantă pe tot conturul. */
-  box-shadow: 0 0 30px rgba(178, 148, 118, 0.12), 0 0 8px rgba(178, 148, 118, 0.16);
+  box-shadow: 0 0 30px rgba(140, 138, 95, 0.12), 0 0 8px rgba(140, 138, 95, 0.16);
   /* MULT mai lent (era 0.6s) — apariția/dispariția luminii și a ramei la
      hover trebuie să se simtă, nu să sară */
   transition:
@@ -144,8 +144,8 @@
   pointer-events: none;
   border-radius: inherit;
   box-shadow:
-    inset 0 0 0 1px rgba(178, 148, 118, 0.42),
-    inset 0 0 34px rgba(178, 148, 118, 0.32);
+    inset 0 0 0 1px rgba(140, 138, 95, 0.42),
+    inset 0 0 34px rgba(140, 138, 95, 0.32);
   transition: box-shadow 1.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -169,8 +169,8 @@
     z-index: 10;
     transform: translateY(-3px);
     box-shadow:
-      0 0 30px rgba(178, 148, 118, 0.12),
-      0 0 8px rgba(178, 148, 118, 0.16),
+      0 0 30px rgba(140, 138, 95, 0.12),
+      0 0 8px rgba(140, 138, 95, 0.16),
       0 10px 24px rgba(28, 20, 16, 0.14);
   }
 }
@@ -269,7 +269,7 @@
   gap: 8px;
   align-items: center;
   /* auriu mai cald/adânc, din aceeași familie ca .project-description */
-  color: #a3803c;
+  color: #4f5a22;
   font-family: var(--font-body);
   font-style: normal;
   font-size: 0.72rem;
@@ -308,21 +308,21 @@
      pe cardul mare de desktop, fără să devină o linie groasă.
      Glow-ul exterior/vignette-ul interior sunt și ele puțin mai ample. */
   .project-card {
-    box-shadow: 0 0 42px rgba(178, 148, 118, 0.14), 0 0 12px rgba(178, 148, 118, 0.18);
+    box-shadow: 0 0 42px rgba(140, 138, 95, 0.14), 0 0 12px rgba(140, 138, 95, 0.18);
   }
 
   .project-card::before {
     box-shadow:
-      inset 0 0 0 1.25px rgba(178, 148, 118, 0.42),
-      inset 0 0 44px rgba(178, 148, 118, 0.32);
+      inset 0 0 0 1.25px rgba(140, 138, 95, 0.42),
+      inset 0 0 44px rgba(140, 138, 95, 0.32);
   }
 }
 
 @media (min-width: 901px) and (hover: hover) and (pointer: fine) {
   .project-card:hover {
     box-shadow:
-      0 0 42px rgba(178, 148, 118, 0.14),
-      0 0 12px rgba(178, 148, 118, 0.18),
+      0 0 42px rgba(140, 138, 95, 0.14),
+      0 0 12px rgba(140, 138, 95, 0.18),
       0 10px 24px rgba(28, 20, 16, 0.14);
   }
 }
@@ -397,7 +397,11 @@
    spațiere ale paginii au deja !important în @media. ═══ */
 /* + mai puțin gol între titlu și primul proiect (era ~67px, acum ~48 ca pe homepage) */
 @media (min-width: 769px) {
-  .portofoliu .portofoliu-hero { padding-top: 114px !important; padding-bottom: 1px !important; }
+  /* 2026-11-23, cerut: ca pe /renovare, distanța VIZIBILĂ logo → titlu = titlu → paragraf = ~40 px (măsurat pe litere; era 73 / 71 px).
+     Titlul are acum Nunito 48 px (index.css, sistemul de titlu de pagină). Telefonul are regulile lui mai jos. */
+  .portofoliu .portofoliu-hero { padding-top: 81px !important; padding-bottom: 1px !important; }
+  .portofoliu .section-header-luxury { margin-bottom: 0; }
+  .portofoliu .portfolio-intro { margin-top: 9px; }
 }
 @media (max-width: 768px) {
   /* 2026-11-05, cerut: conținutul mai aproape de navbar pe telefon (logoul a devenit mai mic); titlul la 68px de sus */
@@ -465,7 +469,7 @@
   letter-spacing: 0.28em;
   padding-left: 0.28em; /* compensează spațierea de după ultima literă, ca rândul să fie centrat optic */
   text-transform: uppercase;
-  color: #a3803c; /* auriul locațiilor de pe carduri */
+  color: #4f5a22; /* auriul locațiilor de pe carduri */
 }
 .portfolio-intro__dots {
   display: block;
@@ -480,8 +484,8 @@
   margin: 0;
   font-family: 'Jost', 'Inter', sans-serif;
   font-weight: 300;
-  font-size: clamp(22px, 2.1vw, 29px); /* 2026-11-21, cerut: același element ca introducerea de pe /renovare (`p.rv-intro`), deci aceeași mărime (era 16–19 px) */
-  line-height: 1.6;
+  font-size: clamp(18px, 1.5vw, 22px); /* 2026-11-23, cerut: aceeași mărime și același rând ca introducerea și încheierea de pe /renovare (`p.rv-intro`, `p.rv-outro`): 22 px, rând 1,5 (era 22–29 px, rând 1,6) */
+  line-height: 1.5;
   letter-spacing: 0.005em;
   color: #4a3a2b;
   text-wrap: pretty;

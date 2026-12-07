@@ -136,7 +136,7 @@ const BlogPost = () => {
                 headline: content.title,
                 description: content.excerpt,
                 datePublished: post.date,
-                dateModified: post.date,
+                dateModified: post.updated ?? post.date,
                 inLanguage: language,
                 author: { '@id': ORG_ID },
                 publisher: { '@id': ORG_ID },

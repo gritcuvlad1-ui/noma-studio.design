@@ -52,7 +52,7 @@
   </url>
   <url>
     <loc>https://noma.md/servicii</loc>
-    <lastmod>2026-08-17</lastmod>
+    <lastmod>2026-11-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -86,7 +86,7 @@
        corespundă cu BLOG_SLUGS_BY_LANG din vite.config.ts. -->
   <url>
     <loc>https://noma.md/blog/cat-costa-un-proiect-de-design-interior</loc>
-    <lastmod>2026-08-25</lastmod>
+    <lastmod>2026-11-25</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -120,7 +120,7 @@
   </url>
   <url>
     <loc>https://noma.md/ru/servicii</loc>
-    <lastmod>2026-08-17</lastmod>
+    <lastmod>2026-11-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -150,7 +150,7 @@
   </url>
   <url>
     <loc>https://noma.md/ru/blog/cat-costa-un-proiect-de-design-interior</loc>
-    <lastmod>2026-10-25</lastmod>
+    <lastmod>2026-11-25</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -184,7 +184,7 @@
   </url>
   <url>
     <loc>https://noma.md/en/servicii</loc>
-    <lastmod>2026-08-17</lastmod>
+    <lastmod>2026-11-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -214,7 +214,7 @@
   </url>
   <url>
     <loc>https://noma.md/en/blog/cat-costa-un-proiect-de-design-interior</loc>
-    <lastmod>2026-10-25</lastmod>
+    <lastmod>2026-11-25</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -725,13 +725,13 @@
   </url>
   <url>
     <loc>https://noma.md/intrebari-frecvente</loc>
-    <lastmod>2026-11-17</lastmod>
+    <lastmod>2026-11-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://noma.md/terms</loc>
-    <lastmod>2026-11-17</lastmod>
+    <lastmod>2026-11-25</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
@@ -749,13 +749,13 @@
   </url>
   <url>
     <loc>https://noma.md/ru/intrebari-frecvente</loc>
-    <lastmod>2026-11-17</lastmod>
+    <lastmod>2026-11-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://noma.md/ru/terms</loc>
-    <lastmod>2026-11-17</lastmod>
+    <lastmod>2026-11-25</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
@@ -773,13 +773,13 @@
   </url>
   <url>
     <loc>https://noma.md/en/intrebari-frecvente</loc>
-    <lastmod>2026-11-17</lastmod>
+    <lastmod>2026-11-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://noma.md/en/terms</loc>
-    <lastmod>2026-11-17</lastmod>
+    <lastmod>2026-11-25</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>

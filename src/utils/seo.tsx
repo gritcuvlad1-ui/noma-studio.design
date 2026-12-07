@@ -1,3 +1,4 @@
+import { PACKAGES } from '../data/packages';
 import type { Language } from '../i18n/types';
 
 export const SITE_URL = 'https://noma.md';
@@ -86,11 +87,7 @@ const ORG_DISAMBIGUATION: Record<Language, string> = {
   en: 'NOMA Design is the brand of NOMA DESIGN S.R.L. (IDNO 1026023147756), founded by Nicolae and Mihaela Bortă. It is not related to NOMA STUDIO S.R.L.',
 };
 
-const PACKAGE_OFFERS = [
-  { name: 'NOMA Basic', price: 17 },
-  { name: 'NOMA Tehnic', price: 28 },
-  { name: 'NOMA Signature', price: 37 },
-];
+const PACKAGE_OFFERS = PACKAGES.filter((p) => p.price !== null);
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function organizationSchema(language: Language): Record<string, any> {
@@ -158,10 +155,10 @@ export function organizationSchema(language: Language): Record<string, any> {
       name: 'Pachete design interior',
       itemListElement: PACKAGE_OFFERS.map((p) => ({
         '@type': 'Offer',
-        itemOffered: { '@type': 'Service', name: `${p.name}, design interior` },
+        itemOffered: { '@type': 'Service', name: `NOMA ${p.name}, design interior` },
         priceSpecification: {
           '@type': 'UnitPriceSpecification',
-          price: p.price,
+          ...(p.from ? { minPrice: p.price } : { price: p.price }),
           priceCurrency: 'EUR',
           unitCode: 'MTK',
           unitText: 'm²',

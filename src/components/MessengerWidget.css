@@ -42,7 +42,7 @@
   bottom: 28px;
   left: 24px;
   z-index: 10000;
-  font-family: 'Jost', 'Inter', sans-serif;
+  font-family: 'Nunito NOMA', 'Jost', 'Inter', sans-serif; /* 2026-11-23, cerut: widgetul în fontul rotunjit (era Jost) */
   bottom: calc(28px + env(safe-area-inset-bottom, 0px));
   left:   calc(24px + env(safe-area-inset-left,   0px));
 }
@@ -60,7 +60,7 @@
   justify-content: center;
   background: linear-gradient(135deg, var(--noma-accent-1), var(--noma-accent-2));
   color: #fff;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, .12);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .12), inset 0 -0.3px 0 1px var(--noma-accent-1), 0 0 0 0 rgba(243, 232, 207, 0);
 
   /* GPU composite layer — Safari iOS CRITIC */
   -webkit-transform: translateZ(0);
@@ -123,28 +123,14 @@
 }
 
 /* hover – numai pointer device */
-/* hover comun pe butoane (index.css, --hv-*; ierarhia: /design-premium → ierarhie-hover.md): lumina vine din ramă, ca la pastila
+/* 2026-12-02 (cerut): la hover NU mai luminează rămcuțele (fără ramă crem, fără halou), nici pe norișor, nici pe cercuri; rămâne doar mișcarea mică a iconiței și eticheta. Înainte (2026-11-25): EXACT efectul din meniul hamburger: ramă din culoarea elementului → crem #f3e8cf + halou de 8 px în aceeași culoare, .3s ease-in-out): lumina vine din ramă, ca la pastila
    „Vezi prețurile și serviciile”: ramă caldă + halou în 2 straturi. FĂRĂ mărire/rotire/luminozitate. Starea „deschis” își păstrează
    înclinarea proprie (e o stare, nu un hover). */
 @media (hover: hover) and (pointer: fine) {
-  .noma-contact-toggle:hover {
-    box-shadow: 0 4px 14px rgba(0, 0, 0, .12), inset 0 -0.3px 0 1px #fff, 0 0 8px 0 #fff, 0 0 22px 0 rgba(255, 255, 255, 0.35);
-  }
-
-  .noma-contact-widget.noma-open .noma-contact-toggle:hover {
-    box-shadow: var(--noma-shadow-lg), inset 0 -0.3px 0 1px #fff, 0 0 8px 0 #fff, 0 0 22px 0 rgba(255, 255, 255, 0.35);
-  }
-
   /* iconița norișorului se înclină puțin la hover (doar cât e închis; deschis are propria stare) */
   .noma-contact-widget:not(.noma-open) .noma-contact-toggle:hover .noma-toggle-icon-wrap i {
     -webkit-transform: rotate(-10deg) scale(1.1) translateZ(0);
             transform: rotate(-10deg) scale(1.1) translateZ(0);
-  }
-}
-@media (hover: none) {
-  .noma-contact-toggle:active {
-    box-shadow: 0 4px 14px rgba(0, 0, 0, .12), inset 0 -0.3px 0 1px #fff, 0 0 8px 0 #fff, 0 0 22px 0 rgba(255, 255, 255, 0.35);
-    transition-delay: 0.1s; /* atingerile de scroll nu aprind efectul */
   }
 }
 
@@ -157,7 +143,7 @@
 .noma-contact-widget.noma-open .noma-contact-toggle {
   -webkit-transform: scale(1.08) rotate(-8deg) translateZ(0);
           transform: scale(1.08) rotate(-8deg) translateZ(0);
-  box-shadow: var(--noma-shadow-lg);
+  box-shadow: var(--noma-shadow-lg), inset 0 -0.3px 0 1px var(--noma-accent-1), 0 0 0 0 rgba(243, 232, 207, 0);
 }
 
 /* ── 3. PULSE RING ── */
@@ -234,10 +220,10 @@
   justify-content: center;
   text-decoration: none;
   color: #fff;
-  box-shadow: 
+  box-shadow:
     var(--noma-shadow-sm),
-    0 0 0 0 rgba(255, 255, 255, 0),
-    0 0 0 0 rgba(255, 255, 255, 0);
+    inset 0 -0.3px 0 1px var(--tip-tint, transparent), /* ca la butonul din meniul hamburger: ramă în culoarea elementului în repaus, care la hover trece lin în crem */
+    0 0 0 0 rgba(243, 232, 207, 0);
   position: relative;
 
   /* GPU layer de la bun inceput */
@@ -251,11 +237,11 @@
      ieșire, ca la cardurile de pe /servicii și /cursuri (2026-10-30) */
   -webkit-transition:
     -webkit-transform 0.6s cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow        0.6s cubic-bezier(0.33, 1, 0.68, 1),
+    box-shadow        0.3s ease-in-out,
     opacity           0.6s cubic-bezier(0.16, 1, 0.3, 1);
           transition:
             transform  0.6s cubic-bezier(0.16, 1, 0.3, 1),
-            box-shadow 0.6s cubic-bezier(0.33, 1, 0.68, 1),
+            box-shadow var(--hv-ease), /* 2026-11-25: aceeași curbă ca la celelalte butoane (ramă + halou, .3s ease-in-out) */
             opacity    0.6s cubic-bezier(0.16, 1, 0.3, 1);
 
   -webkit-tap-highlight-color: transparent;
@@ -266,9 +252,8 @@
 @media (hover: hover) and (pointer: fine) {
   /* hover comun (index.css, --hv-*): ramă caldă + halou, fără mărire/rotire; eticheta de lângă cerc rămâne */
   .noma-menu-circle:hover {
-    box-shadow: var(--noma-shadow-sm), inset 0 -0.3px 0 1px #fff, 0 0 8px 0 #fff, 0 0 22px 0 rgba(255, 255, 255, 0.35);
     z-index: 100;
-    transition: box-shadow var(--hv-ease), opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: box-shadow var(--hv-ease), opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   /* mișcarea mică a iconiței (restaurată: o scosesem din greșeală odată cu mărirea cercului) */
@@ -312,12 +297,6 @@
 .noma-viber    { --tip-tint: var(--noma-viber-bg);    }
 .noma-telegram { --tip-tint: var(--noma-telegram-bg); }
 
-@media (hover: none) {
-  .noma-menu-circle:active {
-    box-shadow: var(--noma-shadow-sm), inset 0 -0.3px 0 1px #fff, 0 0 8px 0 #fff, 0 0 22px 0 rgba(255, 255, 255, 0.35);
-    transition-delay: 0.1s; /* atingerile de scroll nu aprind efectul */
-  }
-}
 
 /* ── 6. TOOLTIPS ── */
 .noma-menu-circle::before {
@@ -342,9 +321,9 @@
     0 0 24px color-mix(in srgb, rgba(201, 163, 132, 0.2) 70%, transparent),
     0 0 6px rgba(201, 163, 132, 0.25);
   color: #fff;
-  font-family: 'Jost', 'Inter', sans-serif;
+  font-family: 'Nunito NOMA', 'Jost', 'Inter', sans-serif;
   font-size: .78rem;
-  font-weight: 500;
+  font-weight: 600; /* Nunito se încarcă global doar în 600 (era Jost 500) */
   letter-spacing: .06em;
   white-space: nowrap;
   padding: 6px 12px;
@@ -574,10 +553,12 @@
   .noma-menu-circle {
     -webkit-transition:
       -webkit-transform 0.55s cubic-bezier(0.16, 1, 0.3, 1),
-      opacity           0.55s cubic-bezier(0.16, 1, 0.3, 1);
+      opacity           0.55s cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow        0.3s ease-in-out;
             transition:
               transform 0.55s cubic-bezier(0.16, 1, 0.3, 1),
-              opacity   0.55s cubic-bezier(0.16, 1, 0.3, 1);
+              opacity   0.55s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow var(--hv-ease);
   }
 
 }
@@ -677,7 +658,7 @@
   pointer-events: none;
 }
 .noma-number-ring__text {
-  font-family: 'Jost', 'Inter', sans-serif;
+  font-family: 'Nunito NOMA', 'Jost', 'Inter', sans-serif;
   font-size: 9.6px;
   font-weight: 600;
   letter-spacing: 0.06em;

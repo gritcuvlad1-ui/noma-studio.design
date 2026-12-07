@@ -61,7 +61,7 @@
     "editorial editorial"
     "icons     form";
   grid-template-rows: auto 1fr;
-  gap: clamp(24px, 4vw, 40px) clamp(40px, 8vw, 100px);
+  gap: clamp(24px, 4cqw, 40px) clamp(40px, 8cqw, 100px);
   /* stretch (nu start) → coloana de carduri se întinde exact cât
      înălțimea formularului, ca pe /contact */
   align-items: stretch;
@@ -114,7 +114,7 @@
    fontul de la .spline-title, ca titlul cel mai apropiat ca rol în pagină. */
 .home-contact-header .editorial-title {
   font-family: 'Jost', 'Inter', sans-serif; /* 2026-11-19: titlu arhitectural, ca restul (vezi .editorial-title în index.css) */
-  font-size: clamp(1.5rem, 2.8vw, 2.4rem);
+  font-size: clamp(1.5rem, 2.8cqw, 2.4rem);
   font-weight: 300;
   text-transform: uppercase;
   line-height: 1.2;
@@ -858,10 +858,7 @@
 .btn-text-home--desktop { display: inline-block; }
 .btn-text-home--mobile  { display: none; }
 
-@media (max-width: 768px) {
-  .btn-text-home--desktop { display: none; }
-  .btn-text-home--mobile  { display: inline-block; }
-}
+/* 2026-12-07, cerut: pe telefon butonul scrie tot „Trimite mesajul” (era „Trimite”), deci eticheta scurtă nu se mai afișează nicăieri. */
 
 /* Spinner rotativ — DEFINIT LOCAL (lipsea complet aici; pe homepage butonul
    moștenea accidental regulile din Contact.css DOAR dacă acea pagină
@@ -1268,12 +1265,12 @@
     display: flex;
     max-width: 1840px;
     /* norișorul fix (stânga 24 px, ~64 px lățime cu rama) stă în marginea asta, nu peste carduri */
-    padding: 0 clamp(96px, 6.6vw, 120px);
+    padding: 0 clamp(96px, 6.6cqw, 120px);
   }
   .home-contact-modern-grid {
     flex: 1;
     width: 100%;
-    column-gap: clamp(32px, 4.4vw, 72px);
+    column-gap: clamp(32px, 4.4cqw, 72px);
     row-gap: clamp(8px, calc(var(--hc-v) * 2.2), 24px);
   }
 
@@ -1282,7 +1279,7 @@
     gap: clamp(7px, calc(var(--hc-v) * 1.7), 18px);
   }
   .contact-card-home {
-    padding: clamp(5px, calc(var(--hc-v) * 1.1), 14px) clamp(18px, 1.7vw, 30px);
+    padding: clamp(5px, calc(var(--hc-v) * 1.1), 14px) clamp(18px, 1.7cqw, 30px);
     border-radius: 16px;
   }
   .contact-card__text-home {
@@ -1316,7 +1313,7 @@
     max-width: none;
     display: flex;
     flex-direction: column;
-    padding: clamp(10px, calc(var(--hc-v) * 2.6), 30px) clamp(22px, 2.2vw, 40px);
+    padding: clamp(10px, calc(var(--hc-v) * 2.6), 30px) clamp(22px, 2.2cqw, 40px);
     border-radius: 22px;
   }
   .contact-content__inner-home .form-progress {
@@ -1359,8 +1356,8 @@
   }
   .btn-submit-home {
     height: var(--hc-field);
-    padding-left: clamp(24px, 2vw, 36px);
-    padding-right: clamp(24px, 2vw, 36px);
+    padding-left: clamp(24px, 2cqw, 36px);
+    padding-right: clamp(24px, 2cqw, 36px);
     font-size: clamp(12px, calc(var(--hc-v) * 1.6), 15px);
   }
 }
@@ -1376,6 +1373,12 @@
     pointer-events: none;
     transition: translate 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease, visibility 0s linear 0.7s;
   }
+}
+
+/* Pe telefon pata aurie de fundal (6% opacitate, abia vizibilă pe verde) nu se mai desenează: `filter: blur(80px)` înseamnă pe iPhone un strat
+   blurat cu rază de 240 px reali, într-o secțiune lipită; memorie multă pentru nimic (2026-12-07, pagina cădea la secțiunea de contact). */
+@media (hover: none), (max-width: 992px) {
+  .luxury-bg-highlight { display: none; }
 }
 
 /* Pe telefon sticla stă peste un fond plin, deci blurul nu schimbă nimic la vedere, dar costă mult la derulare (2026-11-05). */
@@ -1508,13 +1511,13 @@
 /* butonul „Trimite mesajul”: aceeași mecanică (fără border, ramă = inset 0 -.3px 0 1px, halo la hover), dar în bej */
 .home-contact-modern .btn-submit-home {
   background: linear-gradient(#f6edd8 0%, #e6d6b4 48%, #cdb98a 100%);
-  color: #3f3a1f;
+  color: #76714f; /* 2026-11-25, cerut: scrisul butonului = verdele fundalului secțiunii (era #3f3a1f, aproape negru) */
   box-shadow:
     inset 0 -0.3px 0 1px #f6edd8,
     -1px 3px 20px 0 rgba(250, 243, 228, 0.18);
   text-shadow: none;
 }
-.home-contact-modern .btn-submit-home svg.btn-loader-svg { color: #3f3a1f; stroke: #3f3a1f; }
+.home-contact-modern .btn-submit-home svg.btn-loader-svg { color: #76714f; stroke: #76714f; }
 .home-contact-modern .btn-submit-home.success {
   background: linear-gradient(#5fbf8c 0%, #2a7d52 48%, #236b45 100%);
   color: #fff;
@@ -1528,7 +1531,7 @@
   /* 2026-11-20, cerut: Locația și Programul ca telefonul/emailul de dedesubt (majusculele distanțate le făceau să pară mai mari) */
   text-transform: none;
   letter-spacing: 0.03em;
-  font-size: clamp(0.95rem, 1.25vw, 1.15rem);
+  font-size: clamp(0.95rem, 1.25cqw, 1.15rem);
   line-height: 1.5;
 }
 .home-contact-modern .contact-card__title-home { font-weight: 400; letter-spacing: 0.2em; }
@@ -1560,7 +1563,7 @@
 .home-contact-modern .contact-card__value-home--truncate {
   text-transform: none;
   letter-spacing: 0.03em;
-  font-size: clamp(0.95rem, 1.25vw, 1.15rem);
+  font-size: clamp(0.95rem, 1.25cqw, 1.15rem);
 }
 @media (max-width: 768px) {
   .home-contact-modern .contact-card__value-home--truncate { font-size: 0.82rem; letter-spacing: 0.01em; }
@@ -1628,4 +1631,91 @@
    până la primul card. Cardurile și formularul urcă 23 px: 29 / 29. Titlul rămâne unde e. */
 @media (max-width: 768px) {
   .home-contact-modern .home-contact-editorial { margin-bottom: -23px; }
+}
+
+/* ═══ Calculator lat (≥1101 px), doar pe homepage: „Hai să vorbim” are EXACT aspectul de pe laptopul de referință (1440 × 774) la orice ecran
+   (2026-12-03, cerut: „fix aceleași proporții până la ecranele mari, totul în concordanță”). Secțiunea se desenează (lățimea automată = lățimea
+   ecranului / k) cu --app-vh fixat la 7.74 px (valoarea de la 774), apoi e micșorată/mărită cu `zoom: k`, k = min(lățime / 1440, înălțime / 774)
+   (App.tsx, --home-k). Toate mărimile ei ies ca la referință, înmulțite cu k. Sub 1101 px (jumătate de ecran, tabletă, telefon) rămâne varianta
+   stivuită: cardurile deasupra formularului, cât el (cerut 2026-12-03: „altfel ar fi prea mici toate elementele”). Înainte: peste 1440 px se oprea
+   la 1600 px lățime, cu titlul fix. ═══ */
+@media (min-width: 1101px) {
+  .home-contact-modern {
+    zoom: var(--home-k, 1);
+    width: auto; /* cu `zoom`, lățimea automată e deja lățimea părintelui ÷ k, în pixelii secțiunii */
+    --app-vh: 7.74px;
+    min-height: calc(var(--app-vh-real, 7.74px) * 100 / var(--home-k, 1)); /* tot ecranul real */
+    align-items: center; /* pe ecrane mai înalte decât proporția 1440 × 774, spațiul rămas se împarte sus și jos */
+    /* scrisul legat de lățimea REALĂ a ecranului (variabilele din index.css cu vw) primește valorile de la 1440 */
+    --fs-h1: 72px; --fs-h2: 48px; --fs-h3: 28px; --fs-body: 18px; --fs-small: 14px;
+    font-size: 18px;
+    line-height: 1.6;
+  }
+  /* conținutul are exact înălțimea de la referință (774 − 77.4 sus − 21.7 jos) */
+  .home-contact-modern .home-contact-container { max-width: 1440px; height: 674.9px; flex: none; padding: 0 clamp(96px, 6.6cqw, 120px); }
+  .home-contact-modern .home-contact-header .editorial-title { font-size: 38.4px; margin: 0 0 24px; }
+}
+/* unitățile de lățime ale formularului sunt `cqw` (lățimea secțiunii, în pixelii ei), nu `vw`: sub `zoom`, vw ar fi lățimea reală a ecranului */
+.home-contact-modern { container-type: inline-size; }
+
+/* Jumătate de ecran, tabletă și telefon (≤ 1100 px, cerut 2026-12-03): cardurile de contact stau deasupra formularului, ca pe telefon, și NU sunt mai
+   late decât cardul formularului (.contact-content__inner-home, max. 620 px, centrat): aceeași lățime, aceeași margine stânga/dreapta. */
+@media (max-width: 1100px) { /* și pe telefoanele late (653–699 px), unde formularul atinge deja maximul de 620 px */
+  .home-contact-modern .mobile-only-contact-info {
+    width: 100%;
+    max-width: 620px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+/* ═══ Homepage = ca pagina /contact (2026-12-04, cerut: „formularul din homepage să fie ca la pagina de contact, cardurile în dreapta, fix aceleași dimensiuni”) ═══
+   Doar de la 1101 px (în modelul scalat cu zoom): formularul în stânga (700 px), cardurile de contact în dreapta (320 px), 28 px între ele, conținutul de
+   1048 px lățime, EXACT valorile măsurate pe /contact la 1440 × 774: câmp 662 × 49 px, buton 206,9 × 50,4 px, carduri 320 × ~104 px (gol 12 px), iconiță 46 px.
+   Sub 1101 px rămâne varianta stivuită (cardurile deasupra formularului). Titlul rămâne cel al homepage-ului (38,4 px, ca celelalte titluri de pe homepage). */
+@media (min-width: 1101px) {
+  .home-contact-modern .home-contact-container { height: 651.3px; }
+  .home-contact-modern .home-contact-modern-grid {
+    flex: 0 0 1048px;
+    width: 1048px;
+    margin: 0 auto;
+    grid-template-columns: 700px 320px;
+    grid-template-rows: auto 567.3px;
+    grid-template-areas:
+      "editorial editorial"
+      "form      icons";
+    column-gap: 28px;
+    row-gap: 17px;
+    align-items: stretch;
+  }
+  /* formularul: 700 px lățime, câmpurile de 662 × 49 */
+  .home-contact-modern .home-contact-form-wrapper { width: 700px; }
+  .home-contact-modern .contact-content__inner-home { max-width: 700px; width: 700px; padding-left: 18px; padding-right: 18px; }
+  .home-contact-modern { --hc-field: 49px; }
+  .home-contact-modern .contact-form-modern { gap: 9px; }
+  .home-contact-modern .form-input-modern,
+  .home-contact-modern .form-textarea-modern { font-size: 16px; letter-spacing: 0.64px; }
+  .home-contact-modern .form-actions-row-home { margin-top: 10px; gap: 16px; height: 50.4px; }
+  .home-contact-modern .btn-submit-home { height: 50.4px; padding: 14px 24px; width: 206.9px; }
+  /* cardurile: 320 px lățime, cinci pe coloană, 12 px între ele, ca pe /contact */
+  .home-contact-modern .contact-info-grid__inner-home { gap: 12px; height: 100%; }
+  .home-contact-modern .contact-info-grid-home.desktop-only { width: 320px; }
+  .home-contact-modern .contact-card-home { flex: 1 1 0; min-height: 0; padding: 13px 20px; gap: 18px; width: 320px; }
+  .home-contact-modern .contact-card__icon-home { width: 46px; height: 46px; }
+  .home-contact-modern .contact-card__icon-home svg { width: 22px; height: 22px; }
+}
+
+/* 2026-12-07, cerut (telefon, „pentru user experience”): butonul de trimitere lat cât formularul, cu „Trimite mesajul”, ca să nu rămână spațiu
+   mort în dreapta lui. Înlocuiește cererea mai veche „compact, în colț stânga” (regula de la `.btn-submit-home` din @media 768). Rândul
+   conține doar butonul, deci nimic altceva nu se mută. */
+@media (max-width: 768px) {
+  .home-contact-modern .btn-submit-magnetic { flex: 1 1 100%; width: 100%; }
+  .home-contact-modern .btn-submit-home { width: 100%; justify-content: center; }
+}
+
+/* 2026-12-07, cerut (telefon: cardurile cu locația, emailul etc. „prea înguste”, ales „mai înalte”): 18 px sus și jos, ca la cardul de bază
+   (era 12 px). Înălțimea rămâne după text: cardurile cu un rând de text sunt egale între ele (inclusiv Instagram și TikTok, care stau în altă
+   grilă), cele cu două rânduri sunt mai înalte. Rânduri egale forțat (`grid-auto-rows: 1fr`) lăsau rețelele mai scunde decât restul. */
+@media (max-width: 768px) {
+  .mobile-only-contact-info .contact-card-home { padding-top: 18px; padding-bottom: 18px; }
 }

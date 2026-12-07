@@ -1,3 +1,4 @@
+import { PACKAGES, packagePrice } from './packages';
 import type { Language } from '../i18n/types';
 import type { LegalBlock, LegalPageContent } from './legalContent';
 import { canonicalUrl } from '../utils/seo';
@@ -15,24 +16,20 @@ const PHONE = '+373 62 167 165';
 type FaqItem = { question: string; answer: string };
 type FaqGroup = { title: string; items: FaqItem[] };
 
+/* întrebările pe pachete se fac din data/packages.ts (aceeași sursă ca /servicii) */
+const packageQuestions = (l: Language, q: string): FaqItem[] =>
+  PACKAGES.map((p) => ({
+    question: q.replace('{n}', p.name),
+    answer: `${p.features[l].join('; ')}.${p.price === null ? '' : ` ${{ ro: 'Preț', ru: 'Цена', en: 'Price' }[l]}: ${packagePrice(p, l)}.`}`,
+  }));
+
 const PRICING_FAQ: Record<Language, FaqItem[]> = {
   ro: [
     {
       question: 'Cât costă un proiect de design interior la NOMA Design?',
-      answer: 'Prețurile pornesc de la 17€/m² pentru pachetul Basic, urcă la 28€/m² pentru Tehnic și ajung la 37€/m² pentru Signature. Pentru design exterior, oferta se stabilește individual, în funcție de proiect.',
+      answer: 'Prețurile pornesc de la 10€/m²: Basic I, de la 10€/m²; Basic II, de la 15€/m²; Basic III, de la 25€/m²; Intermediate, de la 30€/m²; Advanced, de la 45€/m². Pachetul Full adaugă renovarea la unul dintre pachetele Basic II, Basic III, Intermediate sau Advanced, de la 10€/m² în plus. Pentru design exterior, oferta se stabilește individual, în funcție de proiect.',
     },
-    {
-      question: 'Ce include pachetul NOMA Basic?',
-      answer: 'Pachetul acoperă o vizită inițială pe șantier, un plan releveu și un plan de amplasare mobilier, până la planul final de compartimentare. La final primești o variantă de randări 3D, fără modificări ulterioare.',
-    },
-    {
-      question: 'Ce include pachetul NOMA Tehnic?',
-      answer: 'Primești un album tehnic complet și 2 variante de amplasare mobilier, plus randări 3D cu câte o modificare pe cameră. Pachetul include și consultanță post-proiect.',
-    },
-    {
-      question: 'Ce include pachetul NOMA Signature?',
-      answer: 'Aici intră compartimentările interioare ale mobilierului și supravegherea pe șantier, plus consultanță post-proiect. Ai și 5 vizite în magazine partenere, incluse în pachet.',
-    },
+    ...packageQuestions('ro', 'Ce include pachetul {n}?'),
     {
       question: 'NOMA Design se ocupă și de design exterior?',
       answer: 'Da, ne ocupăm și de design exterior, fără preț fix afișat. Oferta se stabilește individual, în funcție de proiect.',
@@ -41,20 +38,9 @@ const PRICING_FAQ: Record<Language, FaqItem[]> = {
   ru: [
     {
       question: 'Сколько стоит проект дизайна интерьера в NOMA Design?',
-      answer: 'Цены начинаются от 17€/м² для пакета Basic, 28€/м² для Tehnic и 37€/м² для Signature. Для дизайна экстерьера стоимость определяется индивидуально, в зависимости от проекта.',
+      answer: 'Цены начинаются от 10€/м²: Basic I, от 10€/м²; Basic II, от 15€/м²; Basic III, от 25€/м²; Intermediate, от 30€/м²; Advanced, от 45€/м². Пакет Full добавляет ремонт к одному из пакетов Basic II, Basic III, Intermediate или Advanced, от 10€/м² дополнительно. Для дизайна экстерьера стоимость определяется индивидуально, в зависимости от проекта.',
     },
-    {
-      question: 'Что входит в пакет NOMA Basic?',
-      answer: 'Первичный выезд на объект, обмерный план, один план расстановки мебели, финальный план зонирования и один вариант 3D-визуализации, без последующих правок.',
-    },
-    {
-      question: 'Что входит в пакет NOMA Tehnic?',
-      answer: 'Полный технический альбом, 2 варианта расстановки мебели, 3D-визуализация с одной правкой на комнату и консультация после проекта.',
-    },
-    {
-      question: 'Что входит в пакет NOMA Signature?',
-      answer: 'Внутренняя компоновка мебели, авторский надзор на объекте, консультация после проекта и 5 визитов в магазины-партнёры.',
-    },
+    ...packageQuestions('ru', 'Что входит в пакет {n}?'),
     {
       question: 'NOMA Design занимается дизайном экстерьера?',
       answer: 'Да, без фиксированной цены, стоимость дизайна экстерьера определяется индивидуально, в зависимости от проекта.',
@@ -63,20 +49,9 @@ const PRICING_FAQ: Record<Language, FaqItem[]> = {
   en: [
     {
       question: 'How much does an interior design project cost at NOMA Design?',
-      answer: 'Prices start from €17/m² for the Basic package, €28/m² for Tehnic and €37/m² for Signature. For exterior design, the offer is set individually, based on the project.',
+      answer: 'Prices start from €10/m²: Basic I, from €10/m²; Basic II, from €15/m²; Basic III, from €25/m²; Intermediate, from €30/m²; Advanced, from €45/m². The Full package adds renovation to one of the Basic II, Basic III, Intermediate or Advanced packages, from €10/m² extra. For exterior design, the offer is set individually, based on the project.',
     },
-    {
-      question: 'What does the NOMA Basic package include?',
-      answer: 'An initial site visit, a survey plan, one furniture layout plan, a final space-division plan and one round of 3D renders, with no further revisions.',
-    },
-    {
-      question: 'What does the NOMA Tehnic package include?',
-      answer: 'A complete technical album, 2 furniture layout options, 3D renders with one revision per room, and post-project consulting.',
-    },
-    {
-      question: 'What does the NOMA Signature package include?',
-      answer: 'Interior furniture layout planning, on-site supervision, post-project consulting and 5 visits to partner showrooms.',
-    },
+    ...packageQuestions('en', 'What does the {n} package include?'),
     {
       question: 'Does NOMA Design also do exterior design?',
       answer: 'Yes, with no fixed price listed; the offer for exterior design is set individually, based on the project.',

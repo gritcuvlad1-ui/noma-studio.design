@@ -365,7 +365,9 @@ const Portofoliu = () => {
           {/* trimitere spre cealaltă categorie (pe tabletă, unde submeniul din bară nu se deschide la hover) */}
           <p className="portfolio-other">
             <Link to={withLang(isCommercial ? '/portofoliu' : '/portofoliu/comercial', language)}>
+              <span className="po-arrow po-arrow--l" aria-hidden="true" />
               {isCommercial ? t.portfolio.otherResidential : t.portfolio.otherCommercial}
+              <span className="po-arrow po-arrow--r" aria-hidden="true" />
             </Link>
           </p>
         </div>

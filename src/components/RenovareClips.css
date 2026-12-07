@@ -1,7 +1,7 @@
 /* Clipurile de pe /renovare (2026-11-17). Paleta paginii: --rv-dark #3d2b1f; rama cardurilor, ca la „înainte / după”: verde în afară,
    alb în interior (pe muchia exterioară, nu border peste poză). Lightbox-ul folosește clasele `.rv-lightbox*` din Renovare.css. */
 /* 2026-11-19, cerut de 2 ori: fără spațiu mort în jurul titlului paginii (navbar → titlu era 49 px, titlu → text 24 px + rândul înalt) */
-.renovare-hero:has(+ .rv-clips) { padding-top: 114px; padding-bottom: 0; } /* 2026-11-21, cerut, desktop: titlul la aceeași înălțime ca pe celelalte pagini (era 88 px, deci cu 26 px mai sus) */
+.renovare-hero:has(+ .rv-clips) { padding-top: 85px; padding-bottom: 0; } /* 2026-11-23, cerut: distanța VIZIBILĂ logo → titlu = titlu → paragraf (~40 px, măsurată pe litere, nu pe casete); pe 11-21 era 114 px, ca pe celelalte pagini */
 .renovare-hero:has(+ .rv-clips) .section-header-luxury { margin-bottom: 0; }
 .renovare-hero:has(+ .rv-clips) h1 { margin-bottom: 10px; line-height: 1.05; }
 @media (max-width: 768px) {
@@ -172,7 +172,7 @@
   letter-spacing: 0.06em;
   padding-left: 0.06em;
   line-height: 1.3;
-  font-size: clamp(22px, 2.2vw, 32px); /* 2026-11-19, cerut de 2 ori: mai mare (25 → 29 → 32 px) */
+  font-size: clamp(19px, 1.6vw, 23px); /* 2026-11-23, cerut: mai mic (era 22–32 px, fixat la 27 px pe desktop); tableta 769–1024 px = ~19 px față de textul de 16 px */
   max-width: none; /* vezi ConsultCase.css: fără limita de 14em, ca ambele rânduri să fie centrate */
   margin-bottom: 0.7em;
 }
@@ -245,8 +245,10 @@
    singur, echilibrat, pe 2 rânduri. */
 @media (min-width: 1025px) {
   .rv-cards > .rv-clips-row { max-width: 1040px; margin-left: auto; margin-right: auto; } /* 940 → 1040 px (cerut: un pic mai orizontale) */
-  .rv-cards .rv-clip-copy .rv-clip-title { font-size: clamp(20px, 1.9vw, 27px); }
-  .rv-cards .rv-clip-copy .rv-clip-title--long { font-size: clamp(20px, 1.9vw, 27px); text-wrap: balance; }
+  /* 2026-11-23, cerut: titlul cardului un pic mai mic, diferența față de textul simplu era prea mare (27 px față de 19 px = 1,42×; acum 23 px = 1,21×,
+     aproape raportul de pe telefon: 18 px față de 14,5 px = 1,24×) */
+  .rv-cards .rv-clip-copy .rv-clip-title { font-size: clamp(19px, 1.6vw, 23px); }
+  .rv-cards .rv-clip-copy .rv-clip-title--long { font-size: clamp(19px, 1.6vw, 23px); text-wrap: balance; }
   .rv-cards .rv-clip-title--long .consult-case-title-line { display: inline; white-space: normal; }
 }
 
@@ -261,9 +263,15 @@
 }
 .rv-clip-copy { --rv-gap: clamp(11px, 1.15vw, 16px); } /* 22 → ~16 px: mai puțin deasupra etichetei, dar mai mult decât sub ea (eticheta aparține textului de sub ea) */
 .rv-clip-copy p.rv-lead { margin: 0 0 var(--rv-gap); }
+/* 2026-11-23, cerut: și paragraful de introducere al cardului cu rânduri mai apropiate, ca cel de sub etichetă (aceeași logică: golul dintre rânduri
+   mai mic decât golurile dintre grupuri). Rând 1,45 în loc de 1,75; cele 0,15em pierdute sus și jos (jumătate din 0,3em) se readaugă ca margine,
+   deci titlul → primul rând (42 px) și ultimul rând → etichetă (26 px) rămân exact cele măsurate înainte. */
+div.renovare .rv-clip-copy p.rv-lead { line-height: 1.45; margin: 0.15em 0 calc(var(--rv-gap) + 0.15em); }
 .rv-points { list-style: none; margin: 0; padding: 0; }
 .rv-points li { margin: 0; padding: 0; }
-.rv-clip-copy .rv-points li + li { margin-top: var(--rv-gap); }
+/* 2026-11-23, cerut: între punctele aceleiași enumerări spațiul e MAI MIC (fac parte din același grup); după introducere rămâne --rv-gap
+   (începe o parte nouă a textului). Valoarea e proporțională cu --rv-gap, deci scade și pe ecrane mici. */
+.rv-clip-copy .rv-points li + li { margin-top: calc(var(--rv-gap) * 0.45); }
 /* 2026-11-21, cerut: FĂRĂ cele 3 puncte în carduri (fac parte din enumerare); introducerea și punctele enumerării se despart doar prin spațiu, același peste tot (--rv-gap) */
 .rv-point-label {
   display: flex;
@@ -271,6 +279,7 @@
   justify-content: center;
   gap: 12px;
   font-weight: 500;
+  font-style: italic; /* 2026-11-23, cerut: etichetele enumerării italic gros (titlul cardului e drept, îngroșat la fel) */
   color: #62603c;
   letter-spacing: 0.03em;
   line-height: 1.45; /* 2026-11-21, cerut: mai puțin spațiu sub etichetă (rândul de 1,75 lăsa ~9 px de aer sub literele ei; 1,3 + -3 px ieșea prea strâns) */
@@ -292,7 +301,10 @@
   .rv-point-label { gap: 8px; }
   .rv-point-label::before, .rv-point-label::after { width: 30px; }
 }
-.rv-point-text { display: block; }
+/* 2026-11-23, cerut („trebuie să aibă o logică”): golul alb dintre RÂNDURILE paragrafului de sub etichetă trebuie să fie mai mic decât golul
+   dintre etichetă și paragraf. Înainte: rând 1,75 → ~18 px între rânduri, dar doar ~15 px între etichetă și primul rând (invers decât se citește).
+   Acum: rând 1,45 (~12,5 px între rânduri); `margin-top` 0,2em compensează jumătatea de interlinie pierdută sus și ține eticheta la ~16 px de text. */
+.rv-points .rv-point-text { display: block; line-height: 1.45; margin-top: 0.2em; }
 
 /* 2026-11-21, cerut: în încheierea „Rezultatul? …” cuvintele evidențiate și în italic (nuanța rămâne); doar aici */
 .rv-clips p.rv-outro .rv-hl { font-style: italic; }

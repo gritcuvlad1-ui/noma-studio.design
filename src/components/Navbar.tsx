@@ -6,7 +6,7 @@ import { Magnetic } from './Magnetic';
 import { IconChevronDown, IconClose } from './PremiumIcons';
 import BarScrims, { useBarTheme } from './BarScrims';
 import NomaLogo from './NomaLogo';
-import { colorUnder, HERO_SLIDE_EVENT, LIGHT_ABOVE, luminance, sampleTones, solidBg } from '../utils/heroTone';
+import { barShiftY, colorUnder, HERO_SLIDE_EVENT, LIGHT_ABOVE, luminance, sampleTones, solidBg } from '../utils/heroTone';
 import { useNavActionMotion } from './useNavActionMotion';
 import './Navbar.css';
 import './HomeContactForm.css';
@@ -125,17 +125,27 @@ const Navbar: React.FC = () => {
          Peste celelalte poze din pagină (bara n-are fundal): tot alb, în afară de cele foarte deschise,
          pe care albul nu s-ar citi. `navPhoto` aprinde voalul închis de sub bară (Navbar.css). */
       const vw = document.documentElement.clientWidth;
+      const heroEl = document.getElementById('hps-container');
       let photoCount = 0;
       let visibleCount = 0;
+      const shiftY = barShiftY(header); // bara ascunsă la derulare în jos: se citește la poziția ei vizibilă (vezi heroTone.ts, barShiftY)
       for (const e of els) {
-        const r = e.getBoundingClientRect();
-        if (!r.width || getComputedStyle(e).visibility === 'hidden') continue;
+        const r0 = e.getBoundingClientRect();
+        if (!r0.width || getComputedStyle(e).visibility === 'hidden') continue;
+        const r = shiftY ? new DOMRect(r0.left, r0.top - shiftY, r0.width, r0.height) : r0;
         visibleCount++;
         for (const n of document.elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2)) {
           if (header.contains(n)) continue;
+          /* 2026-11-23: ORICE element din slider (poză, fundalul crem al „scenei” care se vede o clipă între două slide-uri, vălul) = „închis” (bej). Înainte
+             doar pozele mari contau, iar fundalul crem de sub ele, vizibil în tranziții, făcea linkurile kaki pentru câteva cadre. Ce acoperă sliderul
+             (secțiunile care urcă peste el) e deasupra în listă, deci se citește înaintea lui. */
+          if (heroEl && heroEl.contains(n)) { e.dataset.tone = 'dark'; photoCount++; break; }
           if (n instanceof HTMLImageElement || n instanceof HTMLVideoElement) {
             const box = n.getBoundingClientRect();
-            if (box.width >= vw * 0.8 && box.top + window.scrollY < 120) {
+            /* 2026-11-23, „uneori cade verde și se face deodată albul”: condiția `box.top + scrollY < 120` (poza de sus a paginii) cădea cât sliderul
+               fixat (pinned) rămâne sub bară, dar scrollY trece de 120: poza deschisă ieșea „deschis” = kaki peste poză, apoi bej când bara ajungea
+               pe verde. Orice poză mare din slider (heroEl) rămâne „închis” (bej), oricât ai derulat. */
+            if (box.width >= vw * 0.8 && (box.top + window.scrollY < 120 || (heroEl && heroEl.contains(n)))) {
               e.dataset.tone = 'dark';
               photoCount++;
               break;
@@ -160,7 +170,7 @@ const Navbar: React.FC = () => {
         for (const e of els) {
           const r = e.getBoundingClientRect();
           if (!r.width) continue;
-          const hit = document.elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2).find((n) => !header.contains(n));
+          const hit = document.elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2 - shiftY).find((n) => !header.contains(n));
           if (hit && hero.contains(hit)) e.dataset.tone = 'dark';
         }
       }
@@ -203,8 +213,19 @@ const Navbar: React.FC = () => {
     let pendingSince = 0;
     let pendingTimer = 0;
     let raf = 0;
+    /* 2026-11-22, cerut („scrollul se face greu după câteva secunde”): `run()` citește geometria și `elementsFromPoint` pentru toate elementele barei, deci
+       forțează calcul de layout. La fiecare cadru de derulare era prea mult pe telefon; acum cel mult o dată la 120 ms (tonul oricum se aplică abia după
+       350 ms de histerezis, deci nu se vede nicio diferență). */
+    let lastRun = 0;
+    let trail = 0;
     const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(() => { raf = 0; run(); });
+      if (raf || trail) return;
+      const wait = Math.max(0, 120 - (performance.now() - lastRun));
+      trail = window.setTimeout(() => {
+        trail = 0;
+        lastRun = performance.now();
+        raf = requestAnimationFrame(() => { raf = 0; run(); });
+      }, wait);
     };
     /* Slide-ul nou intră printr-o trecere de 1.8s (opacitate): culorile se schimbă la
        ~0.7s, când poza nouă începe să domine, nu la început, când se vede încă cea veche. */
@@ -221,6 +242,7 @@ const Navbar: React.FC = () => {
     window.addEventListener('resize', onScroll);
     return () => {
       cancelAnimationFrame(raf);
+      window.clearTimeout(trail);
       window.clearTimeout(late);
       window.clearTimeout(slideTimer);
       window.clearTimeout(swapTimer);
@@ -576,8 +598,8 @@ const Navbar: React.FC = () => {
             <IconClose size={24} strokeWidth={1.6} simple />
           </button>
           <header ref={overlayHeaderRef} className="overlay-header" aria-hidden="true">
-            {/* lockup ca „NOMA School” de pe /curs; nume de brand, identic în toate limbile */}
-            <span className="overlay-brand"><NomaLogo design className="overlay-brand-logo" /></span>
+            {/* 2026-11-25, cerut: doar logoul „noma”, mai mare (fără „design”) */}
+            <span className="overlay-brand"><NomaLogo className="overlay-brand-logo" /></span>
             <span className="overlay-location">{t.overlay.location}</span>
           </header>
 
@@ -624,6 +646,7 @@ const Navbar: React.FC = () => {
                   to={to}
                   className="nav-link"
                   style={{ '--i': i } as React.CSSProperties}
+                  aria-current={location.pathname === to ? 'page' : undefined}
                   tabIndex={isMobileMenuOpen ? 0 : -1}
                 >
                   <span className="nav-link-inner">{label}</span>

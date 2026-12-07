@@ -156,8 +156,12 @@ html.noma-dark-route {
    fără `viewport-fit=cover`, FĂRĂ benzi fixe la margini), doar culoarea cafenie: Safari o ia din fundalul documentului.
    Doar pe telefon/tabletă: pe desktop `html` cafeniu s-ar vedea în canalul barei de derulare. */
 @media (max-width: 992px) {
-  html.noma-brown-bars {
-    background-color: #1c1410;
+  /* 2026-12-07: fundalul documentului = culoarea paginii, NU cafeniu. Cafeniul de aici se vedea în golurile de la derulare rapidă („cafeniu urât
+     sus și jos”, Vlad pe iPhone). Bara de jos rămâne cafenie din `.bar-under` + `.bar-edge-first`. Bara de sus nu mai are sursă de cafeniu: Safari 26
+     ignoră `theme-color` (probat azi: document fără fundal ⇒ bară de sus albă) și ia culoarea dintr-un element fix PLIN lipit de marginea de sus;
+     ASOS are bare negre fiindcă antetul lor e negru plin (#000 măsurat în poza lui Vlad). /curs își păstrează fundalul închis. */
+  html.noma-brown-bars:not(.noma-dark-route) {
+    background-color: var(--noma-page-bg);
   }
   /* cremul paginii stă pe `.app`, NU pe `body`: Safari ia bara de sus din html amestecat cu body (testat pe iPhone) */
   html.noma-brown-bars:not(.noma-dark-route) .app {
@@ -166,62 +170,40 @@ html.noma-dark-route {
   }
 }
 
-/* Bara de JOS a Safari, pe toate paginile ca pe homepage (2026-11-05, cerut de Vlad). Bloc cât tot ecranul, #1c1410, SUB
-   conținut: `main` și footerul sunt poziționate și vin după el în DOM (FĂRĂ z-index pe `main`, ca lightbox-urile să nu rămână
-   prinse sub navbar). Testat de Vlad pe iPhone: `sticky; top:0` = bara apare după puțin scroll; `fixed` = nu apare deloc.
-   De aceea `sticky; top:1px`: e lipit din prima clipă. Nu se randează pe homepage și pe /curs (App.tsx). */
-.bar-under {
-  display: none;
-}
+/* 2026-12-07: blocul cafeniu de sub conținut (`.bar-under`, sticky, cât ecranul) a fost SCOS. Era singurul strat cafeniu din spatele paginii și se
+   vedea prin ea când Safari nu apuca să deseneze un element nou la derulare (Vlad, pe /despre: „cafeniul se buguiește când apare un element nou”).
+   Barele își iau acum culoarea doar din fâșiile fixe de la margini (`.bar-edge-first`), ca ASOS din antetul lui plin. */
 
-@media (max-width: 992px) {
-  .bar-under {
-    display: block;
-    position: sticky;
-    top: 1px; /* lipit de la încărcare: la scroll 0 e deja împins cu 1px, deci Safari îl tratează ca după derulare */
-    z-index: 0;
-    height: 100vh;
-    margin-bottom: -100vh;
-    background-color: #1c1410;
-    pointer-events: none;
-  }
-  /* fundalul lui `main` e opac de la început, iar intrarea paginii (opacitate) trece pe conținut: altfel, la fiecare
-     schimbare de pagină, blocul cafeniu s-ar vedea prin `main` 0,4 s */
-  .bar-under ~ main {
-    position: relative;
-    background-color: var(--noma-page-bg);
-    animation: none;
-  }
-  .bar-under ~ main > * {
-    animation: pageEnter 0.4s cubic-bezier(0.4, 0, 0.2, 1) backwards;
-  }
-  .bar-under ~ .site-footer {
-    position: relative;
-  }
-}
+/* 2026-12-07: stratul fix crem `.overscroll-under` (pentru cafeniul de sub subsol la săritura elastică) a fost SCOS în aceeași zi: după el, Vlad a
+   raportat că barele Safari se strică la derulare. Un element fix lipit de marginea de jos intră în calculul culorii barei. Nu se repune. */
 
-/* Fâșia de la încărcare: vezi BarEdgeUntilScroll. Safari 26 cere un element fix care atinge marginea fizică. */
+/* Fâșiile fixe din care Safari 26 ia culoarea barelor (App.tsx, BarEdges). Cere un element fix care atinge marginea fizică. */
 .bar-edge-first {
   display: none;
 }
-@media (max-width: 992px) {
+/* 2026-12-03 (întrebat: „de ce apare bara cafenie deasupra navbarului și pe calculator, la ecranul mai mic?”): fâșiile colorează barele browserului
+   pe TELEFON (Safari ia culoarea din elementul fix de la margine); pe calculator nu există bare de colorat, deci acolo nu se mai desenează. */
+@media (max-width: 992px) and (hover: none) and (pointer: coarse) {
   .bar-edge-first {
     display: block;
     position: fixed;
     left: 0;
     right: 0;
     bottom: -300px;
-    height: 304px; /* 4px vizibili: 3px = bara nu se umple (testat pe iPhone) */
+    /* 10px vizibili. Cu 4px (2026-12-07, Vlad: „la scroll rapid de jos în sus apare o liniuță bej, de parcă bara nu ține pasul”): când bara
+       Safari crește, marginea ecranului urcă ~3px pe cadru, iar fâșia fixă vine cu 1-2 cadre întârziere, deci cei 4px rămâneau sub margine.
+       3px = bara nu se umple deloc (testat pe iPhone). */
+    height: 310px;
     background-color: #1c1410;
+    /* 2026-12-07 seara (Vlad: cu 10px „mai tare se observă”, fâșia trebuie să nu se vadă): aceeași rețetă ca la navbar, confirmată sus pe iPhone.
+       Culoarea rămâne în stil, de unde o citește Safari, dar `background-clip: text` nu pictează nimic (elementul nu are text). De confirmat jos. */
+    -webkit-background-clip: text;
+    background-clip: text;
     z-index: 10003; /* peste navbar, meniu și stratul de cookie: Safari ia culoarea elementului fix de deasupra, la margine */
     pointer-events: none;
   }
-  /* Sus (2026-11-10): navbarul fix e sticlă (gradient translucid + blur), fără culoare plină, deci Safari nu colora bara de
-     sus până nu se deschidea meniul (strat fix cafeniu plin); după aceea o păstra. Fâșia îi dă culoarea din prima clipă. */
-  .bar-edge-first--top {
-    top: -300px;
-    bottom: auto;
-  }
+  /* Sus NU există fâșie sau bandă (toate probate pe iPhone, 2026-12-07): fâșia de 4 px, desenată sau nu, lasă bara bej; banda plină cât navbarul,
+     scoasă după 1,2 s, colorează bara doar cât există (Safari NU reține culoarea). Safari citește navbarul însuși: vezi capătul lui Navbar.css. */
 }
 
 /* Benzile barelor browserului în culoarea unui strat deschis (meniu, lightbox,
@@ -629,6 +611,29 @@ button:focus:not(:focus-visible) {
   letter-spacing: 0.14em;
 }
 
+/* 2026-11-23, cerut („faceți așa pe toate paginile, de la Despre noi până la Contact”): TITLUL DE PAGINĂ ca pe /renovare: Nunito 500 (colțuri rotunjite),
+   verdele titlurilor (#62603c), ~48 px (3,3vw, între 1,8 și 3 rem), drept. `padding-left: 0.105em` aduce centrul VIZIBIL al literelor sub centrul logoului
+   (spațierea de după ultima literă le împingea ~2,5 px spre stânga). Doar titlul principal (h1); homepage, /curs, paginile legale și blogul neatinse. */
+.portofoliu .portfolio-header .editorial-title,
+.servicii-hero .editorial-title,
+.contact-header-compact .editorial-title,
+.despre-page .post-title {
+  font-family: 'Nunito NOMA', 'Jost', 'Inter', sans-serif;
+  font-weight: 500;
+  color: #62603c;
+  font-size: clamp(1.8rem, 3.3vw, 3rem);
+  letter-spacing: 0.14em;
+  padding-left: 0.105em;
+}
+/* /despre (articol în card): titlul centrat în card, iar titlurile de secțiune („Cine suntem”…) în același font și verde ca titlurile cardurilor de pe /renovare;
+   mărimea și alinierea lor (stânga, ca textul de sub ele) rămân. */
+.despre-page .post-title { text-align: center; }
+.despre-page .post-body h2 {
+  font-family: 'Nunito NOMA', 'Jost', 'Inter', sans-serif;
+  font-weight: 500;
+  color: #62603c;
+}
+
 .section-subtitle {
   font-family: 'Jost', 'Inter', sans-serif;
   font-size: clamp(16px, 1.2vw, 19px);
@@ -746,3 +751,143 @@ body :is(
   cursor: -webkit-image-set(url('/cursors/zoom-in.png?v=5') 1x, url('/cursors/zoom-in@2x.png?v=5') 2x) 18 18, zoom-in;
   cursor: image-set(url('/cursors/zoom-in.png?v=5') 1x, url('/cursors/zoom-in@2x.png?v=5') 2x) 18 18, zoom-in;
 }
+
+/* ═══ Paleta paginilor Despre noi → Contact = cea de pe /renovare (2026-11-25) ═══
+   Cerut: „fără cafeniu pe text și fără butoane cafenii”. Trei culori, ca pe /renovare: titluri măslinii #62603c,
+   accent/evidențieri verzi #4f5a22, text de bază #4a3a2b. Butoanele principale: mecanismul navarro (buton-navarro.md)
+   în măsliniu (vârful gradientului = culoarea inelului). `body` în față ridică specificitatea peste regulile din
+   fișierele de pagină, încărcate lazy după acest fișier. */
+body .despre-page .post-body p,
+body .despre-page .post-body li { color: #4a3a2b; }
+body .despre-page .post-body a { color: #4f5a22; text-decoration-color: rgba(79, 90, 34, 0.45); }
+body .project-name { color: #62603c; }
+body .project-meta,
+body .project-meta span { color: #4f5a22; }
+body .project-description { color: #3f5224; } /* 2026-12-02: textul de pe carduri bate spre verdele NOMA (#4f5a22 de la locație), mai închis ca el pentru lizibilitate */
+body .portfolio-other a { color: #4f5a22; }
+/* 2026-12-03: blocul de mai jos (verdele pachetelor, prețurilor și al butonului „Trimite” de pe /contact) fusese șters din greșeală pe 12-02,
+   la refacerea efectului linkului de pe /portofoliu; repus identic. */
+body .servicii-quote-text { color: #4a3a2b; }
+body .pricing-title { color: #62603c; }
+body .pricing-price { color: #4f5a22; }
+body .pricing-features li,
+body .pricing-features li span { color: #4a3a2b; }
+body .contact-section-modern .contact-info-card__title { color: #62603c; }
+body .contact-section-modern .form-terms-link { color: #4f5a22; }
+body .contact-section-modern .form-callback-note,
+body .contact-section-modern .form-terms-text,
+body .contact-section-modern .selected-package-badge__text strong { color: #4a3a2b; }
+body .pricing-card__link,
+body .contact-section-modern .btn-submit-modern {
+  background: linear-gradient(#b4b28a 0%, #8c8a5f 48%, #747148 100%);
+  /* repaus: ramă în vârful gradientului (olive pal); la hover/apăsare apare nimic: butoanele de pachete (Prețuri) și „Trimite mesajul” (Contact) fără culoare la hover (cerut 2026-11-25; verdele-pal, #d9b89b și #8f7455 respinse) */
+  box-shadow:
+    inset 0 -0.3px 0 1px #b4b28a,
+    -1px 3px 20px 0 rgba(180, 178, 138, 0.25);
+  text-shadow: none; /* fără umbră pe scrisul butoanelor; iconița la fel (mai jos) */
+}
+@media (hover: hover) and (pointer: fine) {
+  body .pricing-card:hover .pricing-card__link,
+  body .pricing-card__link:hover,
+  body .contact-section-modern .btn-submit-modern:not(:disabled):not(.success):hover {
+    box-shadow: inset 0 -0.3px 0 1px #b4b28a, -1px 3px 20px 0 rgba(180, 178, 138, 0.25);
+  }
+}
+/* Link spre cealaltă categorie (2026-12-04, cerut): fără linia de jos; cele două săgeți ondulate (forma din textul /curs) sunt mereu vizibile, în verdele deschis (#a0a179 = rama de 45% de dinainte, pe fundalul crem); la hover/apăsare verdele închis (#3f5224) se desenează lent peste ele, dinspre exterior spre link (clip-path, aceeași curbă lungă ca linia de dinainte), iar scrisul trece și el în verdele închis. Săgeata din dreapta e oglindită (scaleX(-1)), deci același clip-path o desenează tot dinspre exterior. Absolute: nu mișcă textul centrat; nimic nu se mărește și nu se ridică. */
+body .portfolio-other a {
+  position: relative;
+  display: inline-block;
+  border-bottom: 0;
+  /* 2026-12-04: regula globală de telefon `a { min-height: 44px }` umfla linkul la 44 px (text de 27 px lipit sus): săgețile, centrate pe cutie, ieșeau ~8 px sub scris, iar ~17 px goi se adăugau la padding-ul de jos. Zona de atingere rămâne de 44 px prin padding + margine negativă, fără să ocupe loc în pagină. */
+  min-height: 0;
+  min-width: 0;
+  padding: 8px 0;
+  margin: -8px 0;
+  transition: color 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+body .portfolio-other .po-arrow {
+  position: absolute;
+  top: 50%;
+  width: 4.6em;
+  height: 1.45em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 24' fill='none'%3E%3Cpath d='M2 14C12 2 20 24 32 13S56 8 68 12' stroke='%23a0a179' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpath d='M66.7 15.8L76.6 14.85L69.3 8.2Z' fill='%23a0a179'/%3E%3C/svg%3E") left center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+body .portfolio-other .po-arrow::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 24' fill='none'%3E%3Cpath d='M2 14C12 2 20 24 32 13S56 8 68 12' stroke='%233f5224' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpath d='M66.7 15.8L76.6 14.85L69.3 8.2Z' fill='%233f5224'/%3E%3C/svg%3E") left center / 100% 100% no-repeat;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 1.1s cubic-bezier(0.65, 0, 0.35, 1);
+}
+body .portfolio-other .po-arrow--l { right: calc(100% + 0.7em); transform: translateY(-50%); }
+body .portfolio-other .po-arrow--r { left: calc(100% + 0.7em); transform: translateY(-50%) scaleX(-1); }
+@media (max-width: 560px) {
+  body .portfolio-other .po-arrow { width: 3.3em; height: 1.05em; }
+}
+@media (max-width: 359px) {
+  body .portfolio-other .po-arrow { display: none; }
+}
+@media (hover: hover) and (pointer: fine) {
+  body .portfolio-other a:hover { color: #3f5224; }
+  body .portfolio-other a:hover .po-arrow::after { clip-path: inset(0 0 0 0); transition-delay: 0.1s; }
+}
+@media (hover: none) {
+  body .portfolio-other a:active { color: #3f5224; transition-delay: 0.1s; }
+  body .portfolio-other a:active .po-arrow::after { clip-path: inset(0 0 0 0); transition-delay: 0.2s; }
+}
+body .contact-section-modern .form-input-modern::placeholder,
+body .contact-section-modern .form-textarea-modern::placeholder,
+body .contact-section-modern .luxury-select-trigger__content span { color: #62603c; }
+body .contact-section-modern .contact-info-card__icon {
+  color: #4f5a22;
+  background: rgba(79, 90, 34, 0.1);
+  border-color: rgba(79, 90, 34, 0.3);
+}
+@media (hover: hover) and (pointer: fine) {
+  body .contact-section-modern .contact-info-card:hover .contact-info-card__icon { color: #4f5a22; border-color: rgba(79, 90, 34, 0.55); }
+}
+@media (hover: none) {
+  body .contact-section-modern .contact-info-card:active .contact-info-card__icon { color: #4f5a22; border-color: rgba(79, 90, 34, 0.55); }
+}
+
+/* Titlul paginii (H1) se diferențiază ușor de logo: verdele nisipos deja din site (#76714f, „Cine suntem noi?”) = tonul logoului, mai pal, cu nisip (cerut 2026-11-25; #7a8054, mai verde, respins).
+   Logoul și titlurile de secțiune rămân #62603c. */
+body .portofoliu .portfolio-header h1.editorial-title,
+body .servicii-hero h1.editorial-title,
+body .servicii .servicii-hero h1.editorial-title,
+body .contact-header-compact h1.editorial-title,
+body .blog-page h1.editorial-title,
+body .post-page .post-article:not(.post-article--sand) > .post-header .post-title,
+body .despre-page .post-title { color: #76714f; }
+body div.renovare .renovare-hero .editorial-title { color: #76714f; }
+/* ═══ IERARHIA CULORILOR (2026-11-25, tot site-ul în afară de /curs) ═══
+   1 titlu de pagină #76714f · 2 titlu de secțiune/card, etichete #62603c · 3 accent (evidențieri, linkuri, prețuri, iconițe) #4f5a22 ·
+   4 text #4a3a2b · 5 linii și rame rgba(98,96,60,…) · 6 butoane: gradient #b4b28a → #8c8a5f → #747148, text alb. Fără cafeniu și auriu.
+   Verificare: ~/.claude/skills/design-premium/tools/audit-nuante.js */
+body .contact-section-modern { --phone-accent: #76714f; }
+body .contact-section-modern .noma-phone-trigger-btn svg { color: #76714f; }
+body .contact-section-modern .noma-phone-trigger-btn path { stroke: #76714f; }
+body .blog-page .blog-card a, body .blog-page .blog-card h2 a { border-color: rgba(98, 96, 60, 0.5) !important; }
+body .blog-page .section-subtitle { color: #4a3a2b; }
+body .site-footer .footer-heading { color: #62603c; }
+@media (hover: none) {
+  body .pricing-card:active .pricing-card__link,
+  body .contact-section-modern .btn-submit-modern:not(:disabled):not(.success):active { box-shadow: inset 0 -0.3px 0 1px #b4b28a, -1px 3px 20px 0 rgba(180, 178, 138, 0.25); }
+}
+
+/* ═══ Formularul de pe /contact (2026-11-25, cerut: „prea negru” + „rămcuța la formular verde”) ═══
+   Nota și bifa: verdele titlurilor (#62603c), linkul politicii în accent (#4f5a22); rama cardului: verde pe 2 straturi (nu albul de dinainte).
+   Alb nu se poate pe cardul bej (1,4:1); ar cere card verde ca pe homepage. */
+body .contact-section-modern .form-callback-note,
+body .contact-section-modern .form-terms-text,
+body .contact-section-modern .selected-package-badge__text strong { color: #76714f; } /* 2026-11-25: „mai deschis” (era #62603c) */
+body .contact-section-modern .contact-content__inner {
+  border: 1px solid rgba(98, 96, 60, 0.55);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85) inset, 0 10px 24px rgba(98, 96, 60, 0.08);
+}
+/* avionul din „Trimite mesajul”: fără umbră neagră / halou (textul butonului n-are), ierarhie unică; la hover doar se mută puțin (Contact.css) */
+body .contact-section-modern .btn-submit-modern svg,
+body .contact-section-modern .btn-submit-modern:not(:disabled):not(.success):hover svg,
+body .contact-section-modern .btn-submit-modern:not(:disabled):not(.success):active svg { filter: none !important; }

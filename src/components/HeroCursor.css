@@ -58,8 +58,10 @@
   bottom: calc(100% + 4px);
   translate: -50% 0;
   white-space: pre;
-  color: #f6eddc;
-  font-family: 'Jost', 'Inter', sans-serif;
+  /* 2026-11-23, cerut: textul în fontul rotunjit și cu ACEEAȘI logică de culori ca lupa: lupa e kaki (#62603c) cu un halo crem în jur
+     (drop-shadow rgba(255,250,242,.95)); textul era invers (crem cu contur kaki). Acum kaki cu contur crem. */
+  color: #62603c;
+  font-family: 'Nunito NOMA', 'Jost', 'Inter', sans-serif;
   font-size: 16px;
   font-weight: 600;
   /* 1.45, nu 1.2: măștile literelor au overflow:hidden, iar conturul + accentele
@@ -67,7 +69,7 @@
   line-height: 1.45;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  -webkit-text-stroke: 1.8px #62603c;
+  -webkit-text-stroke: 0.9px rgba(255, 250, 242, 0.95); /* 2026-11-23, cerut: contur mai subțire (era 1,6 px); cu paint-order doar jumătate se vede în afara literei */
   paint-order: stroke fill;
   will-change: transform;
 }

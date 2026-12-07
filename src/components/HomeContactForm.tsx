@@ -1,3 +1,4 @@
+import { FORM_PACKAGES as PACKAGES } from '../data/packages';
 import React, {
   useState,
   useEffect,
@@ -55,45 +56,7 @@ const SOCIAL_LINKS = [
   { name: "tiktok", label: "TikTok", handle: "@mihaelaborta10", href: "https://www.tiktok.com/@mihaelaborta10" },
 ] as const;
 
-export interface PackageItem {
-  id: string;
-  category: "services";
-  label: {
-    ro: string;
-    en: string;
-    ru: string;
-  };
-}
 
-const PACKAGES: PackageItem[] = [
-  {
-    id: "basic",
-    category: "services",
-    label: {
-      ro: "Pachet Basic: Design Interior (17€/m²)",
-      en: "Basic Package: Interior Design (17€/m²)",
-      ru: "Пакет Basic: Дизайн Интерьера (17€/м²)"
-    }
-  },
-  {
-    id: "tehnic",
-    category: "services",
-    label: {
-      ro: "Pachet Tehnic: Design Interior Complet (28€/m²)",
-      en: "Technical Package: Complete Interior Design (28€/m²)",
-      ru: "Пакет Tehnic: Полный Дизайн Интерьера (28€/м²)"
-    }
-  },
-  {
-    id: "signature",
-    category: "services",
-    label: {
-      ro: "Pachet Signature: Design Rezidențial Premium (37€/m²)",
-      en: "Signature Package: Premium Residential Design (37€/m²)",
-      ru: "Пакет Signature: Премиум Жилой Дизайн (37€/м²)"
-    }
-  },
-];
 
 const FORM_FIELDS = ["name", "phone"] as const; /* mesajul e opțional (2026-11-20), nu intră în progres */
 
@@ -551,7 +514,7 @@ const HomeContactForm = () => {
               </g>
             </svg>
 
-            <RevealCard className="contact-info-grid__inner-home">
+            <RevealCard className="contact-info-grid__inner-home" onceOnTouch>
               {infoItems.map((item, idx) =>
                 renderInfoCard(item, idx)
               )}
@@ -569,7 +532,7 @@ const HomeContactForm = () => {
               butonul de submit. */}
           <div className="mobile-only-contact-info">
             <div className="contact-info-grid-home">
-              <RevealCard className="contact-info-grid__inner-home">
+              <RevealCard className="contact-info-grid__inner-home" onceOnTouch>
                 {/* 2026-11-05, cerut: pe telefon fără cardul Instagram (rămân 4 carduri, 2 × 2) */}
                 {infoItems
                   .filter((item) => item.Icon !== Instagram)
@@ -597,7 +560,7 @@ const HomeContactForm = () => {
               cerut explicit, „formularul să apară tot deodată", nu în
               cascadă câmp-cu-câmp. */}
           <div className="home-contact-form-wrapper">
-            <RevealCard className="contact-content__inner-home">
+            <RevealCard className="contact-content__inner-home" onceOnTouch>
               <div
               id={progressId}
               className="form-progress"

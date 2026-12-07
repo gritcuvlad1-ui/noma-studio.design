@@ -85,58 +85,76 @@
 .noma-about-intro-copy .noma-copy-p { font-size: 12px; line-height: 1.75; } /* telefon: 13 px (cerut 2026-11-18; era 23 px). Desktop: regula din @media (min-width: 1024px) */
 /* fără spațiu între alineate (cerut 2026-11-18): textul curge continuu, alineatele se lipesc */
 
-/* ── desktop (≥1024): poza stânga (39vw − 44px), textul în dreapta ── */
-@media (min-width: 1024px) {
-  /* 2026-11-18, cerut: poza și rama textului la ACEEAȘI distanță de marginile ecranului (câte clamp(40px, 4.5vw, 84px) pe fiecare parte), ambele mai spre interior */
-  .noma-about-wrap { width: min(1480px, 100% - 2 * clamp(40px, 4.5vw, 84px)); }
+/* ── calculator (≥700 px): ACELAȘI aspect ca pe laptopul de referință (1440 × 774, fereastra lui Vlad), la orice ecran (2026-12-03, cerut: „fix
+   aceleași proporții, de la jumătate de ecran până la ecranele mari mari”). Un singur model, ca un diapozitiv: fiecare dimensiune = valoarea ei
+   măsurată la 1440 × 774, înmulțită cu `--px` = min(lățime / 1440, înălțime / 774). Rândurile textului se rup la fel ca la referință, textul are
+   mereu înălțimea pozei; pe ecrane mai late decât 1440 × 774 (16:9) tot ansamblul se mărește până la înălțimea ecranului și rămâne centrat.
+   Valori de referință (măsurate pe build): lățimea conținutului 1310.4, poză 517.6 (min. 647 înălțime), gol 72, cuvânt vertical 38.8, ramă text 620
+   cu padding 26/36, scris 16, raza 16, spațiu sus/jos 92.9. Înainte: sub 1024 layout de telefon (poza pe toată lățimea), sub 1200 fără cuvântul
+   vertical, peste 1440 scrisul rămânea 16 px și coloana textului se strângea (334 px la 2560). Scrisul nu coboară sub 12 px: sub ~1080 px lățime
+   textul devine mai înalt decât proporțional, iar poza îl urmează (aceeași înălțime cu rama). ── */
+@media (min-width: 700px) {
+  /* unitatea vine din lățimea secțiunii (container), nu din 100vw (care include bara de derulare) și din --app-vh (blocat la încărcare) */
+  .noma-about { container-type: inline-size; padding: 0; }
+  .noma-about-wrap {
+    --px: min(calc(100cqw / 1440), calc(var(--app-vh, 1vh) * 100 / 774));
+    width: calc(1310.4 * var(--px));
+    margin: calc(92.9 * var(--px)) auto;
+  }
   .noma-about-intro {
     display: grid;
-    grid-template-columns: calc(39vw - 44px) minmax(0, 1fr);
-    column-gap: clamp(40px, 5vw, 96px);
-    align-items: center; /* 2026-11-11, cerut: textul stă la mijlocul pozei, nu începe de la marginea ei de sus */
+    grid-template-columns: calc(517.6 * var(--px)) minmax(0, 1fr) calc(620 * var(--px));
+    column-gap: calc(72 * var(--px));
+    align-items: stretch; /* poza, cuvântul și rama textului au aceeași înălțime */
   }
-  /* ramă cu ACEEAȘI înălțime ca poza (rândul grilei e dat de poză; `stretch`), puțin mai lată decât ea (poza ~518 px, rama ~620 px), textul centrat în ea */
+  .noma-about-card { border-radius: calc(16 * var(--px)); aspect-ratio: auto; min-height: calc(647 * var(--px)); } /* 4:5 la referință; dacă textul e mai înalt (scris la minim 12 px), poza îl urmează */
+  /* poza umple cardul fără să-i dea înălțimea (proporția ei de 2:3 ar întinde rândul la 776 px în loc de 647) */
+  .noma-about-card img { position: absolute; inset: 0; }
   .noma-about-intro-copy {
     margin-top: 0;
-    align-self: stretch;
-    justify-self: end; /* lipită de marginea dreaptă a conținutului: aceeași distanță de la marginea ecranului ca poza de la stânga */
-    width: min(100%, 620px);
+    width: 100%;
+    border-radius: calc(16 * var(--px));
     display: flex;
     flex-direction: column;
     justify-content: center;
-    padding: 26px 36px;
+    padding: calc(26 * var(--px)) calc(36 * var(--px));
   }
-  .noma-about-intro-copy .noma-copy-p { font-size: 16px; line-height: 1.8; } /* 2026-11-18, cerut: 23 px (după 20 px) (era 2.75vw / 3.3rem) */
-}
-
-/* ── ≥1200: în golul dintre poză și ramă, „birou de design” pe verticală (2026-11-18, cerut): de sus în jos, „picioarele” literelor spre stânga,
-   cam cât înălțimea pozei. Sub 1200 nu încape (golul se micșorează), deci acolo rămâne grila pe 2 coloane. ── */
-@media (min-width: 1200px) {
-  .noma-about-intro { grid-template-columns: calc(39vw - 44px) minmax(0, 1fr) minmax(0, 620px); }
+  .noma-about-intro-copy .noma-copy-p { font-size: max(12px, calc(16 * var(--px))); line-height: 1.8; }
+  .noma-about-intro-copy .noma-copy-p:not(:last-child)::after {
+    width: calc(4 * var(--px));
+    height: calc(4 * var(--px));
+    margin: calc(7 * var(--px)) auto calc(5 * var(--px));
+    box-shadow: calc(-12 * var(--px)) 0 0 rgba(243, 232, 207, 0.75), calc(12 * var(--px)) 0 0 rgba(243, 232, 207, 0.75);
+  }
+  /* „cine suntem noi?” pe verticală, în golul dintre poză și ramă: de jos în sus, „picioarele” literelor spre dreapta (cerut 2026-11-18) */
   .noma-about-side {
     display: block;
     justify-self: center;
     align-self: stretch;
     writing-mode: vertical-rl;
-    transform: rotate(180deg); /* de JOS ÎN SUS, „picioarele” literelor spre DREAPTA, ca la cotoarele cărților din Europa (cerut 2026-11-18) */
+    transform: rotate(180deg);
     white-space: nowrap;
-    text-align: center; /* centrat pe verticală față de poză (cerut „și centrat”, după ce cuvântul a devenit mai mic decât poza); pe orizontală e centrat în gol (justify-self) */
-    font-family: 'Jost', 'Inter', sans-serif; /* sans geometric, aer de plan de arhitect (cerut: nu italic, font mai arhitectural) */
+    text-align: center;
+    font-family: 'Nunito NOMA', 'Jost', 'Inter', sans-serif; /* 2026-11-23, cerut: rotunjit, Nunito 300 */
     font-style: normal;
     font-weight: 300;
     text-transform: uppercase;
-    font-size: calc((39vw - 44px) * 0.075); /* ~39 px la 1440: ocupă ~555 din 647 px înălțimea pozei; mai mic ca să nu intre sub butonul plutitor „Vezi prețurile și serviciile” (2026-11-18, cerut) */
+    font-size: calc(38.8 * var(--px)); /* ~555 din 647 px înălțimea pozei la 1440 */
     line-height: 1;
     letter-spacing: 0.34em;
-    padding-top: 0.34em; /* compensează spațiul de după ultima literă (letter-spacing), ca cuvântul să fie centrat optic */
+    padding-top: 0.34em; /* compensează spațiul de după ultima literă, ca să fie centrat optic */
     color: var(--hi);
     user-select: none;
   }
   .noma-about-side-q { font-size: 1.3em; font-weight: 300; line-height: 0.6; letter-spacing: 0; margin-top: 0.05em; } /* semnul de întrebare mai mare (cerut 2026-11-18) */
-  .noma-about-intro-copy { width: 100%; }
 }
-
 /* 2026-11-21, cerut („și aici să fie totul bine”, ca pe /renovare și la „Serviciile noastre”): cuvintele evidențiate (`*…*` în i18n) = aceeași
    grosime, italic și o nuanță puțin mai caldă (unt, #fff0c4) decât cremul textului; aceeași luminozitate, deci contrastul pe verde rămâne ~4,4:1
    ca al textului; fără bold, fără subliniere. Punctele „…” rămân între paragrafe (aici nu e nicio enumerare). */
 .noma-about-intro-copy .nm-hl { font-weight: inherit; font-style: italic; color: #fff0c4; text-decoration: none; }
+
+/* 2026-12-07, cerut (telefon: „la a 2-a secțiune poza mai sus, e spațiu mort”): deasupra pozei erau 97 px, față de 32 px la secțiunea a 3-a.
+   Aceeași valoare ca `.project-inquiry` pe telefon (Home.css), ca cele două secțiuni să înceapă la fel. */
+@media (max-width: 699px) {
+  .noma-about { padding-top: clamp(24px, calc(var(--app-vh, 1vh) * 4), 40px); }
+}

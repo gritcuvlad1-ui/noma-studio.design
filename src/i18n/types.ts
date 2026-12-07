@@ -75,55 +75,9 @@ export interface Translations {
   services: {
     pageTitle: string;
     pageSubtitle: string;
-    mostPopular: string;
-    basicTitle: string;
-    technicTitle: string;
-    signatureTitle: string;
-    signatureSubtitle: string;
-    signatureWarning: string;
-    features: {
-      siteVisit: string;
-      surveyPlan: string;
-      furniturePlan: string;
-      partitionPlan: string;
-      renders3d: string;
-      techAlbum: string;
-      furnitureVariants: string;
-      renders3dModifiable: string;
-      postConsultancy: string;
-      interiorCompartments: string;
-      partnerVisits: string;
-      flooring: string;
-      lighting: string;
-      hardFurniture: string;
-      softFurniture: string;
-      sanitary: string;
-      siteSupervision: string;
-    };
-    comparison: string;
-    comparisonHeaders: {
-      feature: string;
-      basic: string;
-      technic: string;
-      signature: string;
-    };
-    comparisonRows: {
-      siteVisit: string;
-      surveyPlan: string;
-      techAlbum: string;
-      furnitureVariants: string;
-      renders3d: string;
-      postConsultancy: string;
-      partnerVisits: string;
-      siteSupervision: string;
-    };
     pricingSrHeading: string;
-    pricingIntro: string;
-    /** {price} inlocuit la randare */
-    priceAriaLabel: string;
     /** {package} inlocuit la randare */
     packageIncludesAria: string;
-    recommendedAria: string;
     requestOffer: string;
     /** {package}/{price} inlocuite la randare */
     requestOfferAria: string;
@@ -134,12 +88,6 @@ export interface Translations {
     caseDetailAlt: string;
     itemListName: string;
     itemListDescription: string;
-    serviceBasicName: string;
-    serviceBasicDescription: string;
-    serviceTechnicName: string;
-    serviceTechnicDescription: string;
-    serviceSignatureName: string;
-    serviceSignatureDescription: string;
   };
   about: {
     pageTitle: string;

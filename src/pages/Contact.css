@@ -11,15 +11,15 @@
   --c-surface:      rgba(251, 247, 241, 0.03);
   --c-border:       rgba(255, 255, 255, 0.12);
   --c-border-inner: rgba(150, 128, 103, 0.15);
-  --c-border-focus: #c4a24a;
+  --c-border-focus: #76714f;
   --c-border-error: rgba(192, 57, 43, 0.6);
 
   --t-primary:      #2d241c;
   --t-secondary:    #5a4a3a;
-  --t-placeholder:  #a68c76;
+  --t-placeholder:  #76714f;
 
-  --accent:         #c4a24a;
-  --accent-light:   rgba(196, 162, 74, 0.12);
+  --accent:         #76714f;
+  --accent-light:   rgba(98, 96, 60, 0.12);
 
   --font-display:       'Jost', 'Inter', sans-serif;
   --font-contact-body:  'Jost', sans-serif;
@@ -134,9 +134,9 @@ textarea::selection {
   border-radius: var(--r-full);
   background: linear-gradient(
     90deg,
-    rgba(196, 162, 74, 0.06),
-    rgba(196, 162, 74, 0.12),
-    rgba(196, 162, 74, 0.06)
+    rgba(98, 96, 60, 0.06),
+    rgba(98, 96, 60, 0.12),
+    rgba(98, 96, 60, 0.06)
   );
 }
 
@@ -144,13 +144,13 @@ textarea::selection {
   height: 100%;
   border-radius: var(--r-full);
   position: relative;
-  background: linear-gradient(90deg, #c4a24a 0%, #e8d08a 45%, #f5e8b0 72%, #d4aa55 100%);
+  background: linear-gradient(90deg, #76714f 0%, #8c8a5f 45%, #d6d3a8 72%, #9a9868 100%);
   background-size: 200% 100%;
   animation: progressShimmer 2.8s ease-in-out infinite;
   box-shadow:
     0 0  6px 1px rgba(226, 201, 126, 0.55),
-    0 0 14px 2px rgba(196, 162, 74,  0.35),
-    0 0 28px 4px rgba(196, 162, 74,  0.18);
+    0 0 14px 2px rgba(98, 96, 60,  0.35),
+    0 0 28px 4px rgba(98, 96, 60,  0.18);
 }
 
 .form-progress__bar::after {
@@ -177,7 +177,7 @@ textarea::selection {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #f5e8b0;
+  background: #d6d3a8;
   box-shadow:
     0 0  4px 2px rgba(245, 232, 176, 0.9),
     0 0 10px 4px rgba(226, 201, 126, 0.6),
@@ -246,7 +246,7 @@ textarea::selection {
 .form-textarea-modern::placeholder {
   font-family: var(--font-contact-body);
   font-weight: 300;
-  color: #9a816e;
+  color: #62603c;
   opacity: 0.7;
   transition: opacity 0.3s ease;
 }
@@ -283,7 +283,7 @@ textarea::selection {
   border-color: var(--accent);
   background: #ffffff;
   box-shadow:
-    0 0 0 3px rgba(196, 162, 74, 0.12),
+    0 0 0 3px rgba(98, 96, 60, 0.12),
     0 4px 14px rgba(0, 0, 0, 0.04);
   transform: none;
   outline: none;
@@ -500,7 +500,7 @@ textarea::selection {
   outline: none !important;
   box-shadow:
     0 0 0 1px rgba(252, 244, 233, 0.9),
-    0 0 0 3px rgba(139, 106, 77, 0.7),
+    0 0 0 3px rgba(98, 96, 60, 0.7),
     0 10px 24px rgba(77, 63, 50, 0.4);
 }
 
@@ -669,7 +669,7 @@ textarea::selection {
      inelul alb 0.85); auriul apare doar la hover/apăsare */
   border-color: rgba(255, 255, 255, 0.85);
   border-radius: 16px;
-  box-shadow: 0 0 30px rgba(196, 162, 74, 0.12), 0 0 8px rgba(196, 162, 74, 0.16);
+  box-shadow: 0 0 30px rgba(98, 96, 60, 0.12), 0 0 8px rgba(98, 96, 60, 0.16);
   text-decoration: none;
   transition:
     transform 0.5s var(--ease-out),
@@ -689,13 +689,13 @@ textarea::selection {
 @media (hover: hover) and (pointer: fine) {
   .contact-info-card:hover {
     transform: translateY(-3px);
-    border-color: rgba(232, 208, 138, 0.75);
-    box-shadow: 0 10px 24px rgba(74, 58, 43, 0.14), 0 0 20px rgba(232, 208, 138, 0.28);
+    border-color: rgba(180, 178, 138, 0.75);
+    box-shadow: 0 10px 24px rgba(74, 58, 43, 0.14), 0 0 20px rgba(180, 178, 138, 0.28);
   }
 
   .contact-info-card:hover .contact-info-card__icon {
-    border-color: rgba(232, 208, 138, 0.7);
-    color: #a8872f;
+    border-color: rgba(180, 178, 138, 0.7);
+    color: #4f5a22;
     transform: rotate(8deg);
   }
 }
@@ -703,14 +703,14 @@ textarea::selection {
 @media (hover: none) {
   .contact-info-card:active {
     transform: translateY(-3px);
-    border-color: rgba(232, 208, 138, 0.75);
-    box-shadow: 0 10px 24px rgba(74, 58, 43, 0.14), 0 0 20px rgba(232, 208, 138, 0.28);
+    border-color: rgba(180, 178, 138, 0.75);
+    box-shadow: 0 10px 24px rgba(74, 58, 43, 0.14), 0 0 20px rgba(180, 178, 138, 0.28);
     transition-delay: 0.1s;
   }
 
   .contact-info-card:active .contact-info-card__icon {
-    border-color: rgba(232, 208, 138, 0.7);
-    color: #a8872f;
+    border-color: rgba(180, 178, 138, 0.7);
+    color: #4f5a22;
     transform: rotate(8deg);
     transition-delay: 0.1s;
   }
@@ -728,9 +728,9 @@ textarea::selection {
   width: 46px;
   height: 46px;
   border-radius: 50%;
-  color: #a8872f;
-  background: rgba(196, 162, 74, 0.1);
-  border: 1px solid rgba(196, 162, 74, 0.3);
+  color: #4f5a22;
+  background: rgba(98, 96, 60, 0.1);
+  border: 1px solid rgba(98, 96, 60, 0.3);
   transition: border-color 0.6s cubic-bezier(0.22, 1, 0.36, 1), color 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.5s var(--ease-out);
 }
 
@@ -740,7 +740,7 @@ textarea::selection {
   font-weight: 600;
   letter-spacing: 0.13em;
   text-transform: uppercase;
-  color: #9a816e;
+  color: #62603c;
 }
 
 .contact-info-card__value {
@@ -923,7 +923,7 @@ textarea:-webkit-autofill {
   }
 
   .form-progress__bar {
-    box-shadow: 0 0 4px rgba(139, 106, 77, 0.4);
+    box-shadow: 0 0 4px rgba(98, 96, 60, 0.4);
   }
 }
 /* ═══════════════════════════════════════════════════════════════
@@ -1361,7 +1361,7 @@ textarea:-webkit-autofill {
   -webkit-appearance: none;
   width: 20px;
   height: 20px;
-  border: 1.5px solid rgba(196, 162, 74, 0.3);
+  border: 1.5px solid rgba(98, 96, 60, 0.3);
   border-radius: 6px;
   background: rgba(255, 255, 255, 0.65);
   box-shadow: inset 0 1px 2px rgba(28, 20, 16, 0.05);
@@ -1375,13 +1375,13 @@ textarea:-webkit-autofill {
 
 @media (hover: hover) and (pointer: fine) {
   .form-terms-checkbox:hover {
-    border-color: rgba(196, 162, 74, 0.6);
+    border-color: rgba(98, 96, 60, 0.6);
     background: rgba(255, 255, 255, 0.9);
   }
 }
 @media (hover: none) {
   .form-terms-checkbox:active {
-    border-color: rgba(196, 162, 74, 0.6);
+    border-color: rgba(98, 96, 60, 0.6);
     background: rgba(255, 255, 255, 0.9);
     transition-delay: 0.1s; /* atingerile de scroll nu aprind efectul */
   }
@@ -1391,8 +1391,8 @@ textarea:-webkit-autofill {
   background: linear-gradient(135deg, #d4b45f 0%, var(--accent) 100%);
   border-color: var(--accent);
   box-shadow:
-    0 2px 8px rgba(196, 162, 74, 0.35),
-    0 0 0 4px rgba(196, 162, 74, 0.1);
+    0 2px 8px rgba(98, 96, 60, 0.35),
+    0 0 0 4px rgba(98, 96, 60, 0.1);
 }
 
 .form-terms-checkbox:checked::after {
@@ -1418,7 +1418,7 @@ textarea:-webkit-autofill {
   /* era 11px — prea mic lângă bifa de 20px, dezechilibrat */
   font-size: 13px;
   font-weight: 300;
-  color: #5a4a3b;
+  color: #4a3a2b;
   line-height: 1.45;
   letter-spacing: 0.01em;
   opacity: 0.8;
@@ -1540,7 +1540,7 @@ textarea:-webkit-autofill {
 
 .selected-package-badge__text strong {
   font-weight: 400;
-  color: #5a4a3b;
+  color: #4a3a2b;
 }
 
 .selected-package-badge__remove {
@@ -1633,7 +1633,7 @@ textarea:-webkit-autofill {
   border-color: var(--accent) !important;
   background: #ffffff !important;
   box-shadow:
-    0 0 0 3px rgba(196, 162, 74, 0.12),
+    0 0 0 3px rgba(98, 96, 60, 0.12),
     0 4px 14px rgba(0, 0, 0, 0.04) !important;
   transform: none !important;
 }
@@ -1645,7 +1645,7 @@ textarea:-webkit-autofill {
 }
 
 .luxury-select-trigger__content span {
-  color: #9a816e;
+  color: #62603c;
   opacity: 0.7;
 }
 
@@ -1668,7 +1668,7 @@ textarea:-webkit-autofill {
   left: 0;
   width: 100%;
   background: #ffffff;
-  border: 1px solid rgba(196, 162, 74, 0.18);
+  border: 1px solid rgba(98, 96, 60, 0.18);
   border-radius: var(--r-md);
   box-shadow:
     0 10px 24px rgba(45, 36, 28, 0.12),
@@ -1720,20 +1720,20 @@ textarea:-webkit-autofill {
 
 @media (hover: hover) and (pointer: fine) {
   .luxury-select-option:hover {
-    background: rgba(196, 162, 74, 0.06);
+    background: rgba(98, 96, 60, 0.06);
     padding-left: 18px;
   }
 }
 @media (hover: none) {
   .luxury-select-option:active {
-    background: rgba(196, 162, 74, 0.06);
+    background: rgba(98, 96, 60, 0.06);
     padding-left: 18px;
     transition-delay: 0.1s; /* atingerile de scroll nu aprind efectul */
   }
 }
 
 .luxury-select-option--selected {
-  background: rgba(196, 162, 74, 0.1);
+  background: rgba(98, 96, 60, 0.1);
   font-weight: 500;
   color: var(--t-primary);
 }
@@ -1862,9 +1862,9 @@ textarea:-webkit-autofill {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
     /* rama: aurie, fină, vizibilă pe bej; inelul exterior de 3px o dublează discret */
-    border: 1px solid rgba(176, 141, 62, 0.5);
+    border: 1px solid rgba(98, 96, 60, 0.5);
     box-shadow:
-      0 0 0 3px rgba(196, 162, 74, 0.07),
+      0 0 0 3px rgba(98, 96, 60, 0.07),
       0 4px 14px rgba(74, 58, 43, 0.08);
     -webkit-font-smoothing: antialiased;
   }
@@ -1872,9 +1872,9 @@ textarea:-webkit-autofill {
   /* la apăsare (telefon): rama se aprinde, ca la hover pe desktop; dispare când ridici degetul */
   @media (hover: none) {
     .contact-side .contact-info-card:active {
-      border-color: rgba(176, 141, 62, 0.9);
+      border-color: rgba(98, 96, 60, 0.9);
       box-shadow:
-        0 0 0 3px rgba(196, 162, 74, 0.16),
+        0 0 0 3px rgba(98, 96, 60, 0.16),
         0 10px 24px rgba(74, 58, 43, 0.12);
       transition-delay: 0.1s; /* atingerile de scroll nu aprind efectul */
     }
@@ -1890,8 +1890,8 @@ textarea:-webkit-autofill {
     width: 32px;
     height: 32px;
     color: #8a6a22;
-    background: radial-gradient(circle at 30% 25%, rgba(255, 247, 224, 0.98) 0%, rgba(196, 162, 74, 0.24) 100%);
-    border: 1px solid rgba(176, 141, 62, 0.55);
+    background: radial-gradient(circle at 30% 25%, rgba(255, 247, 224, 0.98) 0%, rgba(98, 96, 60, 0.24) 100%);
+    border: 1px solid rgba(98, 96, 60, 0.55);
     box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.6);
     pointer-events: none;
   }
@@ -2035,7 +2035,7 @@ textarea:-webkit-autofill {
     line-height: 1.28;
   }
 }
-.contact-side .contact-side__list > :last-child {
+.contact-side .contact-side__list > :nth-child(odd):last-child { /* 2026-11-22: doar dacă numărul de carduri e impar (cu TikTok sunt 6, deci perechi) */
   grid-column: 1 / -1;
 }
 
@@ -2123,3 +2123,33 @@ textarea:-webkit-autofill {
   .contact-layout__form .noma-phone-wrap input::placeholder { font-size: 13px; }
   .contact-section-modern .contact-form-modern .luxury-select-trigger__content span { font-size: 13px; }
 }
+
+/* 2026-11-22, cerut („nu respectă paleta paginii”): nota „Echipa NOMA revine…” era verde-kaki (#62603c, culoarea paginii /renovare). Pe /contact ia maronul textului paginii (#5a4a3b, ca bifa și etichetele). */
+.contact-section-modern .form-callback-note { color: #4a3a2b; }
+
+/* 2026-11-22, cerut („pe telefon, după câteva secunde pe loc, scrollul se face greu”), telefon: scoase lucrurile care țin procesorul grafic ocupat sau cer straturi uriașe.
+   - `.contact-section-modern`: `will-change: transform` + `translateZ(0)` = un strat compozit cât toată pagina (1000+ px), reasamblat la fiecare derulare după ce telefonul îl evacuează din memorie în repaus;
+   - formularul: `backdrop-filter: blur(8px)` peste un fundal de 3% opacitate (nu se vedea nimic din el, dar se recalcula la fiecare cadru la derulare);
+   - bara de progres: două animații infinite (shimmer + beam) pe 2 px, deci stratul nu se odihnește niciodată;
+   - `will-change` pe fiecare câmp. */
+@media (max-width: 768px) {
+  .contact-section-modern { will-change: auto; transform: none; }
+  .contact-content__inner { backdrop-filter: none; -webkit-backdrop-filter: none; will-change: auto; }
+  .form-progress__bar,
+  .form-progress__bar::after { animation: none; }
+  .contact-section-modern .form-input-modern,
+  .contact-section-modern .form-textarea-modern,
+  .contact-section-modern .luxury-select-trigger,
+  .contact-section-modern .noma-phone-wrap { will-change: auto; }
+}
+
+/* 2026-11-23, cerut: ca pe /renovare, ~40 px VIZIBILI logo → titlu (era 62 px) și titlu → formular (era 92 px), măsurat pe litere; titlul e acum Nunito 48 px
+   (index.css). Doar desktop; telefonul are regulile lui mai sus. */
+@media (min-width: 769px) {
+  .contact-header-compact { margin-top: -8px !important; margin-bottom: 0.25rem !important; }
+}
+
+/* 2026-11-25, cerut: cardul TikTok doar pe telefon; pe desktop (≥ 769 px) nu apare */
+@media (min-width: 769px) { .contact-side .contact-info-card--phone-only { display: none; } }
+/* fără TikTok pe tabletă (769–992 px, 2 coloane): Instagram rămâne singur pe ultimul rând, pe toată lățimea */
+@media (min-width: 769px) and (max-width: 992px) { .contact-side .contact-side__list > .contact-info-card:nth-child(5) { grid-column: 1 / -1; } }

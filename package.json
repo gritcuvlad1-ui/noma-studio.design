@@ -9,7 +9,10 @@
     "build:csr": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit -p tsconfig.app.json"
+    "typecheck": "tsc --noEmit -p tsconfig.app.json",
+    "serve": "node scripts/serve.mjs",
+    "test": "playwright test",
+    "test:rapid": "SKIP_BUILD=1 playwright test --project=laptop --project=telefon-375"
   },
   "//overrides": "vite-react-ssg@0.8.9 depinde de react-helmet-async@^1.3.0, iar proiectul folosește ^3.0.0. Fără override-ul de mai jos se instalează AMBELE, iar generatorul își împachetează aplicația în HelmetProvider-ul din v1 și citește tagurile din contextul ACELUI modul — în timp ce fiecare pagină scrie <Helmet> din v3, adică în alt context React. Rezultat: HTML-ul static s-ar genera corect, dar FĂRĂ title/description/canonical/hreflang per pagină, exact ce trebuie să repare prerenderingul. API-ul folosit de generator (HelmetProvider cu prop `context`) e identic în v3 — verificat în lib/Provider.d.ts.",
   "overrides": {
@@ -69,6 +72,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.9.1",
+    "@playwright/test": "^1.65.2",
     "@types/nodemailer": "^8.0.2",
     "@types/react": "^18.3.5",
     "@types/react-dom": "^18.3.0",

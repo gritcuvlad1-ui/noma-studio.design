@@ -57,7 +57,7 @@ const Home = () => {
     return picked.length ? picked : projects;
   }, [projects]);
   const contactSlotRef = useRef<HTMLDivElement>(null);
-  const contactNear = useNearViewport(contactSlotRef, 1000);
+  const contactNear = useNearViewport(contactSlotRef, 1000, true);
   const { language, t } = useLanguage();
   const canonical = canonicalUrl('/', language);
   const structuredData = getStructuredData(language);
@@ -137,7 +137,7 @@ const Home = () => {
                 <div className="inquiry-inner">
                   {/* 2026-11-13, cerut: textul „Serviciile noastre”; planul desenat a fost scos (arhivă: ~/tools/arhiva-noma/plan-desenat-servicii-2026-11-13).
                       Eticheta + valoarea pachetelor cu „:” (nu liniuță lungă), ca peste tot în textele de site. */}
-                  <RevealCard className="services-copy">
+                  <RevealCard className="services-copy" onceOnTouch>
                     <p>{rich(t.home.servicesText1, 'sv-hl')}</p>
                     <p>{rich(t.home.servicesText2, 'sv-hl')}</p>
                     <p className="services-copy-lead">{t.home.servicesPackagesLead}</p>
@@ -160,8 +160,8 @@ const Home = () => {
                   <div className="services-photos">
                     <FallPhoto className="services-photo" right side>
                       <picture>
-                        <source type="image/avif" srcSet="/servicii/echipa-2-480.avif 480w, /servicii/echipa-2-720.avif 720w, /servicii/echipa-2-960.avif 960w" sizes="(max-width: 560px) 88vw, (max-width: 768px) 44vw, (min-width: 1200px) 39vw, 460px" />
-                        <source type="image/webp" srcSet="/servicii/echipa-2-480.webp 480w, /servicii/echipa-2-720.webp 720w, /servicii/echipa-2-960.webp 960w" sizes="(max-width: 560px) 88vw, (max-width: 768px) 44vw, (min-width: 1200px) 39vw, 460px" />
+                        <source type="image/avif" srcSet="/servicii/echipa-2-480.avif 480w, /servicii/echipa-2-720.avif 720w, /servicii/echipa-2-960.avif 960w" sizes="(max-width: 560px) 88vw, (max-width: 699px) 640px, 36vw" />
+                        <source type="image/webp" srcSet="/servicii/echipa-2-480.webp 480w, /servicii/echipa-2-720.webp 720w, /servicii/echipa-2-960.webp 960w" sizes="(max-width: 560px) 88vw, (max-width: 699px) 640px, 36vw" />
                         <img src="/servicii/echipa-2-720.webp" width={720} height={960} alt={t.home.servicesPhoto2Alt} loading="lazy" decoding="async" />
                       </picture>
                     </FallPhoto>

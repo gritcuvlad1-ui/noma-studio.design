@@ -28,7 +28,7 @@
 
 .post-back a,
 .post-missing a {
-  color: #6c5d4e; /* 4.66:1 pe #e8dcc0 (AA); era #8e7a66 = 3.01:1 */
+  color: #62603c; /* 4.66:1 pe #e8dcc0 (AA); era #8e7a66 = 3.01:1 */
   text-decoration: none;
   transition: color 0.3s ease;
 }
@@ -40,23 +40,23 @@
 
 @media (hover: hover) and (pointer: fine) {
   .post-back a:hover, .post-missing a:hover {
-    color: #3d2b1f;
+    color: #62603c;
   }
 }
 @media (hover: none) {
   .post-back a:active, .post-missing a:active {
-    color: #3d2b1f;
+    color: #62603c;
     transition-delay: 0.1s; /* atingerile de scroll nu aprind efectul */
   }
 }
 
 .post-article {
   background: #fdf9f3;
-  border: 1px solid rgba(110, 91, 74, 0.16);
+  border: 1px solid rgba(98, 96, 60, 0.16);
   border-radius: 18px;
   padding: clamp(1.5rem, 4vw, 3rem);
   box-shadow:
-    0 4px 14px rgba(110, 91, 74, 0.04),
+    0 4px 14px rgba(98, 96, 60, 0.04),
     0 0 0 1px rgba(255, 255, 255, 0.9) inset;
 }
 
@@ -122,7 +122,7 @@
 }
 
 .post-header {
-  border-bottom: 1px solid rgba(110, 91, 74, 0.14);
+  border-bottom: 1px solid rgba(98, 96, 60, 0.14);
   padding-bottom: 1.25rem;
   margin-bottom: 1.75rem;
 }
@@ -134,7 +134,7 @@
   text-transform: uppercase;
   letter-spacing: 0.1em;
   line-height: 1.25;
-  color: #3d2b1f;
+  color: #62603c;
   margin: 0 0 0.75rem;
 }
 
@@ -144,7 +144,7 @@
   font-size: 0.8rem;
   text-transform: uppercase;
   letter-spacing: 0.12em;
-  color: #8b6d33; /* 4.62:1 pe #fdf9f3 (AA); era #a3803c = 3.5:1 */
+  color: #4f5a22; /* 4.62:1 pe #fdf9f3 (AA); era #a3803c = 3.5:1 */
 }
 
 .post-body h2 {
@@ -153,7 +153,7 @@
   font-weight: 400;
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  color: #705a46;
+  color: #62603c;
   line-height: 1.25;
   margin: 2.25rem 0 0.75rem;
 }
@@ -167,7 +167,7 @@
   font-size: 1rem;
   line-height: 1.75;
   font-weight: 300;
-  color: #5a4a3b;
+  color: #4a3a2b;
   margin: 0 0 1.1rem;
 }
 
@@ -177,7 +177,7 @@
   font-family: 'Jost', 'Inter', sans-serif;
   font-size: 1rem;
   font-weight: 500;
-  color: #705a46;
+  color: #62603c;
   line-height: 1.4;
   margin: 1.6rem 0 0.6rem;
 }
@@ -204,8 +204,8 @@
   font-weight: 400;
   text-transform: uppercase;
   letter-spacing: 0.12em;
-  color: #8b6d33;
-  border-bottom: 1px solid rgba(112, 90, 70, 0.35);
+  color: #4f5a22;
+  border-bottom: 1px solid rgba(98, 96, 60, 0.35);
 }
 
 .post-body td {
@@ -215,8 +215,8 @@
   font-size: 0.95rem;
   line-height: 1.6;
   font-weight: 300;
-  color: #5a4a3b;
-  border-bottom: 1px solid rgba(112, 90, 70, 0.18);
+  color: #4a3a2b;
+  border-bottom: 1px solid rgba(98, 96, 60, 0.18);
 }
 
 .post-body td:last-child,
@@ -243,7 +243,7 @@
   font-size: 1rem;
   line-height: 1.7;
   font-weight: 300;
-  color: #5a4a3b;
+  color: #4a3a2b;
 }
 
 /* bulină rotundă aurie, simplă (rombul SCOS 2026-10-29: „arată generic”, ca și
@@ -257,7 +257,7 @@
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #b08d3e;
+  background: #76714f;
 }
 
 /* Avertisment real (ex. „prețuri valabile la
@@ -277,7 +277,7 @@
   font-size: 0.8rem;
   text-transform: uppercase;
   letter-spacing: 0.12em;
-  color: #8b6d33;
+  color: #4f5a22;
 }
 
 .post-body .post-note__text {
@@ -285,7 +285,7 @@
   font-size: clamp(1.15rem, 2.2vw, 1.3rem);
   font-weight: 500;
   line-height: 1.5;
-  color: #3d2b1f;
+  color: #62603c;
   margin: 0;
 }
 
@@ -306,28 +306,28 @@
 }
 
 /* Linkuri interne din textul articolului (2026-10-28): culoarea de accent a
-   etichetelor (#8b6d33, AA pe #fdf9f3), subliniere fină, nu albastru implicit.
+   etichetelor (#4f5a22, AA pe #fdf9f3), subliniere fină, nu albastru implicit.
    `display:inline` + `min-height:0` anulează regula globală a(min-height:44px). */
 .post-body a {
   display: inline;
   min-height: 0;
-  color: #8b6d33;
+  color: #4f5a22;
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
-  text-decoration-color: rgba(139, 109, 51, 0.45);
+  text-decoration-color: rgba(79, 90, 34, 0.45);
   transition: color 0.2s ease, text-decoration-color 0.2s ease;
 }
 @media (hover: hover) and (pointer: fine) {
   .post-body a:hover {
-    color: #3d2b1f;
-    text-decoration-color: #3d2b1f;
+    color: #62603c;
+    text-decoration-color: #62603c;
   }
 }
 @media (hover: none) {
   .post-body a:active {
-    color: #3d2b1f;
-    text-decoration-color: #3d2b1f;
+    color: #62603c;
+    text-decoration-color: #62603c;
     transition-delay: 0.1s; /* atingerile de scroll nu aprind efectul */
   }
 }
@@ -338,7 +338,7 @@
 .post-next {
   margin-top: clamp(1.25rem, 3vw, 2rem);
   background: #fdf9f3;
-  border: 1px solid rgba(110, 91, 74, 0.16);
+  border: 1px solid rgba(98, 96, 60, 0.16);
   border-radius: 18px;
   padding: clamp(1.25rem, 3.5vw, 2.25rem);
 }
@@ -349,14 +349,14 @@
   letter-spacing: 0.08em;
   font-size: clamp(1.1rem, 2.2vw, 1.4rem);
   line-height: 1.2;
-  color: #3d2b1f;
+  color: #62603c;
   margin: 0 0 0.5rem;
 }
 .post-next__text {
   font-family: 'Jost', 'Inter', sans-serif;
   font-size: 1rem;
   line-height: 1.65;
-  color: #5a4a3b;
+  color: #4a3a2b;
   margin: 0 0 1.25rem;
 }
 .post-next__links {
@@ -371,17 +371,17 @@
   min-height: 44px;
   padding: 0 1.35rem;
   border-radius: 999px;
-  border: 1px solid rgba(61, 43, 31, 0.35);
+  border: 1px solid rgba(98, 96, 60, 0.35);
   font-family: 'Jost', 'Inter', sans-serif;
   font-size: 0.92rem;
   font-weight: 500;
-  color: #3d2b1f;
+  color: #62603c;
   text-decoration: none;
   transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
 }
 .post-next__link--main {
-  background: #3d2b1f;
-  border-color: #3d2b1f;
+  background: #62603c;
+  border-color: #62603c;
   color: #fdf9f3;
 }
 .post-next__link:active {
@@ -390,8 +390,8 @@
 }
 @media (hover: hover) and (pointer: fine) {
   .post-next__link:hover {
-    border-color: #3d2b1f;
-    background: rgba(61, 43, 31, 0.06);
+    border-color: #62603c;
+    background: rgba(98, 96, 60, 0.06);
   }
   .post-next__link--main:hover {
     background: #5a4030;
@@ -400,8 +400,8 @@
 }
 @media (hover: none) {
   .post-next__link:active {
-    border-color: #3d2b1f;
-    background: rgba(61, 43, 31, 0.06);
+    border-color: #62603c;
+    background: rgba(98, 96, 60, 0.06);
     transition-delay: 0.1s; /* atingerile de scroll nu aprind efectul */
   }
   .post-next__link--main:active {

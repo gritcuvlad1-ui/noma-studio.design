@@ -1,3 +1,4 @@
+import { FORM_PACKAGES as PACKAGES } from '../data/packages';
 import React, {
   useState,
   useEffect,
@@ -13,7 +14,6 @@ import { z } from "zod";
 import {
   m as motion,
   AnimatePresence,
-  useInView,
   useReducedMotion,
 } from "framer-motion";
 import {
@@ -27,6 +27,8 @@ import {
   Tag,
 } from "lucide-react";
 import { IconClose, IconChevronDown, IconCheck } from "../components/PremiumIcons";
+import FaIcon from "../components/FaIcon";
+import { RevealCard } from "../components/HomeReveal";
 import { Link, useSearchParams } from "react-router-dom";
 
 import { useLanguage, withLang } from "../i18n/LanguageContext";
@@ -60,84 +62,11 @@ const SITE_URL = "https://noma.md";
 const OG_IMAGE = `${SITE_URL}/og-image.jpg`;
 const FORM_FIELDS = ["name", "phone"] as const; /* mesajul e opțional (2026-11-20), nu intră în progres */
 
-export interface PackageItem {
-  id: string;
-  category: "services";
-  label: {
-    ro: string;
-    en: string;
-    ru: string;
-  };
-}
 
-const PACKAGES: PackageItem[] = [
-  {
-    id: "basic",
-    category: "services",
-    label: {
-      ro: "Pachet Basic: Design Interior (17€/m²)",
-      en: "Basic Package: Interior Design (17€/m²)",
-      ru: "Пакет Basic: Дизайн Интерьера (17€/м²)"
-    }
-  },
-  {
-    id: "tehnic",
-    category: "services",
-    label: {
-      ro: "Pachet Tehnic: Design Interior Complet (28€/m²)",
-      en: "Technical Package: Complete Interior Design (28€/m²)",
-      ru: "Пакет Tehnic: Полный Дизайн Интерьера (28€/м²)"
-    }
-  },
-  {
-    id: "signature",
-    category: "services",
-    label: {
-      ro: "Pachet Signature: Design Rezidențial Premium (37€/m²)",
-      en: "Signature Package: Premium Residential Design (37€/m²)",
-      ru: "Пакет Signature: Премиум Жилой Дизайн (37€/м²)"
-    }
-  },
-];
 
 const LUXURY_EASE = [0.16, 1, 0.3, 1] as const;
-const LUXURY_Y = 52;
-const LUXURY_BLUR = "6px";
 
 const SPRING_UI = { type: "spring", stiffness: 260, damping: 30 } as const;
-
-const fadeUp = {
-  hidden: { opacity: 0, y: LUXURY_Y, filter: `blur(${LUXURY_BLUR})` },
-  show: {
-    opacity: 1,
-    y: 0,
-    filter: "blur(0px)",
-    transition: { duration: 0.7, ease: LUXURY_EASE },
-  },
-};
-
-const noMotion = {
-  hidden: { opacity: 1, y: 0, filter: "blur(0px)" },
-  show: { opacity: 1, y: 0, filter: "blur(0px)" },
-};
-
-const staggerContainer = {
-  hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-    transition: { staggerChildren: 0.05, delayChildren: 0.1 },
-  },
-};
-
-const cardVariant = {
-  hidden: { opacity: 0, y: LUXURY_Y, filter: `blur(${LUXURY_BLUR})` },
-  show: {
-    opacity: 1,
-    y: 0,
-    filter: "blur(0px)",
-    transition: { duration: 0.7, ease: LUXURY_EASE },
-  },
-};
 
 
 
@@ -148,6 +77,13 @@ const cardVariant = {
 const isNameValid = (value: string) => value.trim().length >= 2;
 const isPhoneValid = (value: string) => value.replace(/\D/g, "").length >= 10;
 
+/* Același glif TikTok ca în subsol și pe homepage (FaIcon), cu aceeași interfață ca iconițele lucide din carduri. */
+const TikTokIcon = ({ size = 22 }: { size?: number; strokeWidth?: number }) => (
+  <span style={{ fontSize: size * 0.82, display: 'inline-flex', lineHeight: 1 }}>
+    <FaIcon name="tiktok" />
+  </span>
+);
+
 const Contact = () => {
   const { t, language } = useLanguage();
   const shouldReduceMotion = useReducedMotion();
@@ -156,7 +92,6 @@ const Contact = () => {
   const formRef = useRef<HTMLFormElement | null>(null);
   const honeypotRef = useRef<HTMLInputElement>(null);
   const sectionRef = useRef<HTMLElement | null>(null);
-  const cardsRef = useRef<HTMLDivElement | null>(null);
   const successTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [searchParams] = useSearchParams();
@@ -169,8 +104,6 @@ const Contact = () => {
   const [isSelectOpen, setIsSelectOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
 
-  const sectionInView = useInView(sectionRef, { once: true, margin: "-80px" });
-  const cardsInView = useInView(cardsRef, { once: true, margin: "-20px" });
 
   const formSchema = useMemo(
     () =>
@@ -388,6 +321,16 @@ const Contact = () => {
         external: true,
         truncate: true,
       },
+      /* 2026-11-22, cerut: și cardul TikTok (era doar pe homepage și în subsol); aceleași date ca în Footer.tsx */
+      {
+        Icon: TikTokIcon,
+        title: "TikTok",
+        value: "@mihaelaborta10",
+        href: "https://www.tiktok.com/@mihaelaborta10",
+        external: true,
+        truncate: true,
+        phoneOnly: true, /* 2026-11-25: TikTok doar pe telefon (pe desktop cardul nu apare) */
+      },
     ],
     [t]
   );
@@ -416,7 +359,6 @@ const Contact = () => {
     [t, language]
   );
 
-  const mv = shouldReduceMotion ? noMotion : fadeUp;
 
   const selectedPkgValue = form.watch("selectedPackage");
   const activeLang = language === "en" || language === "ru" ? language : "ro";
@@ -465,13 +407,9 @@ const Contact = () => {
 
           <div className="contact-layout">
           <div className="contact-layout__form">
-          <motion.div
-            className="contact-content__inner"
-            variants={mv}
-            initial="hidden"
-            animate={sectionInView ? "show" : "hidden"}
-            transition={{ duration: 0.72, delay: 0.18, ease: LUXURY_EASE }}
-          >
+          {/* 2026-11-22, cerut („nu se folosește ierarhia efectelor, vreau să apară frumos ca în homepage”): același mecanism ca la homepage (HomeReveal):
+              formularul apare TOT DEODATĂ ca un singur card (urcă din abur, filtrul curățat la final), nu câmp cu câmp; titlul are deja intrarea lui (SectionHeader). */}
+          <RevealCard className="contact-content__inner">
             <div
               id={progressId}
               className="form-progress"
@@ -506,12 +444,7 @@ const Contact = () => {
                   control={form.control}
                   name="selectedPackage"
                   render={({ field }) => (
-                    <motion.div
-                      variants={mv}
-                      initial="hidden"
-                      animate={sectionInView ? "show" : "hidden"}
-                      transition={{ duration: 0.48, delay: 0.15, ease: LUXURY_EASE }}
-                    >
+                    <motion.div>
                       <div ref={containerRef} className="luxury-select-container">
                         <input type="hidden" name="selected_package" value={selectedLabel} />
                         {field.value ? (
@@ -613,12 +546,7 @@ const Contact = () => {
                   control={form.control}
                   name="name"
                   render={({ field }) => (
-                    <motion.div
-                      variants={mv}
-                      initial="hidden"
-                      animate={sectionInView ? "show" : "hidden"}
-                      transition={{ duration: 0.48, delay: 0.22, ease: LUXURY_EASE }}
-                    >
+                    <motion.div>
                       <FormItem className="form-field-modern" aria-label="client name">
                         <span className="visually-hidden">{t.contact.nameLabel}</span>
                         <FormControl>
@@ -657,12 +585,7 @@ const Contact = () => {
                   control={form.control}
                   name="phone"
                   render={({ field }) => (
-                    <motion.div
-                      variants={mv}
-                      initial="hidden"
-                      animate={sectionInView ? "show" : "hidden"}
-                      transition={{ duration: 0.48, delay: 0.34, ease: LUXURY_EASE }}
-                    >
+                    <motion.div>
                       <FormItem className="form-field-modern" aria-label="client phone">
                         <label htmlFor="clientphone" className="visually-hidden">
                           {t.contact.phoneLabel}
@@ -701,12 +624,7 @@ const Contact = () => {
                   control={form.control}
                   name="message"
                   render={({ field }) => (
-                    <motion.div
-                      variants={mv}
-                      initial="hidden"
-                      animate={sectionInView ? "show" : "hidden"}
-                      transition={{ duration: 0.48, delay: 0.4, ease: LUXURY_EASE }}
-                    >
+                    <motion.div>
                       <FormItem
                         className="form-field-modern form-field-modern--textarea"
                         aria-label="project vision"
@@ -751,22 +669,12 @@ const Contact = () => {
                   )}
                 />
 
-                <motion.div
-                  variants={mv}
-                  initial="hidden"
-                  animate={sectionInView ? "show" : "hidden"}
-                  transition={{ duration: 0.5, delay: 0.46, ease: LUXURY_EASE }}
-                >
+                <motion.div>
                   {/* 2026-11-20, cerut: atașarea de imagini scoasă; în locul ei, nota încadrată */}
                   <p className="form-callback-note">{t.contact.callbackNote}</p>
                 </motion.div>
 
-                <motion.div 
-                  className="form-terms-container"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.2 }}
-                >
+                <motion.div className="form-terms-container">
                   <FormField
                     control={form.control}
                     name="terms"
@@ -857,16 +765,11 @@ const Contact = () => {
                   </AnimatePresence>
                 </Button>
             </div>
-          </motion.div>
+          </RevealCard>
           </div>
 
-          <motion.div
-            ref={cardsRef}
-            className="contact-side"
-            variants={staggerContainer}
-            initial="hidden"
-            animate={cardsInView ? "show" : "hidden"}
-          >
+          {/* cardurile de contact: un singur bloc, același reveal ca cardurile de pe homepage (nu pe rând, cu stagger) */}
+          <RevealCard className="contact-side">
             {/* "N"-ul din logo (Cormorant Garamond, ca în wordmark/favicon),
                 trasat ca o linie continuă.
 
@@ -957,9 +860,9 @@ const Contact = () => {
                   {...linkProps}
                   className={cn(
                     "contact-info-card",
-                    !item.href && "contact-info-card--static"
+                    !item.href && "contact-info-card--static",
+                    item.phoneOnly && "contact-info-card--phone-only"
                   )}
-                  variants={cardVariant}
                   whileHover={shouldReduceMotion ? {} : { y: -3 }}
                 >
                   <span className="contact-info-card__text">
@@ -973,7 +876,7 @@ const Contact = () => {
                 );
               })}
             </div>
-          </motion.div>
+          </RevealCard>
           </div>
         </div>
       </main>

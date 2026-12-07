@@ -15,8 +15,8 @@ import './NomaAboutSection.css';
 /* `sizes` crește cu zoom-ul cu două degete (visualViewport.scale), ca poza să nu se pixeleze la apropiere: vezi /imagini, regula 1b. */
 const photoSizes = (zoom: number) =>
   zoom > 1.05
-    ? `(min-width: 1024px) calc((39vw - 44px) * ${zoom.toFixed(2)}), calc(100vw * ${zoom.toFixed(2)})`
-    : '(min-width: 1024px) calc(39vw - 44px), 100vw';
+    ? `(min-width: 700px) calc(35.95vw * ${zoom.toFixed(2)}), calc(100vw * ${zoom.toFixed(2)})`
+    : '(min-width: 700px) 35.95vw, 100vw'; /* 2026-12-03: poza = 517.6 px la 1440 (35,95vw) pe orice ecran ≥ 700 px */
 
 function usePinchZoom() {
   const [zoom, setZoom] = useState(1);

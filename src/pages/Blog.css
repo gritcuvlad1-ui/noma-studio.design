@@ -22,7 +22,7 @@
 .blog-intro {
   font-size: 1.05rem;
   line-height: 1.7;
-  color: #5a4a3b;
+  color: #4a3a2b;
   margin: 0 0 3rem;
 }
 
@@ -74,14 +74,14 @@
 
 @media (hover: hover) and (pointer: fine) {
   .blog-card h2 a:hover {
-    color: #b8956a;
-    border-color: #b8956a;
+    color: #76714f;
+    border-color: #76714f;
   }
 }
 @media (hover: none) {
   .blog-card h2 a:active {
-    color: #b8956a;
-    border-color: #b8956a;
+    color: #76714f;
+    border-color: #76714f;
     transition-delay: 0.1s; /* atingerile de scroll nu aprind efectul */
   }
 }

@@ -8,7 +8,9 @@ import { ORG_ID, SITE_URL, organizationSchema, breadcrumbSchema } from '../utils
 export const COURSE_URL = `${SITE_URL}/curs`;
 export const COURSE_TITLE = 'Curs de design interior în Chișinău | NOMA School';
 export const COURSE_DESCRIPTION =
-  'Curs avansat de design interior cu lecții live: AutoCAD, 3Ds Max, moodboard, lucrul cu clienții. 4–5 luni (plus 2 luni de lucru individual) din 1 februarie 2027, 1500 €, certificat.';
+  /* 150 de caractere, ca data, durata, prețul și certificatul să se vadă întregi în Google (2026-12-06; înainte 181, se tăia
+     după „1 februarie”). „6–7 luni” = cele 4–5 luni de lecții live + 2 luni de lucru individual de pe pagină (FORMAT_ROWS). */
+  'Curs avansat de design interior din 1 februarie 2027: 6–7 luni, cu lecții live, 1500 €, certificat. AutoCAD, 3Ds Max, moodboard și lucrul cu clienții.';
 
 export function courseJsonLd(homeLabel: string) {
   return {

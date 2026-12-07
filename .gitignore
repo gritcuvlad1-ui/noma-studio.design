@@ -25,3 +25,6 @@ dist-ssr
 .vercel
 supabase/.temp
 _previews/
+
+test-results
+playwright-report

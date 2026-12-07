@@ -1,4 +1,5 @@
 import type { Language } from '../i18n/types';
+import { PACKAGES, packageHeading } from './packages';
 import { FAQ_CONTENT } from './faqContent';
 import { PRIVACY_BODY_RU, PRIVACY_BODY_EN, COOKIES_BODY_RU, COOKIES_BODY_EN } from './legalTranslations';
 
@@ -278,6 +279,13 @@ const COOKIES_EN: LegalPageContent = {
    (în special §5, §9 și §11). Nu am inventat termene de execuție, condiții de plată sau de anulare/rambursare:
    textul trimite la contractul scris, unde se stabilesc. */
 
+/* pachetele din secțiunea 3: aceeași sursă ca /servicii (data/packages.ts) */
+const packageBlocks = (l: Language): LegalBlock[] =>
+  PACKAGES.flatMap((p, i): LegalBlock[] => [
+    { type: 'h3', text: `${'abcdef'[i]}) ${packageHeading(p, l)}` },
+    { type: 'ul', items: p.features[l].map((f, n, a) => f + (n === a.length - 1 ? '.' : ';')) },
+  ]);
+
 const TERMS_BODY_RO: LegalBlock[] = [
   { type: 'p', text: '„NOMA DESIGN” S.R.L.' },
 
@@ -293,13 +301,8 @@ const TERMS_BODY_RO: LegalBlock[] = [
   { type: 'p', text: 'Informațiile despre servicii, prețuri și condiții sunt cele afișate, la data accesării, pe paginile „Servicii” și „Renovare” și pe pagina cursului.' },
 
   { type: 'h2', text: '3. Design interior: pachete și prețuri' },
-  { type: 'p', text: 'Prețurile sunt exprimate în euro, pe metru pătrat (€/m²). Pachetele diferă prin nivelul de detaliu tehnic și de supraveghere.' },
-  { type: 'h3', text: 'a) Pachetul NOMA Basic: 17 €/m²' },
-  { type: 'ul', items: ['o vizită inițială pe șantier;', 'plan releveu;', 'un plan de amplasare a mobilierului;', 'plan final de compartimentare;', 'o variantă de randări 3D, fără modificări ulterioare.'] },
-  { type: 'h3', text: 'b) Pachetul NOMA Tehnic: 28 €/m²' },
-  { type: 'ul', items: ['album tehnic;', '2 variante de amplasare a mobilierului;', 'randări 3D, cu câte o modificare pe cameră;', 'consultanță post-proiect.'] },
-  { type: 'h3', text: 'c) Pachetul NOMA Signature: 37 €/m²' },
-  { type: 'ul', items: ['compartimentări interioare ale mobilierului;', 'supraveghere pe șantier;', 'consultanță post-proiect;', '5 vizite în magazine partenere (pardoseală, corpuri de iluminat, mobilier la comandă, tare și moale, obiecte sanitare).'] },
+  { type: 'p', text: 'Prețurile sunt exprimate în euro, pe metru pătrat (€/m²). Pachetele diferă prin nivelul de detaliu tehnic și prin volumul de consultanță inclus.' },
+  ...packageBlocks('ro'),
   { type: 'p', text: 'Pentru design exterior nu este afișat un preț. Oferta se stabilește individual, în funcție de caracteristicile proiectului. Pentru o ofertă, ne puteți contacta prin butonul „Programează o consultație” de pe pagina „Servicii” sau prin pagina „Contact”.' },
 
   { type: 'h2', text: '4. Renovarea la cheie' },
@@ -359,13 +362,8 @@ const TERMS_BODY_RU: LegalBlock[] = [
   { type: 'p', text: 'Информация об услугах, ценах и условиях соответствует данным, размещённым на страницах «Услуги» и «Ремонт» и на странице курса на момент посещения.' },
 
   { type: 'h2', text: '3. Дизайн интерьера: пакеты и цены' },
-  { type: 'p', text: 'Цены указаны в евро за квадратный метр (€/м²). Пакеты различаются уровнем технической детализации и надзора.' },
-  { type: 'h3', text: 'a) Пакет NOMA Basic: 17 €/м²' },
-  { type: 'ul', items: ['первичный выезд на объект;', 'план обмеров;', 'один план расстановки мебели;', 'финальный план перегородок;', 'один вариант 3D-визуализаций без последующих изменений.'] },
-  { type: 'h3', text: 'b) Пакет NOMA Tehnic: 28 €/м²' },
-  { type: 'ul', items: ['технический альбом;', '2 варианта расстановки мебели;', '3D-визуализации с одной правкой на комнату;', 'консультация после проекта.'] },
-  { type: 'h3', text: 'c) Пакет NOMA Signature: 37 €/м²' },
-  { type: 'ul', items: ['внутренние отделения мебели;', 'надзор на объекте;', 'консультация после проекта;', '5 визитов в партнёрские магазины (напольное покрытие, осветительные приборы, мебель на заказ, корпусная и мягкая, сантехника).'] },
+  { type: 'p', text: 'Цены указаны в евро за квадратный метр (€/м²). Пакеты различаются уровнем технической детализации и объёмом консультаций.' },
+  ...packageBlocks('ru'),
   { type: 'p', text: 'Для дизайна экстерьера цена не указана. Предложение определяется индивидуально, в зависимости от характеристик проекта. Чтобы получить предложение, свяжитесь с нами через кнопку «Записаться на консультацию» на странице «Услуги» или через страницу «Контакт».' },
 
   { type: 'h2', text: '4. Ремонт под ключ' },
@@ -425,13 +423,8 @@ const TERMS_BODY_EN: LegalBlock[] = [
   { type: 'p', text: 'The information about services, prices and conditions is the information shown, at the time you visit, on the “Services” and “Renovation” pages and on the course page.' },
 
   { type: 'h2', text: '3. Interior design: packages and prices' },
-  { type: 'p', text: 'Prices are expressed in euro, per square meter (€/m²). The packages differ in the level of technical detail and supervision.' },
-  { type: 'h3', text: 'a) NOMA Basic package: €17/m²' },
-  { type: 'ul', items: ['an initial site visit;', 'survey plan;', 'one furniture layout plan;', 'final partition plan;', 'one version of 3D renders, without later modifications.'] },
-  { type: 'h3', text: 'b) NOMA Tehnic package: €28/m²' },
-  { type: 'ul', items: ['technical album;', '2 furniture layout variants;', '3D renders, with one revision per room;', 'post-project consultancy.'] },
-  { type: 'h3', text: 'c) NOMA Signature package: €37/m²' },
-  { type: 'ul', items: ['interior furniture compartments;', 'site supervision;', 'post-project consultancy;', '5 visits to partner stores (flooring, lighting fixtures, custom hard and soft furniture, sanitary fixtures).'] },
+  { type: 'p', text: 'Prices are expressed in euro, per square meter (€/m²). The packages differ in the level of technical detail and in the amount of consultation included.' },
+  ...packageBlocks('en'),
   { type: 'p', text: 'No price is shown for exterior design. The offer is set individually, depending on the characteristics of the project. For an offer, you can contact us through the “Book a consultation” button on the “Services” page or through the “Contact” page.' },
 
   { type: 'h2', text: '4. Turnkey renovation' },
@@ -481,8 +474,8 @@ const TERMS_RO: LegalPageContent = {
   seoTitle: 'Termeni și condiții | NOMA Design',
   seoDescription:
     'Termenii și condițiile site-ului noma.md: serviciile NOMA DESIGN S.R.L., pachetele de design interior cu prețurile pe metru pătrat, renovarea la cheie, cursul avansat de design interior, proprietatea intelectuală și legea aplicabilă.',
-  updatedIso: LAW_ISO,
-  updatedLabel: '17 noiembrie 2026',
+  updatedIso: '2026-11-25',
+  updatedLabel: '25 noiembrie 2026',
   updatedPrefix: 'Ultima actualizare',
   body: TERMS_BODY_RO,
 };
@@ -492,8 +485,8 @@ const TERMS_RU: LegalPageContent = {
   seoTitle: 'Условия использования | NOMA Design',
   seoDescription:
     'Условия использования сайта noma.md: услуги NOMA DESIGN S.R.L., пакеты дизайна интерьера с ценами за квадратный метр, ремонт под ключ, продвинутый курс дизайна интерьера, интеллектуальная собственность и применимое право.',
-  updatedIso: LAW_ISO,
-  updatedLabel: '17 ноября 2026',
+  updatedIso: '2026-11-25',
+  updatedLabel: '25 ноября 2026',
   updatedPrefix: 'Последнее обновление',
   body: withNote('ru', TERMS_BODY_RU),
 };
@@ -503,8 +496,8 @@ const TERMS_EN: LegalPageContent = {
   seoTitle: 'Terms and conditions | NOMA Design',
   seoDescription:
     'Terms and conditions of the noma.md website: the services of NOMA DESIGN S.R.L., interior design packages with prices per square meter, turnkey renovation, the advanced interior design course, intellectual property and governing law.',
-  updatedIso: LAW_ISO,
-  updatedLabel: 'November 17, 2026',
+  updatedIso: '2026-11-25',
+  updatedLabel: 'November 25, 2026',
   updatedPrefix: 'Last updated',
   body: withNote('en', TERMS_BODY_EN),
 };

@@ -116,6 +116,56 @@ const ProjectDetails = () => {
     return () => img.removeEventListener('load', apply);
   }, [heroProjectId]);
 
+  /* 2026-11-25, cerut: „efect de sticlă pe fiecare literă”, fără umbră și fără panou în spate. Literele sunt umplute (background-clip: text)
+     cu poza de sub ele, blurată (desenată pe un canvas foarte mic), luminată și cu tentă din verdele site-ului.
+     Muchia și reflexia sunt în ProjectDetails.css ([data-glass]). Poza necitibilă sau fără JS ⇒ culoarea plină din CSS. */
+  useEffect(() => {
+    const cap = heroCaptionRef.current;
+    const img = cap?.closest('.pd-hero')?.querySelector<HTMLImageElement>('.pd-hero-bg img');
+    if (!cap || !img) return;
+    const paint = () => {
+      const box = img.getBoundingClientRect();
+      if (!img.naturalWidth || !box.width) return;
+      const k = Math.max(box.width / img.naturalWidth, box.height / img.naturalHeight); // object-fit: cover
+      const pos = getComputedStyle(img).objectPosition.split(' ').map((v) => parseFloat(v) / 100);
+      const offX = (box.width - img.naturalWidth * k) * (pos[0] ?? 0.5);
+      const offY = (box.height - img.naturalHeight * k) * (pos[1] ?? 0.5);
+      try {
+        /* pe telefon fade-ul bej acoperă mereu textul ⇒ sticlă verde-închisă; pe desktop sticlă deschisă. La fel pe toate proiectele. */
+        const light = window.innerWidth > 768;
+        const tint = light ? [204, 201, 152] : [62, 66, 28]; /* verdele site-ului, pal: #ccc998 */
+        cap.querySelectorAll<HTMLElement>('.pd-title, .pd-meta-details span:not(.pd-meta-tag):not(.pd-meta-dot)').forEach((el) => {
+          const r = el.getBoundingClientRect();
+          if (!r.width || !r.height) return;
+          const c = document.createElement('canvas');
+          c.width = Math.max(4, Math.round(r.width / 14));
+          c.height = Math.max(3, Math.round(r.height / 14));
+          const x = c.getContext('2d');
+          if (!x) return;
+          x.imageSmoothingQuality = 'high';
+          x.drawImage(img, (r.left - box.left - offX) / k, (r.top - box.top - offY) / k, r.width / k, r.height / k, 0, 0, c.width, c.height);
+          const d = x.getImageData(0, 0, c.width, c.height);
+          const title = el.classList.contains('pd-title');
+          for (let i = 0; i < d.data.length; i += 4) {
+            for (let n = 0; n < 3; n++) {
+              const v = d.data[i + n];
+              d.data[i + n] = light ? (title ? 0.36 : 0.14) * Math.min(255, v * 1.25 + 45) + (title ? 0.64 : 0.86) * Math.min(255, tint[n] + (title ? 0 : 34)) : 0.22 * v * 0.5 + 0.78 * tint[n];
+            }
+          }
+          x.putImageData(d, 0, 0);
+          el.style.setProperty('--pd-glass', `url(${c.toDataURL()})`);
+          el.dataset.glassTone = light ? 'light' : 'dark';
+        });
+        cap.dataset.glass = '1';
+      } catch { /* rămâne culoarea plină */ }
+    };
+    const ro = new ResizeObserver(paint);
+    ro.observe(cap);
+    ro.observe(img);
+    img.addEventListener('load', paint);
+    return () => { ro.disconnect(); img.removeEventListener('load', paint); };
+  }, [heroProjectId, language]);
+
   /* Butonul „Înapoi la Portofoliu" apare la scroll ÎN SUS (oricât de puțin)
      și se retrage la scroll în jos — ca să nu stea peste poze cât derulezi,
      dar să fie la un gest distanță de oriunde ai fi ajuns în pagină.
@@ -388,13 +438,13 @@ const ProjectDetails = () => {
             )}
             {project.area && (
               <>
-                <span className="pd-meta-dot">·</span>
+                <span className="pd-meta-dot" aria-hidden="true" />
                 <span>{project.area}</span>
               </>
             )}
             {project.location && (
               <>
-                <span className="pd-meta-dot">·</span>
+                <span className="pd-meta-dot" aria-hidden="true" />
                 <span>{projectLocation(project, language)}</span>
               </>
             )}

@@ -5,10 +5,10 @@
 .site-footer {
   --noma-bg: #e8dcc0;
   --noma-ink: #4a3a2b;
-  --noma-muted: #5a4a3b;
-  --noma-gold: #b8956a;
-  --line-core: rgba(110, 91, 74, .42);
-  --line-soft: rgba(110, 91, 74, .16);
+  --noma-muted: #4a3a2b;
+  --noma-gold: #76714f;
+  --line-core: rgba(98, 96, 60, .42);
+  --line-soft: rgba(98, 96, 60, .16);
   --container: 980px;
   --grid: 760px;
 
@@ -36,12 +36,12 @@
 
 .footer-contact-title {
   margin: 0 0 .6rem;
-  font-family: 'Jost', 'Inter', sans-serif; /* 2026-11-19: titlu arhitectural */
+  font-family: 'Nunito NOMA', 'Jost', 'Inter', sans-serif; /* 2026-11-19: titlu arhitectural; 2026-11-23, cerut: font rotunjit (Nunito 300) */
   font-size: clamp(1rem, 1.5vw, 1.3rem);
   font-weight: 300;
   text-transform: uppercase;
   letter-spacing: 0.14em;
-  color: #1a1a1a;
+  color: #62603c;
 }
 
 .footer-contact-desc {
@@ -56,7 +56,7 @@
 /* ── CTA link inline consultanță ── */
 .footer-cta-link {
   position: relative;
-  color: #725c42; /* bronz inchis: 4.64:1 pe #e8dcc0 (AA); era #b8956a = 2.04:1 */
+  color: #62603c;
   font-weight: 500;
   text-decoration: none;
   display: inline-block;
@@ -74,7 +74,7 @@
   bottom: -4px;
   width: 0%;
   height: 1.5px;
-  background: linear-gradient(90deg, transparent, #b8956a, transparent);
+  background: linear-gradient(90deg, transparent, #76714f, transparent);
   transform: translateX(-50%);
   opacity: 0;
   transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1),
@@ -86,15 +86,15 @@
   .footer-cta-link:hover {
     /* auriu saturat → lizibil pe crem (NU pal/șters) */
     color: #5c4730; /* mai inchis decat baza la hover, ca inainte */
-    text-shadow: 0 0 8px rgba(184, 149, 106, 0.25);
+    text-shadow: 0 0 8px rgba(118, 113, 79, 0.25);
     transform: translateY(-1px);
   }
 
   .footer-cta-link:hover::after {
     width: 100%;
     opacity: 1;
-    background: linear-gradient(90deg, transparent, #b8956a, transparent);
-    box-shadow: 0 1px 4px rgba(184, 149, 106, 0.25);
+    background: linear-gradient(90deg, transparent, #76714f, transparent);
+    box-shadow: 0 1px 4px rgba(118, 113, 79, 0.25);
   }
 }
 
@@ -103,7 +103,7 @@
   /* geamănul hover-ului (2026-11-05: era opacitate .7, care se citea ca „gri”) */
   .footer-cta-link:active {
     color: #5c4730;
-    text-shadow: 0 0 8px rgba(184, 149, 106, 0.25);
+    text-shadow: 0 0 8px rgba(118, 113, 79, 0.25);
     transition-delay: 0.1s;
   }
 }
@@ -128,7 +128,7 @@
      de jos (#d9b89b) pe fundalul crem al footerului, folosit la fundal (gradient
      160°), ramă, glow, iconiță; text #3a2c20. Înainte: piersică #d9b89b + text
      alb (contrast 1.86:1). Pe telefon fundalul e puțin mai opac (@media ≤767px). */
-  background: #d9b89b;
+  background: transparent;
   color: #fff; /* ca iconițele butoanelor sociale de jos */
   text-decoration: none;
   font-size: .88rem;
@@ -138,8 +138,8 @@
      hover/apăsare rama se aprinde într-un caramel mai cald. */
   border-style: solid;
   border-width: 1px 1px 2.5px;
-  border-color: rgba(201, 163, 132, 0.7);
-  box-shadow: 0 0 24px rgba(201, 163, 132, 0.2), 0 0 6px rgba(201, 163, 132, 0.25);
+  border-color: rgba(180, 178, 138, 0.7);
+  box-shadow: 0 0 24px rgba(180, 178, 138, 0.2), 0 0 6px rgba(180, 178, 138, 0.25);
   transition:
     transform 0.6s cubic-bezier(0.16, 1, 0.3, 1),
     box-shadow 0.6s cubic-bezier(0.16, 1, 0.3, 1),
@@ -160,9 +160,9 @@
    `transform`, nu și fundalul/iconița. Pe telefon: `:active`, mai jos. */
 @media (hover: hover) and (pointer: fine) {
   .contact-item:hover {
-    background-color: #e2c5ae;
-    border-color: rgba(201, 163, 132, 0.9);
-    box-shadow: 0 10px 24px rgba(28, 20, 16, 0.12), 0 0 20px rgba(201, 163, 132, 0.4);
+    
+    border-color: rgba(180, 178, 138, 0.9);
+    box-shadow: 0 10px 24px rgba(28, 20, 16, 0.12), 0 0 20px rgba(180, 178, 138, 0.4);
   }
 
   .contact-item:hover .contact-icon {
@@ -178,8 +178,8 @@
   border-radius: 50%;
   /* iconița = cea a cardurilor de contact de pe homepage (.contact-card__icon-home) */
   color: #fff;
-  background: rgba(255, 255, 255, 0.25);
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(214, 211, 168, 0.28); /* ca bulina săgeții din pastila plutitoare */
+  border: 1px solid rgba(214, 211, 168, 0.6);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -226,10 +226,10 @@
 
   /* doar liniile din margini (3px estompat + 1px); cele dintre coloane sunt `.footer-section + .footer-section::before` */
   background-image:
-    linear-gradient(180deg, transparent, rgba(110, 91, 74, .10), transparent),
-    linear-gradient(180deg, transparent, rgba(110, 91, 74, .10), transparent),
-    linear-gradient(180deg, transparent, rgba(110, 91, 74, .40), transparent),
-    linear-gradient(180deg, transparent, rgba(110, 91, 74, .40), transparent);
+    linear-gradient(180deg, transparent, rgba(98, 96, 60, .10), transparent),
+    linear-gradient(180deg, transparent, rgba(98, 96, 60, .10), transparent),
+    linear-gradient(180deg, transparent, rgba(98, 96, 60, .40), transparent),
+    linear-gradient(180deg, transparent, rgba(98, 96, 60, .40), transparent);
 
   background-repeat: no-repeat;
   background-size:
@@ -251,8 +251,8 @@
   width: 3px;
   pointer-events: none;
   background-image:
-    linear-gradient(180deg, transparent, rgba(110, 91, 74, .10), transparent),
-    linear-gradient(180deg, transparent, rgba(110, 91, 74, .40), transparent);
+    linear-gradient(180deg, transparent, rgba(98, 96, 60, .10), transparent),
+    linear-gradient(180deg, transparent, rgba(98, 96, 60, .40), transparent);
   background-repeat: no-repeat;
   background-size: 3px 100%, 1px 100%;
   background-position: center, center;
@@ -299,7 +299,7 @@
 }
 
 /* 2026-11-17, cerut („ce mișca în dreapta textul și se făcea într-un bej nisipos”): hover-ul vechi al linkurilor din subsol,
-   readus după rămcuța cu lumină din 11-09 (respinsă): textul alunecă 4px în dreapta și ia nisipul #b8956a. Pe telefon, același
+   readus după rămcuța cu lumină din 11-09 (respinsă): textul alunecă 4px în dreapta și ia nisipul #76714f. Pe telefon, același
    efect pe :active, cu .1s întârziere ca atingerile de scroll să nu-l aprindă. */
 @media (hover: hover) and (pointer: fine) {
   .footer-links a:hover {
@@ -332,7 +332,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #d9b89b;
+  background: transparent;
   color: #fff;
   font-size: 1.15rem;
   text-decoration: none;
@@ -368,7 +368,7 @@
   /* împins mai jos */
   margin: 3.4rem 0 0.6rem;
   font-size: .84rem;
-  color: #6e5d4c; /* 4.63:1 pe #e8dcc0 (AA); era #7a6755 = 3.95:1 */
+  color: #62603c; /* 4.63:1 pe #e8dcc0 (AA); era #7a6755 = 3.95:1 */
   text-align: center;
 }
 
@@ -381,9 +381,9 @@
   height: 1px;
   background: linear-gradient(90deg, 
     transparent 0%, 
-    rgba(184, 149, 106, 0.1) 30%, 
-    rgba(184, 149, 106, 0.6) 50%, 
-    rgba(184, 149, 106, 0.1) 70%, 
+    rgba(118, 113, 79, 0.1) 30%, 
+    rgba(118, 113, 79, 0.6) 50%, 
+    rgba(118, 113, 79, 0.1) 70%, 
     transparent 100%
   );
 }
@@ -429,7 +429,7 @@
 
   /* ca pe homepage mobil (.contact-card-home ≤768px): fundal puțin mai opac */
   .contact-item {
-    background: #d9b89b;
+    background: transparent;
   }
 
   .contact-items {
@@ -497,7 +497,7 @@
     letter-spacing: 0.22em;
     padding: 0 0 0.6rem;
     text-align: left;
-    color: #6e5d4c;
+    color: #62603c;
   }
 
   .footer-links {
@@ -559,7 +559,7 @@
 /* FOCUS STATES */
 a:focus-visible,
 button:focus-visible {
-  outline: 2px solid #b8956a;
+  outline: 2px solid #76714f;
   outline-offset: 2px;
 }
 
@@ -570,13 +570,13 @@ button:focus-visible {
        mai mică): doar rama caramel + glow, ca la cardurile de pe homepage */
     opacity: 1;
     transform: translateZ(0);
-    background-color: #e2c5ae;
-    border-color: rgba(201, 163, 132, 0.9);
-    box-shadow: 0 10px 24px rgba(28, 20, 16, 0.12), 0 0 20px rgba(201, 163, 132, 0.4);
+    
+    border-color: rgba(180, 178, 138, 0.9);
+    box-shadow: 0 10px 24px rgba(28, 20, 16, 0.12), 0 0 20px rgba(180, 178, 138, 0.4);
     transition: all 0.08s ease 0.1s; /* ușor întârziat: o atingere de scroll nu-l face să clipească */
   }
   .footer-social a:active {
-    background: #e2c5ae;
+    
     transition: all 0.08s ease 0.1s;
   }
   /* aceleași valori ca la hover (mouse), dar pe apăsare: dispar când ridici degetul */
@@ -651,7 +651,7 @@ button:focus-visible {
 .site-footer .footer-links a,
 .site-footer .footer-cookie-btn { font-size: 0.78rem; }
 .site-footer .footer-copy { font-size: 0.72rem; letter-spacing: 0.12em; }
-.site-footer .contact-value { font-weight: 300; letter-spacing: 0.04em; }
+.site-footer .contact-value { font-weight: 400; letter-spacing: 0.04em; }
 @media (max-width: 768px) {
   .site-footer .footer-contact-desc { font-size: 0.7rem; letter-spacing: 0.06em; }
   .site-footer .footer-links a,
@@ -690,4 +690,62 @@ button:focus-visible {
   height: 1px;
   background: linear-gradient(90deg, transparent 0%, var(--line-core) 18%, var(--line-core) 82%, transparent 100%);
   pointer-events: none;
+}
+
+/* ═══ 2026-11-25, cerut: pastilele și cercurile sociale „transparente, doar cu rămcuțele verzi”. Rama = verdele titlurilor (#62603c),
+   scrisul și iconițele la fel (albul nu se mai vede pe bej). Hover/apăsare: doar rama se închide + halou fin, fără fundal. ═══ */
+.site-footer .contact-item,
+.site-footer .footer-social a {
+  background: transparent;
+  color: #62603c;
+  border: 1px solid rgba(98, 96, 60, 0.55);
+  box-shadow: none;
+}
+.site-footer .footer-social a { transition: border-color var(--hv-ease), box-shadow var(--hv-ease); }
+.site-footer .contact-icon {
+  background: transparent;
+  color: #62603c;
+  border: 1px solid rgba(98, 96, 60, 0.4);
+}
+@media (hover: hover) and (pointer: fine) {
+  .site-footer .contact-item:hover,
+  .site-footer .footer-social a:hover { border-color: rgba(98, 96, 60, 0.95); box-shadow: 0 0 8px rgba(98, 96, 60, 0.3); }
+  .site-footer .contact-item:hover .contact-icon { color: #62603c; border-color: rgba(98, 96, 60, 0.7); }
+}
+@media (hover: none) {
+  .site-footer .contact-item:active,
+  .site-footer .footer-social a:active { border-color: rgba(98, 96, 60, 0.95); box-shadow: 0 0 8px rgba(98, 96, 60, 0.3); transition-delay: 0.1s; }
+  .site-footer .contact-item:active .contact-icon { color: #62603c; border-color: rgba(98, 96, 60, 0.7); }
+}
+
+/* 2026-11-25, cerut: pastilele din footer „prea mici față de butoanele din site”. Măsurat pe desktop: pastilă 47 px, butonul formularului 53, pastila plutitoare 50,
+   câmpurile 49. Acum pastila ~54 px (cu bulina de 38 px), cercurile sociale 52 px. Doar ≥ 1025 px; telefonul rămâne cum e. */
+@media (min-width: 1025px) {
+  .site-footer .contact-items { gap: 1.4rem; }
+  .site-footer .contact-item { padding: 0.5rem 2rem 0.5rem 0.55rem; gap: 0.9rem; }
+  .site-footer .contact-icon { width: 38px; height: 38px; }
+  .site-footer .contact-icon i { font-size: 1.1rem; }
+  .site-footer .contact-value { font-size: 1.1rem; }
+  .footer-social { gap: 0.9rem; }
+  .footer-social a { width: 52px; height: 52px; font-size: 1.3rem; }
+}
+
+/* 2026-11-25, cerut: textele din footer mărite în concordanță cu pastilele (17,6 px) și cu butoanele din site. Doar ≥ 1025 px. Înainte (1440 px):
+   titlu 24, text 14,4, titluri coloane 13,8, linkuri 14,1, copyright 12,8. */
+@media (min-width: 1025px) {
+  .site-footer .footer-contact { max-width: 1080px; }
+  .site-footer .footer-contact-title { font-size: 1.6rem; margin-bottom: 20px; }
+  .site-footer .footer-contact-desc { font-size: 0.95rem; margin-bottom: 36px; }
+  .site-footer .footer-heading { font-size: 0.93rem; }
+  .site-footer .footer-links a,
+  .site-footer .footer-cookie-btn { font-size: 0.94rem; line-height: 2; }
+  .site-footer .footer-copy { font-size: 0.84rem; }
+  .site-footer .footer-inner { max-width: 1280px; } /* era 980: la 16 px coloanele de 243 px rupeau „Politica de confidențialitate” pe 2 rânduri */
+  .site-footer .footer-links-grid { max-width: 1240px; }
+  .site-footer .footer-links-grid { width: fit-content; } /* grila cât coloanele (nu 1240 px): liniile din margini stau lângă linkuri */
+  .site-footer .footer-section { flex: 0 1 auto; } /* coloana cât linkul cel mai lung (nu 1/3 egal), ca rusa și laptopurile înguste să nu rupă linkurile */
+}
+@media (min-width: 1025px) and (max-width: 1180px) {
+  .site-footer .footer-links a, .site-footer .footer-cookie-btn { font-size: 0.86rem; letter-spacing: 0.06em; }
+  .site-footer .footer-links-grid { --gap: 2rem; }
 }

@@ -20,17 +20,29 @@ export default function RiseLayer({ children, exit }: { children: ReactNode; exi
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    /* Pe telefon înălțimea ecranului se ia O DATĂ și se reia doar când se schimbă lățimea (rotire). Barele Safari care apar și dispar la
+       derulare dau `resize` și altă înălțime; recalculat de fiecare dată, `top` se schimba cât secțiunea era lipită, deci secțiunea sărea
+       (2026-12-07, Vlad: ultima secțiune de pe homepage „buguită”). Golul rămas sub ea când barele se strâng are culoarea ei (Home.css). */
+    const touch = window.matchMedia(TOUCH).matches;
+    let vh = document.documentElement.clientHeight;
+    let vw = window.innerWidth;
     const fit = () => {
-      const over = el.offsetHeight - document.documentElement.clientHeight;
+      const over = el.offsetHeight - vh;
       el.style.top = over > 0 ? `${-over}px` : '0px';
+    };
+    const onResize = () => {
+      if (touch && window.innerWidth === vw) return;
+      vw = window.innerWidth;
+      vh = document.documentElement.clientHeight;
+      fit();
     };
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(el);
-    window.addEventListener('resize', fit);
+    window.addEventListener('resize', onResize);
     return () => {
       ro.disconnect();
-      window.removeEventListener('resize', fit);
+      window.removeEventListener('resize', onResize);
     };
   }, []);
 

@@ -149,14 +149,14 @@
   font-size: clamp(14px, 1.15vw, 16px);
   line-height: 1.6;
   font-weight: 300;
-  color: #5a4a3b;
+  color: #4a3a2b;
 }
 
 .pricing-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 24px;
-  align-items: start;
+  align-items: stretch; /* 6 pachete pe 2 rânduri (2026-11-25): pe același rând, carduri egale și butoane pe o linie */
   max-width: 1440px;
   margin: 0 auto;
 }
@@ -169,12 +169,12 @@
   background: #f5ecda; /* același bej ca cardurile din Consultații */
   padding: 32px 38px 28px;
   border-radius: 18px;
-  border: 1px solid rgba(94, 61, 34, 0.14);
+  border: 1px solid rgba(98, 96, 60, 0.14);
   position: relative;
   display: flex;
   flex-direction: column;
   height: auto;
-  min-height: 440px;
+  min-height: 330px; /* 440 → 330: pachetele Basic au 3–4 puncte, rămânea mult gol */
   /* NU `transition: all` — prindea transform/opacity animate de framer → vibrație.
      Doar proprietățile de hover (border, shadow). */
   transition:
@@ -193,43 +193,43 @@
 @media (hover: hover) and (pointer: fine) {
   .pricing-card:hover {
     transform: translateY(-8px);
-    border-color: rgba(94, 61, 34, 0.4);
+    border-color: rgba(98, 96, 60, 0.4);
     box-shadow:
-      0 4px 14px rgba(94, 61, 34, 0.1),
+      0 4px 14px rgba(98, 96, 60, 0.1),
       0 0 0 1px rgba(255, 255, 255, 1) inset;
   }
 }
 @media (hover: none) {
   .pricing-card:active {
     transform: translateY(-8px);
-    border-color: rgba(94, 61, 34, 0.4);
+    border-color: rgba(98, 96, 60, 0.4);
     box-shadow:
-      0 4px 14px rgba(94, 61, 34, 0.1),
+      0 4px 14px rgba(98, 96, 60, 0.1),
       0 0 0 1px rgba(255, 255, 255, 1) inset;
     transition-delay: 0.1s; /* atingerile de scroll nu aprind efectul */
   }
 }
 
 .pricing-card.featured {
-  border: 1px solid rgba(94, 61, 34, 0.3);
+  border: 1px solid rgba(98, 96, 60, 0.3);
   box-shadow:
-    0 2px 8px rgba(94, 61, 34, 0.07),
+    0 2px 8px rgba(98, 96, 60, 0.07),
     0 0 0 1px rgba(255, 255, 255, 0.9) inset;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .pricing-card.featured:hover {
-    border-color: rgba(94, 61, 34, 0.55);
+    border-color: rgba(98, 96, 60, 0.55);
     box-shadow:
-      0 4px 14px rgba(94, 61, 34, 0.13),
+      0 4px 14px rgba(98, 96, 60, 0.13),
       0 0 0 1px rgba(255, 255, 255, 1) inset;
   }
 }
 @media (hover: none) {
   .pricing-card.featured:active {
-    border-color: rgba(94, 61, 34, 0.55);
+    border-color: rgba(98, 96, 60, 0.55);
     box-shadow:
-      0 4px 14px rgba(94, 61, 34, 0.13),
+      0 4px 14px rgba(98, 96, 60, 0.13),
       0 0 0 1px rgba(255, 255, 255, 1) inset;
     transition-delay: 0.1s; /* atingerile de scroll nu aprind efectul */
   }
@@ -249,7 +249,7 @@
   flex-shrink: 0;
   width: 17px;
   height: 17px;
-  color: rgb(94, 61, 34);
+  color: #4f5a22;
   margin-top: 2px;
   transition: filter 0.4s ease;
   filter: drop-shadow(0 0 0px transparent);
@@ -257,12 +257,12 @@
 
 @media (hover: hover) and (pointer: fine) {
   .pricing-card:hover .feature-item svg {
-    filter: drop-shadow(0 0 4px rgba(94, 61, 34, 0.6));
+    filter: drop-shadow(0 0 4px rgba(98, 96, 60, 0.6));
   }
 }
 @media (hover: none) {
   .pricing-card:active .feature-item svg {
-    filter: drop-shadow(0 0 4px rgba(94, 61, 34, 0.6));
+    filter: drop-shadow(0 0 4px rgba(98, 96, 60, 0.6));
     transition-delay: 0.1s; /* atingerile de scroll nu aprind efectul */
   }
 }
@@ -380,9 +380,9 @@
   height: 1px;
   background: linear-gradient(90deg,
     transparent 0%,
-    rgba(94, 61, 34, 0.25) 15%,
-    rgba(94, 61, 34, 0.5) 50%,
-    rgba(94, 61, 34, 0.25) 85%,
+    rgba(98, 96, 60, 0.25) 15%,
+    rgba(98, 96, 60, 0.5) 50%,
+    rgba(98, 96, 60, 0.25) 85%,
     transparent 100%
   );
   transition: background 0.4s ease, opacity 0.4s ease;
@@ -392,9 +392,9 @@
   .pricing-card:hover .pricing-features::before {
     background: linear-gradient(90deg,
       transparent 0%,
-      rgba(94, 61, 34, 0.4) 15%,
-      rgba(94, 61, 34, 0.8) 50%,
-      rgba(94, 61, 34, 0.4) 85%,
+      rgba(98, 96, 60, 0.4) 15%,
+      rgba(98, 96, 60, 0.8) 50%,
+      rgba(98, 96, 60, 0.4) 85%,
       transparent 100%
     );
   }
@@ -403,9 +403,9 @@
   .pricing-card:active .pricing-features::before {
     background: linear-gradient(90deg,
       transparent 0%,
-      rgba(94, 61, 34, 0.4) 15%,
-      rgba(94, 61, 34, 0.8) 50%,
-      rgba(94, 61, 34, 0.4) 85%,
+      rgba(98, 96, 60, 0.4) 15%,
+      rgba(98, 96, 60, 0.8) 50%,
+      rgba(98, 96, 60, 0.4) 85%,
       transparent 100%
     );
     transition-delay: 0.1s; /* atingerile de scroll nu aprind efectul */
@@ -487,9 +487,9 @@
   height: 1px;
   background: linear-gradient(90deg, 
     transparent 0%, 
-    rgba(184, 149, 106, 0.05) 10%, 
-    rgba(184, 149, 106, 0.35) 50%, 
-    rgba(184, 149, 106, 0.05) 90%, 
+    rgba(98, 96, 60, 0.05) 10%, 
+    rgba(98, 96, 60, 0.35) 50%, 
+    rgba(98, 96, 60, 0.05) 90%, 
     transparent 100%
   );
 }
@@ -562,7 +562,7 @@
 }
 
 .pricing-card:has(.pricing-cta:focus-visible) {
-  outline: 2px solid var(--noma-gold, #b8956a);
+  outline: 2px solid #62603c;
   outline-offset: 2px;
 }
 
@@ -760,12 +760,12 @@
 
 @media (hover: hover) and (pointer: fine) {
   .partner-visits-toggle:hover {
-    color: var(--noma-gold, #b8956a);
+    color: #62603c;
   }
 }
 @media (hover: none) {
   .partner-visits-toggle:active {
-    color: var(--noma-gold, #b8956a);
+    color: #62603c;
     transition-delay: 0.1s; /* atingerile de scroll nu aprind efectul */
   }
 }
@@ -778,7 +778,7 @@
 }
 
 .partner-visits-sublist {
-  border-left: 1.5px solid rgba(184, 149, 106, 0.18);
+  border-left: 1.5px solid rgba(98, 96, 60, 0.18);
   margin-left: 8px !important;
   padding-left: 14px !important;
 }
@@ -788,7 +788,7 @@
   align-items: center;
   padding-left: 0;
   margin-top: 0;
-  color: #5a4a3b;
+  color: #4a3a2b;
   font-size: 13.5px;
   line-height: 1.5;
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), color 0.25s cubic-bezier(0.16, 1, 0.3, 1);
@@ -953,7 +953,7 @@
    valorile care aduc titlul paginii exact acolo. !important: blocurile vechi de
    spațiere ale paginii au deja !important în @media. ═══ */
 @media (min-width: 769px) {
-  .servicii .servicii-hero { padding-top: 114px !important; }
+  .servicii .servicii-hero { padding-top: 81px !important; } /* 2026-11-23, cerut: ~40 px VIZIBILI logo → titlu, ca pe /renovare (era 114 px = 73 px vizibili, cu titlul Jost; acum titlul e Nunito 48 px, vezi index.css) */
 }
 @media (max-width: 768px) {
   .servicii .servicii-hero { padding-top: 68px !important; } /* 2026-11-05: mai aproape de navbar */
@@ -972,4 +972,20 @@
 @media (max-width: 768px) {
   .pricing-title { font-size: 22px; letter-spacing: 0.1em; }
   .pricing-features li { font-size: 12.5px; letter-spacing: 0.05em; }
+}
+
+/* „de la” în fața prețului (2026-11-25) */
+.pricing-price { white-space: nowrap; }
+.pricing-from { font-size: 1em; letter-spacing: inherit; font-weight: inherit; font-family: inherit; } /* 2026-12-04, întrebat „de ce «de la» are altă mărime decât prețul?”: era 0.8em (și 0.5em înainte); acum exact ca prețul: aceeași mărime, grosime, font și spațiere (era un <small>) */
+.pricing-title { text-transform: uppercase; }
+/* 3 coloane pe laptop îngust: titlul și prețul încap pe un rând (măsurat la 1100 px) */
+@media (min-width: 1025px) and (max-width: 1280px) { .pricing-card { padding-inline: 26px; } .pricing-title { font-size: 22px; letter-spacing: 0.08em; } .pricing-price { font-size: 25px; } }
+/* ultimul punct ↔ linia de deasupra butonului (2026-11-25): footerul are `margin-top: auto`, deci la cardul cel mai plin distanța ajungea la 0.
+   Spațiu garantat, egal cu cel dintre linie și buton. */
+@media (min-width: 769px) { .pricing-features { padding-bottom: 18px; } .pricing-card-footer { padding-top: 18px; } } /* 26 → 18, „un pic mai mici” */
+
+/* 2026-12-04, cerut („pe telefon titlul și prețul la card sunt prea mari, un pic mai mici”): 22 → 18 px (−18%), același pentru titlu și preț; lista rămâne 12,5 px */
+@media (max-width: 768px) {
+  .pricing-title { font-size: 18px; }
+  .pricing-price { font-size: 18px; }
 }

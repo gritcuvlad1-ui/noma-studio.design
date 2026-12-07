@@ -17,11 +17,18 @@ import { useEffect } from 'react';
 export function useBarTheme(active: boolean, color: string) {
   useEffect(() => {
     if (!active) return;
-    const meta = document.createElement('meta');
-    meta.name = 'theme-color';
-    meta.content = color;
-    document.head.appendChild(meta);
-    return () => { meta.remove(); };
+    /* UN SINGUR <meta theme-color> (cel static din index.html): browserul îl ia pe primul din DOM, deci un al doilea,
+       adăugat de un strat deschis, era ignorat. Schimb `content` pe cel existent și îl restaurez la închidere. */
+    let meta = document.head.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (!meta) {
+      meta = document.createElement('meta');
+      meta.name = 'theme-color';
+      document.head.appendChild(meta);
+    }
+    const target = meta;
+    const prev = target.content;
+    target.content = color;
+    return () => { target.content = prev || '#1c1410'; };
   }, [active, color]);
 }
 

@@ -399,23 +399,63 @@ function AppShell() {
      DOAR dacă lățimea s-a schimbat cu adevărat (rotire telefon) — niciodată
      doar pt. că înălțimea a fluctuat (bara care apare/dispare). Folosire în
      CSS: `calc(var(--app-vh, 1svh) * 100)` în loc de `100svh`. */
+  /* 2026-11-22, cerut („în aplicația Google, prima secțiune se bugește: pozele se fac mai mari și mai mici după bara browserului”): în browserele in-app
+     (aplicația Google, Telegram, Instagram) `lvh/svh/dvh` se recalculează LIVE cu bara, iar hero-ul folosea `max(--app-vh, 100lvh)`, deci se redimensiona
+     la fiecare apariție/dispariție a barei. Acum hero-ul folosește DOAR `--app-vh`, iar pe ecrane tactile `--app-vh` doar CREȘTE (cel mai înalt `innerHeight`
+     văzut, cu lățimea neschimbată): se poate mări o singură dată când bara se strânge prima oară, niciodată nu se micșorează la loc și nu oscilează.
+     Pe desktop urmărește fereastra ca înainte. Rotirea (lățime nouă) resetează valoarea. */
   useEffect(() => {
-    let lastWidth = window.innerWidth;
-    const setAppVh = () => {
-      document.documentElement.style.setProperty('--app-vh', `${window.innerHeight * 0.01}px`);
+    const touch = window.matchMedia('(hover: none)').matches;
+    /* 2026-12-02 (cerut: „pe Safari, când bara se micșorează, se modifică dimensiunile pozelor; bara trebuie să stea PESTE poză”): la încărcare, cu bara
+       Safari întinsă, innerHeight e mai mic, iar la prima derulare crește o dată => hero-ul și pozele se redimensionau. `100lvh` = înălțimea cu barele
+       strânse, deci valoarea FINALĂ, cunoscută de la început: o măsor O SINGURĂ dată într-un element-sondă (fix, invizibil) și o folosesc ca bază.
+       Hero-ul are de la început înălțimea maximă, iar bara doar acoperă marginea de jos (titlul și norișorul sunt deja ridicate cu lvh−svh). Nu e
+       legată de bară: nu se mai schimbă la derulare. În browsere in-app, unde lvh se mișcă live, sonda e citită tot o dată și apoi înghețată. */
+    const lvhProbe = (): number => {
+      const p = document.createElement('div');
+      p.style.cssText = 'position:fixed;left:0;top:0;width:0;height:100lvh;visibility:hidden;pointer-events:none';
+      document.body.appendChild(p);
+      const h = p.offsetHeight;
+      document.body.removeChild(p);
+      return h;
     };
-    setAppVh();
+    let lastWidth = window.innerWidth;
+    let maxH = touch ? Math.max(window.innerHeight, lvhProbe()) : window.innerHeight;
+    const apply = () => {
+      const vh = (touch ? maxH : window.innerHeight) * 0.01;
+      const root = document.documentElement;
+      root.style.setProperty('--app-vh', `${vh}px`);
+      /* 2026-12-03 (homepage „același aspect ca pe laptop pe orice ecran”): formularul „Hai să vorbim” e desenat la referința 1440 × 774 și
+         scalat cu `zoom: var(--home-k)` (HomeContactForm.css). În interiorul lui --app-vh e fixat la 7.74 px, deci înălțimea reală a ecranului
+         rămâne în --app-vh-real. k = min(lățime / 1440, înălțime / 774), aceeași regulă ca `--px` din secțiunile de deasupra. */
+      root.style.setProperty('--app-vh-real', `${vh}px`);
+      root.style.setProperty('--home-k', String(Math.min(root.clientWidth / 1440, (vh * 100) / 774)));
+      /* meniul hamburger pe ecrane de calculator/tabletă (700–992 px): aceleași rapoarte ca pe telefonul de referință 390 × 844 (Navbar.css) */
+      root.style.setProperty('--menu-k', String(Math.min(root.clientWidth / 390, (vh * 100) / 844)));
+    };
+    apply();
     const onResize = () => {
       if (window.innerWidth !== lastWidth) {
         lastWidth = window.innerWidth;
-        setAppVh();
+        maxH = touch ? Math.max(window.innerHeight, lvhProbe()) : window.innerHeight;
+        apply();
+      } else if (window.innerHeight > maxH) {
+        maxH = window.innerHeight;
+        apply();
+      } else if (!touch) {
+        apply();
       }
     };
+    const onOrient = () => {
+      lastWidth = window.innerWidth;
+      maxH = touch ? Math.max(window.innerHeight, lvhProbe()) : window.innerHeight;
+      apply();
+    };
     window.addEventListener('resize', onResize);
-    window.addEventListener('orientationchange', setAppVh);
+    window.addEventListener('orientationchange', onOrient);
     return () => {
       window.removeEventListener('resize', onResize);
-      window.removeEventListener('orientationchange', setAppVh);
+      window.removeEventListener('orientationchange', onOrient);
     };
   }, []);
 
@@ -571,9 +611,8 @@ function AppShell() {
       <AnimatePresence mode="wait">
         <div className="app">
           {!isChromeless && <Navbar />}
-          {/* bara Safari de jos, ca pe homepage (index.css, .bar-under); pe homepage o face sliderul; /curs: fără, cerut de Vlad */}
-          {!isCursLanding && !/^\/(ru|en)?\/?$/.test(pathname) && <div className="bar-under" aria-hidden="true" />}
-          {!isCursLanding && <BarEdgeUntilScroll key={pathname} />}
+          {/* fâșiile fixe din care Safari ia culoarea barelor (index.css, .bar-edge-first); /curs: fără, cerut de Vlad */}
+          {!isCursLanding && <BarEdges />}
           <main key={pathname}>
             <Suspense fallback={<PageLoader />}>
               <Outlet />
@@ -613,31 +652,10 @@ function Layout() {
   );
 }
 
-/* Bara de jos a Safari din prima clipă (2026-11-05, testat de Vlad pe iPhone): blocul de sub conținut o umple abia după prima
-   derulare. Până atunci, o fâșie fixă lipită de marginea de jos (4px vizibili; capătul stă sub ecran), care se scoate la prima
-   derulare, ca să rămână comportamentul blocului. Stilul direct pe element: o clasă pe <html> la scroll a stricat navbarul. */
-function BarEdgeUntilScroll() {
-  const top = useRef<HTMLDivElement>(null);
-  const bottom = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const onScroll = () => {
-      if (window.scrollY <= 0) return;
-      if (top.current) top.current.style.display = 'none';
-      if (bottom.current) bottom.current.style.display = 'none';
-      window.removeEventListener('scroll', onScroll);
-    };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-  /* sus: navbarul e sticlă, Safari n-are de unde lua cafeniul până la meniu (index.css, .bar-edge-first--top); pe homepage
-     acum și jos, pentru aceeași culoare din prima clipă */
-  return (
-    <>
-      <div ref={top} className="bar-edge-first bar-edge-first--top" aria-hidden="true" />
-      <div ref={bottom} className="bar-edge-first" aria-hidden="true" />
-    </>
-  );
+/* Fâșia fixă de la marginea de jos din care Safari 26 ia culoarea barei lui (2026-12-07: permanentă; sus culoarea vine din navbarul plin; blocul de sub conținut, care
+   prelua bara de jos după prima derulare, a fost scos fiindcă se vedea prin pagină la derulare rapidă). */
+function BarEdges() {
+  return <div className="bar-edge-first" aria-hidden="true" />;
 }
 
 /* Paginile publice, indexabile — aceleași componente pentru toate cele 3

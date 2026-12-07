@@ -32,7 +32,7 @@
   border-radius: 999px;
   text-decoration: none;
   white-space: nowrap;
-  font-family: 'Jost', 'Inter', sans-serif;
+  font-family: 'Nunito NOMA', 'Jost', 'Inter', sans-serif; /* 2026-11-25, cerut: fontul rotunjit al site-ului (navbar, titluri), nu Jost */
   font-size: 15px;
   font-weight: 600;
   letter-spacing: 0.01em;
@@ -80,8 +80,7 @@
       inset 0 1px 0 rgba(246, 237, 220, 0.3),
       inset 0 -8px 14px -10px rgba(246, 237, 220, 0.18),
       0 4px 14px rgba(28, 20, 16, 0.22),
-      inset 0 -0.3px 0 1px var(--hv-ring),
-      var(--hv-halo);
+      0 0 5px 0 rgba(255, 228, 189, 0.45);
   }
 }
 @media (hover: none) {
@@ -93,8 +92,7 @@
       inset 0 1px 0 rgba(246, 237, 220, 0.3),
       inset 0 -8px 14px -10px rgba(246, 237, 220, 0.18),
       0 4px 14px rgba(28, 20, 16, 0.22),
-      inset 0 -0.3px 0 1px var(--hv-ring),
-      var(--hv-halo);
+      0 0 5px 0 rgba(255, 228, 189, 0.45); /* 2026-11-25, cerut: rama prea groasă: fără inelul interior de 1 px, doar bordura de 1 px + un halou fin */
   }
 }
 /* telefon: norișorul are 54px (MessengerWidget.css, ≤768px), deci și pastila */

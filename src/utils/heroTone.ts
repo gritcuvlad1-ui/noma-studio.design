@@ -24,7 +24,10 @@ const SAMPLE_W = 192;
    medii (perete gri ~0.50) rămâneau albe, iar albul inversat pe gri mediu iese tot gri
    mediu, deci textul dispărea. 0.45: lemnul și zonele închise (≤ ~0.40) păstrează
    nuanțele inițiale, pereții și tonurile medii iau verde. */
-export const LIGHT_ABOVE = 0.45;
+/* 2026-11-23, „în a doua secțiune trebuie să fie bej, fiindcă fundalul e verde, și invers”: verdele secțiunii „Cine suntem noi” (#76714f) are luminanța
+   0,438, adică EXACT în banda de histerezis a pragului vechi 0,45 (0,40–0,50): rămânea pe ce ton avea înainte, deci uneori kaki peste verde (invizibil) și apoi
+   bej „deodată”. Pragul 0,58 (histerezis 0,53–0,63) pune verdele sigur pe „închis” (bej) și fondurile crem (0,87) sigur pe „deschis” (kaki). */
+export const LIGHT_ABOVE = 0.58;
 const KAKI = [0x62, 0x60, 0x3c]; // #62603c, verdele NOMA (lupa, cursorul)
 const PAGE_BG: RGB = [0xe8, 0xdc, 0xc0]; // fondul site-ului (#e8dcc0), dacă nu găsim altceva
 
@@ -134,7 +137,23 @@ export function solidBg(el: Element): RGB | null {
   return a >= 0.5 ? [Number(m[0]), Number(m[1]), Number(m[2])] : null;
 }
 
-export function colorUnder(r: DOMRect, header: HTMLElement): RGB {
+/* 2026-11-23, „când cade navbarul de sus, uneori cade verde și se face deodată albul”: la derulare în jos bara se ascunde în sus (`.nav-hidden`, translateY),
+   iar citirea tonului se făcea la poziția ei de ACUM, deasupra ecranului: sub un punct din afara paginii nu e nimic, deci ieșea fondul implicit (crem =
+   „deschis” = kaki). Când bara cobora la loc, apărea o clipă kaki, apoi, după recitire, bej „deodată”. Acum citirea se face la poziția pe care bara o va avea
+   când e vizibilă (se scade deplasarea curentă din transform). */
+export function barShiftY(header: HTMLElement): number {
+  const t = getComputedStyle(header).transform;
+  if (!t || t === 'none') return 0;
+  try {
+    return new DOMMatrix(t).m42;
+  } catch {
+    return 0;
+  }
+}
+
+export function colorUnder(rIn: DOMRect, header: HTMLElement): RGB {
+  const dy = barShiftY(header);
+  const r = dy ? new DOMRect(rIn.left, rIn.top - dy, rIn.width, rIn.height) : rIn;
   const x = r.left + r.width / 2;
   const y = r.top + r.height / 2;
   for (const n of document.elementsFromPoint(x, y)) {

@@ -583,18 +583,15 @@ button {
 }
 
 @media (hover: hover) {
+  /* 2026-11-25: hamburgerul, la fel ca X-ul și ca linkurile din meniu: culoare, fără cerc de lumină și fără mărire */
   .burger-btn:hover {
-    background: radial-gradient(
-      circle at center,
-      rgba(255, 228, 189, 0.1) 0%,
-      transparent 70%
-    );
-    transform: scale(1.06);
+    background: transparent;
+    transform: none;
   }
 
   .burger-btn:hover .burger-line,
   .noma-header.nav-open .burger-btn:hover .burger-line {
-    background: var(--noma-accent-gold);
+    background: #d6d3a8;
   }
 
   .noma-header.nav-open .burger-btn:hover .burger-line:nth-child(2) {
@@ -665,8 +662,9 @@ button {
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   will-change: transform;
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  /* 2026-12-04: `backdrop-filter: blur(8px)` scos (reparat tremurul logoului și al linkurilor la deschiderea meniului pe iPhone): fundalul panoului e un gradient
+     OPAC (#1c1410 → #241a12), deci blurul nu avea ce să vadă, dar un `backdrop-filter` pe containerul care conține texte cu `filter: blur` în tranziție
+     (aburul de intrare) face WebKit să le deseneze instabil (Cauza 8, reference_stability_antivibration.md). Aspectul rămâne identic. */
   /* Inner se așează mai lent decât outer — efect spring-within-spring */
   transition: transform 1.0s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -690,7 +688,7 @@ button {
   border: none;
   padding: 0;
   cursor: pointer;
-  color: var(--noma-overlay-text-strong);
+  color: #fffdf9; /* = culoarea linkurilor din meniu (rgb 255,253,249) */
   z-index: 100;
   display: flex;
   align-items: center;
@@ -715,14 +713,12 @@ button {
 }
 
 @media (hover: hover) {
+  /* 2026-11-25, cerut: X-ul respectă ierarhia hover-ului din meniu (ca linkurile): culoarea trece în nisipul verzui #d6d3a8, fără cerc de lumină
+     și fără mărire. Repausul = culoarea linkurilor. */
   .nav-overlay-inner .overlay-close:hover {
-    background: radial-gradient(
-      circle at center,
-      rgba(255, 228, 189, 0.1) 0%,
-      transparent 70%
-    );
-    color: var(--noma-accent-gold);
-    transform: scale(1.06);
+    background: transparent;
+    color: #d6d3a8;
+    transform: scale(1);
   }
 }
 
@@ -795,9 +791,9 @@ button {
 .overlay-brand { display: flex; justify-content: center; }
 .overlay-brand-logo {
   display: block;
-  height: clamp(36px, 10vw, 48px);
+  height: clamp(32px, 9vw, 42px); /* 2026-11-25, cerut: doar logoul, (era 36–48 px, cu „design”; 54–76 și 42–56 au ieșit prea mari) */
   width: auto;
-  color: var(--noma-overlay-text-strong);
+  color: #76714f; /* 2026-12-04, cerut: „logoul să fie verde” (verdele site-ului; pe 2026-12-03 fusese alb, din 2026-11-22 până atunci verde) */
   --nl-design-fill: #76714f; /* „design” în verdele site-ului (2026-11-21, cerut): fondul secțiunii „Despre noi” de pe homepage; ~3,6:1 pe fondul meniului, ok la litere mari */
 }
 
@@ -1077,24 +1073,17 @@ button {
 }
 
 @media (hover: hover) {
+  /* 2026-11-25, cerut: fără mărire și fără lumină; hover-ul linkurilor din subsol (Footer.css, .footer-links a:hover): culoarea se schimbă
+     (aici nisipul verzui #d6d3a8, pe fond închis) și textul alunecă 4 px în dreapta. */
   .overlay-nav .nav-link:hover {
-    color: #ffffff;
-    transform: translate3d(0, -3px, 0) scale(1.09);
-    letter-spacing: 0.30em;
-    /* Instant glow on hover enter */
-    text-shadow:
-      0 0 12px rgba(255, 228, 189, 0.95),
-      0 0 28px rgba(255, 228, 189, 0.65),
-      0 0 55px rgba(255, 218, 160, 0.35),
-      0 0 90px rgba(255, 200, 120, 0.18);
+    color: #d6d3a8;
+    text-shadow: none;
+    animation: none;
+    transform: translate3d(4px, 0, 0);
     transition:
-      color 0.08s ease 0s,
-      transform 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0s,
-      letter-spacing 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0s,
-      text-shadow 0.1s ease 0s;
+      color 0.4s cubic-bezier(0.16, 1, 0.3, 1) 0s,
+      transform 0.4s cubic-bezier(0.16, 1, 0.3, 1) 0s;
     transition-delay: 0s !important;
-    /* Glow intensifies the longer you hover */
-    animation: nav-glow-bloom 3s 0.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
 
   .overlay-cta-btn:hover {
@@ -1436,7 +1425,7 @@ button {
 /* 2026-11-05, cerut: pe telefon logoul mai mic (30 → 24px înălțime, ~107px lățime; reperul lor: 23px) */
 @media (max-width: 768px) {
   /* 2026-11-18, cerut: pe telefon bara (logo, limba, hamburger) puțin mai jos față de marginea de sus: +6 px peste zona sigură */
-  .noma-header { padding-top: calc(env(safe-area-inset-top) + 6px); }
+  .noma-header { padding-top: calc(env(safe-area-inset-top) + 8px); } /* 2026-12-02: măsurat: centrul logoului e la padding + 20 px, mijlocul barei la (padding + înălțimea containerului) / 2 ⇒ egale la padding = 8 px, pe orice înălțime de container */
   .brand-logo { height: 24px; }
   /* limba și hamburgerul pe aceeași linie cu logoul (măsurat: logo la 20px, ele la 24px de sus) */
   .noma-header .lang-switcher,
@@ -1461,11 +1450,28 @@ button {
    pusă din Navbar.tsx). `.home-clear` a rămas doar pentru coborârea conținutului barei
    cât stă peste sliderul de pe homepage. Bara maro veche: în git, înainte de 2026-10-31. */
 .noma-header.nav-adaptive {
+  /* 2026-11-23, cerut: „o linie fină la navbar” și „sticlă în spate, aproape transparentă cu totul”. Văl alb de ~3%, blur ușor (7px) cu saturație
+     puțin mărită, linia de jos = muchie de sticlă: 1 px alb 40% + o umbră foarte fină sub ea (se vede și pe crem, și pe poză/verde). Linia se vede
+     în ambele cazuri fără să depindă de tonul fundalului; nu mișcă nimic în bară (border-box, aceeași înălțime). */
+  /* 2026-11-25: sticla stă pe ::after, NU pe bară. Un `backdrop-filter` pe bară face din ea „rădăcina” de fundal: meniurile din interior
+     (Proiecte, RO) și pătrățica de hover nu mai vedeau pagina, deci sticla lor nu avea ce blura. */
   background: transparent;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  border-bottom-color: transparent;
-  box-shadow: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow: 0 1px 0 rgba(61, 43, 31, 0.09);
+}
+.noma-header.nav-adaptive::after,
+.noma-header.nav-adaptive.nav-open::after {
+  content: '';
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: rgba(255, 255, 255, 0.03);
+  -webkit-backdrop-filter: blur(7px) saturate(1.15);
+  backdrop-filter: blur(7px) saturate(1.15);
 }
 .noma-header.nav-adaptive::before {
   display: none; /* extensia de overscroll n-are rost fără fundal */
@@ -1655,13 +1661,12 @@ button {
   transition: top 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .noma-header.home-clear .nav-container {
-  top: 22px;
+  /* 2026-11-23, cerut: „de ce s-au coborât toate linkurile, trebuie ridicate și încadrate perfect”: bara are acum linie fină la baza ei (65 px), iar cele
+     22 px de coborâre (2026-10-30) împingeau logoul peste linie și linkurile spre ea. Pe desktop conținutul stă acum centrat în bară, ca pe celelalte pagini
+     (era 22 px). Pe telefon (≤992 px) coborârea de 10 px de mai jos a rămas, neverificată cu linia. */
+  top: 0;
 }
-@media (max-width: 992px) {
-  .noma-header.home-clear .nav-container {
-    top: 10px;
-  }
-}
+/* 2026-12-02 (cerut: „navbarul pe telefon nu e centrat ca pe desktop, toate elementele trebuie ridicate”): coborârea de 10 px de pe telefon (rămasă „neverificată cu linia”) scoasă; pe homepage conținutul stă acum centrat în bară, ca pe celelalte pagini și ca pe desktop. */
 
 
 /* ═══ LOGO „DANSEAZĂ” la hover (2026-10-31, cerut de Vlad după productionportugal.com) ═══
@@ -1715,7 +1720,7 @@ button {
 .noma-header.nav-adaptive .lang-option,
 .noma-header.nav-adaptive .lang-option.active,
 .noma-header.nav-adaptive .lang-option[data-tone] {
-  font-family: 'Jost', 'Inter', sans-serif;
+  font-family: 'Nunito NOMA', 'Jost', 'Inter', sans-serif; /* 2026-11-23, cerut: font rotunjit în navbar (era Jost) */
   font-weight: 600;
   text-transform: uppercase;
   color: #f6eddc;
@@ -2075,8 +2080,8 @@ button {
   display: block;
   overflow: hidden;
   border-radius: var(--nav-act-radius);
-  margin: -0.3em -0.34em -0.3em -0.5em;
-  padding: 0.3em 0.34em 0.3em 0.5em;
+  margin: -0.38em -0.52em -0.38em -0.68em;
+  padding: 0.38em 0.52em 0.38em 0.68em;
   -webkit-text-stroke-width: 0;
 }
 .nav-act-rel,
@@ -2103,6 +2108,18 @@ button {
 }
 .nav-act-abs-text {
   transform: translateY(160%);
+}
+/* 2026-11-25, cerut: textul din pătrățica de hover „mai mic și mai centrat”. Scrisul din interior are 0,95 din mărimea
+   celui din bară și stă pe centrul cutiei (flex); trailing letter-spacing (0,16em) compensat cu padding-left pe text. */
+.nav-links-desktop > li > a.nav-act .nav-act-abs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+.nav-links-desktop > li > a.nav-act .nav-act-abs-text {
+  font-size: 0.95em;
+  padding-left: 0.16em;
 }
 @media (hover: hover) and (pointer: fine) {
   .nav-links-desktop > li > a.nav-act:hover {
@@ -2257,10 +2274,10 @@ button {
    Navbar.tsx (`data-nav-photo`). */
 .nav-photo-veil {
   position: absolute;
-  inset: 0 0 -150px 0;
+  inset: 0 0 -56px 0; /* 2026-11-25, cerut („navbarul aduce o umbră”): voalul cobora 150 px sub bară, la .58 negru; acum 56 px, la .32, doar cât să țină linkurile albe lizibile */
   z-index: -1;
   pointer-events: none;
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.58) 0, rgba(0, 0, 0, 0.5) 70px, transparent);
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.32) 0, rgba(0, 0, 0, 0.26) 62px, transparent);
   opacity: 0;
   transition: opacity 0.5s ease;
 }
@@ -2487,11 +2504,21 @@ button {
 /* 2026-11-21, cerut („nu se vede centrat în sus și în jos”): sus era 83 px până la logo, jos 104 px sub buton (padding 60/32 + 49 px marjă sub buton).
    Margini egale sus și jos (același padding, fără marja de sub buton): blocul stă pe centrul real al ecranului. */
 @media (max-width: 768px) {
-  .nav-overlay-inner { padding-bottom: calc(60px + env(safe-area-inset-top)); }
+  /* 2026-11-22, cerut („în Chrome pe telefon butonul „Contactează-ne” nu e bine încadrat, partea de jos nu se vede”): cu bara Chrome vizibilă ecranul are
+     ~640–700 px, iar padding-ul fix de 60 + 60 px împingea butonul sub marginea ecranului (stratul nu derula). Acum marginile sus/jos (egale) scad cu
+     înălțimea ecranului (40–60 px), iar stratul poate derula oricând ca rezervă. */
+  .nav-overlay-inner {
+    padding-top: calc(clamp(36px, 7.4vh, 60px) + env(safe-area-inset-top));
+    padding-bottom: calc(clamp(36px, 7.4vh, 60px) + env(safe-area-inset-top));
+  }
   .overlay-cta { margin-bottom: 0; }
+  .nav-overlay { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 }
-@media (max-width: 768px) and (max-height: 640px) {
-  .nav-overlay-inner { padding-bottom: calc(50px + env(safe-area-inset-top)); }
+@media (max-width: 768px) and (max-height: 700px) {
+  .nav-overlay-inner {
+    padding-top: calc(clamp(24px, 6vh, 60px) + env(safe-area-inset-top));
+    padding-bottom: calc(clamp(24px, 6vh, 60px) + env(safe-area-inset-top));
+  }
 }
 
 /* aceleași distanțe de-o parte și de alta a blocului de linkuri (cutia fiecărui link are 18 px liberi sub text, deci jos ieșea mai departe de linie):
@@ -2505,9 +2532,92 @@ button {
 
 /* 2026-11-21, cerut: săgeata de lângă „Proiecte” dă iluzia că ce e deasupra stă prea la stânga; logoul, locația, prima linie, „Acasă” și „Despre noi” se mută la dreapta (1 px era invizibil, acum 5 px)
    (`left`, nu transform: linkurile au deja tranziții pe transform). Axa matematică rămâne 187,5; aici contează cum se vede. */
+/* 2026-12-03, cerut („de la Renovare în jos nu e centrat, mai în dreapta”): aceeași mutare de 5 px și pentru Renovare, Prețuri, Contact, linia de jos
+   și blocul „Vrei un spațiu… / Contactează-ne”; măsurat înainte: ele stăteau la 1174, restul la 1179. Doar „Proiecte” (cu săgeata) rămâne pe axă. */
 .overlay-header,
-.overlay-nav > .nav-separator:first-child,
-.overlay-nav > a.nav-link:nth-of-type(-n+2) { position: relative; left: 5px; }
+.overlay-nav > .nav-separator,
+.overlay-nav > a.nav-link,
+.overlay-cta { position: relative; left: 5px; }
 
 /* și sublinkurile 5 px spre dreapta, ca rândurile de deasupra: aceeași iluzie de necentrat din cauza săgeții de la „Proiecte” */
 .overlay-nav .nav-link.nav-sublink { position: relative; left: 5px; }
+
+/* 2026-11-23, cerut: font rotunjit („un pic mai rotunjit, nu atât de ascuțit”) la linkurile din navbar-ul de desktop (inclusiv submeniul și butonul de limbă),
+   pe toate paginile: Nunito 600 (fișiere proprii, declarate în index.html). Meniul hamburger de pe telefon rămâne în Jost până la o cerere separată. */
+.nav-links-desktop a,
+.nav-links-desktop > li > a.nav-act,
+.lang-toggle,
+.lang-toggle.nav-act { font-family: 'Nunito NOMA', 'Jost', 'Inter', sans-serif; }
+
+/* 2026-11-23, cerut: cu linia fină la baza barei, linkurile și butonul de limbă CENTRATE vertical în bară, iar meniurile care se deschid (Proiecte →
+   Rezidențiale / Comerciale, lista de limbi) coborâte sub linie, să nu o suprapună. Măsurat la 1470 px: bara 0–65 px, centrul 32,5; linkurile erau cu centrul la
+   27,8 (cu 4,7 px mai sus decât logoul, centrat la 32) și meniurile începeau la ~61 px (deci peste linie). Doar desktop; telefonul are altă bară. */
+@media (min-width: 993px) {
+  .noma-header .nav-links-desktop { position: relative; top: 4.7px; }
+  .noma-header .lang-switcher { position: relative; top: 4.8px; }
+  .noma-header .nav-links-desktop .nav-sub-dropdown { top: calc(100% + 17px); } /* 2026-11-23: 22 → 17 px (cerut: mai aproape de bară); începe la ~71 px, la 6 px sub linia de la 65 */
+  .noma-header .lang-switcher .lang-dropdown { top: calc(100% + 21px); } /* 26 → 21 px, la același nivel (~71 px) */
+  /* puntea invizibilă peste golul mai mare, ca meniul să nu se închidă în drum spre el */
+  .noma-header .nav-has-sub::after { height: 24px; }
+  .noma-header .lang-switcher::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 30px; }
+}
+
+/* ═══ Meniul hamburger pe orice ecran cu hamburger (≤ 992 px; inițial 700–992): EXACT rapoartele de pe telefon (2026-12-03, cerut: „aceleași rapoarte ca pe telefon;
+   pe desktop ba se depărtează de marginile de sus și de jos, ba se apropie; să fie stabil, cu mărimi bune la scris și la distanțe”).
+   Referința = telefonul 390 × 844 (blocul are 616 px, câte 114 px liber sus și jos). Fiecare bloc (logo + locație, linkurile, „Vrei un spațiu…” + buton, X-ul)
+   e scalat cu `zoom: --menu-k`, k = min(lățime / 390, înălțime / 844) (App.tsx), deci ocupă mereu aceeași parte din înălțimea ferestrei. ═══ */
+/* 2026-12-04 (întrebat: „de ce se micșorează tot meniul când fac ecranul mai mare?”): fereastra lui era de ~380–530 px, unde modelul nu se aplica
+   (era doar 700–992), deci meniul rămânea la aceiași pixeli într-o fereastră mai mare. Acum modelul ține pe TOATE ecranele cu meniu hamburger (≤ 992 px),
+   telefoanele incluse: la 390 × 844 k = 1, iar pe orice altă fereastră totul crește/scade împreună cu ea. */
+/* 2026-12-07 (clipul lui Vlad de pe iPhone, măsurat cadru cu cadru): la deschidere, blocul cu logoul sărea ~1,4 px în sus și blocul cu linkurile
+   ~1,4 px în jos, de două ori în prima secundă, exact când se termină aburul și alunecarea. Cele două blocuri au fiecare `zoom` fracționar, iar Safari
+   le așază altfel când straturile lor apar și dispar. Tremurul a apărut pe 12-04, odată cu extinderea modelului pe telefoane. Pe telefon (ecran tactil
+   îngust) k = 1: meniul are mărimile de referință, ca înainte de 12-04. Modelul rămâne pe ferestre de calculator și pe tablete. */
+@media (max-width: 699px) and (hover: none) and (pointer: coarse) {
+  .nav-overlay { --menu-k: 1; }
+}
+@media (max-width: 992px) {
+  .nav-overlay-inner > .overlay-header,
+  .nav-overlay-inner > .overlay-nav,
+  .nav-overlay-inner > .overlay-cta { zoom: var(--menu-k, 1); }
+  /* mărimile legate de lățimea reală a ecranului (vw, variabilele de scris din index.css) primesc valorile de pe telefonul de referință (măsurate) */
+  .nav-overlay-inner > .overlay-header,
+  .nav-overlay-inner > .overlay-nav,
+  .nav-overlay-inner > .overlay-cta { font-size: 15px; line-height: 24px; }
+  .overlay-brand { font-size: 32px; line-height: 32px; }
+  .overlay-brand-logo { height: 31px; } /* 2026-12-03, cerut „noma un pic mai mică”: 35.1 → 31 px (−12%); centrat după „Chișinău, Moldova” (măsurat: 0,2 px diferență) */
+  .overlay-location { font-size: 11.52px; line-height: 18.43px; }
+  .overlay-nav .nav-link { font-size: 18.4px; line-height: 25.76px; }
+  .overlay-nav .nav-link.nav-sublink { font-size: 15.2px; line-height: 21.28px; }
+  .overlay-cta .btn-submit-modern { font-size: 9.92px; line-height: 13.888px; padding: 12.4px 25.6px; min-width: 170px; }
+  .overlay-cta p { line-height: 15.36px; font-size: 9.6px; letter-spacing: 0.2em; margin-bottom: 9.6px; }
+  /* între 769 și 992 px nu intrau regulile de telefon ale meniului (≤ 768): aceleași valori ca pe telefon, măsurate pe 390 × 844 */
+  .nav-overlay-inner { padding-top: calc(60px * var(--menu-k, 1)); padding-bottom: calc(60px * var(--menu-k, 1)); justify-content: center; }
+  /* X-ul ca pe telefon (sus 6, dreapta 8, 44 px), mărit cu `scale` (nu `zoom`: sub zoom, `right` ar fi socotit greșit) */
+  .nav-overlay-inner > .overlay-close { position: absolute; top: calc(6px * var(--menu-k, 1)); right: calc(8px * var(--menu-k, 1)); scale: var(--menu-k, 1); transform-origin: top right; margin: 0; }
+  .overlay-header { padding-bottom: 12.8px; }
+  .overlay-nav { margin-top: 19px; padding-top: 0; padding-bottom: 0; gap: 23.632px; }
+  .overlay-nav .nav-separator:first-child { margin-bottom: 4px; }
+  .overlay-nav .nav-separator:last-child { margin-top: -15px; }
+  .overlay-nav .nav-link, .overlay-nav .nav-acc-toggle { min-height: 44px; }
+  .overlay-cta { margin-bottom: 0; padding-top: 32px; }
+  .overlay-cta .btn-submit-modern { min-height: 44px; gap: normal; }
+}
+
+/* 2026-12-04, cerut: în meniul hamburger doar linkul ACTIV (pagina pe care ești; la „Proiecte” și Rezidențiale/Comerciale) e verde. Nuanța = nisipul verzui
+   #d6d3a8 al hamburgerului și al hover-ului din meniu; verdele închis #76714f (logoul) se citește la ~3,4:1 pe fondul cafeniu, prea slab pentru text de 18 px subțire.
+   Doar culoarea; fără ramă, fără mărire. `body` în față ca să bată regulile de culoare de mai sus. */
+body .overlay-nav .nav-link[aria-current='page'],
+body .overlay-nav .nav-link.nav-sublink[aria-current='page'] { color: #d6d3a8; }
+
+/* ═══ TELEFON: bara Safari de sus cafenie CU navbarul de sticlă (2026-12-07, probă) ═══
+   Probat pe iPhone: Safari 26 ia culoarea barei de sus din navbarul însuși (navbar plin cafeniu ⇒ bară cafenie; orice fâșie separată ⇒ bej).
+   Vlad vrea însă navbarul de sticlă. Aici navbarul are `background-color` cafeniu în stil, dar `background-clip: text` îl pictează doar sub
+   literele lui, unde îl acoperă chiar literele: pe ecran rămâne sticla. Ține doar dacă Safari citește culoarea din stil, nu din pixeli. */
+@media (max-width: 992px) and (hover: none) and (pointer: coarse) {
+  .noma-header.nav-adaptive {
+    background-color: #1c1410;
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+}

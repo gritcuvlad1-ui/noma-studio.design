@@ -4,7 +4,7 @@ import { Head as Helmet } from 'vite-react-ssg';
 import { useLanguage, withLang } from '../i18n/LanguageContext';
 import type { Language } from '../i18n/types';
 import { canonicalUrl, hreflangLinks, organizationSchema, ORG_ID } from '../utils/seo';
-import { IconChevronDown } from '../components/PremiumIcons';
+import { PACKAGES, packagePrice, pricePrefix, priceAmount, sqm, type PackageData } from '../data/packages';
 import { Magnetic } from '../components/Magnetic';
 import SectionHeader from '../components/SectionHeader';
 import ResponsivePicture from '../components/ResponsivePicture';
@@ -63,24 +63,24 @@ function getSchemaData(language: Language, t: ReturnType<typeof useLanguage>['t'
         '@id': `${SITE_URL}/servicii/#packages`,
         name: t.services.itemListName,
         description: t.services.itemListDescription,
-        numberOfItems: 3,
-        itemListElement: [
-          {
-            '@type': 'ListItem',
-            position: 1,
-            item: {
-              '@type': 'Service',
-              name: t.services.serviceBasicName,
-              description: t.services.serviceBasicDescription,
+        numberOfItems: PACKAGES.length,
+        itemListElement: PACKAGES.map((p, i) => ({
+          '@type': 'ListItem',
+          position: i + 1,
+          item: {
+            '@type': 'Service',
+            name: `NOMA ${p.name}`,
+            description: p.features[language].join(', '),
+            provider: { '@id': ORG_ID },
+            ...(p.price !== null && {
               offers: {
                 '@type': 'Offer',
-                price: '17',
+                price: String(p.price),
                 priceCurrency: 'EUR',
-                /* prețul e pe m² ⇒ UnitPriceSpecification (`unitText` direct pe
-                   Offer nu există în schema.org: avertisment în validator) */
+                /* prețul e pe m² ⇒ UnitPriceSpecification; „de la” ⇒ minPrice */
                 priceSpecification: {
                   '@type': 'UnitPriceSpecification',
-                  price: '17',
+                  ...(p.from ? { minPrice: String(p.price) } : { price: String(p.price) }),
                   priceCurrency: 'EUR',
                   unitCode: 'MTK',
                   unitText: 'm²',
@@ -88,62 +88,9 @@ function getSchemaData(language: Language, t: ReturnType<typeof useLanguage>['t'
                 availability: 'https://schema.org/InStock',
                 url: `${SITE_URL}/contact`,
               },
-              provider: { '@id': ORG_ID },
-            },
+            }),
           },
-          {
-            '@type': 'ListItem',
-            position: 2,
-            item: {
-              '@type': 'Service',
-              name: t.services.serviceTechnicName,
-              description: t.services.serviceTechnicDescription,
-              offers: {
-                '@type': 'Offer',
-                price: '28',
-                priceCurrency: 'EUR',
-                /* prețul e pe m² ⇒ UnitPriceSpecification (`unitText` direct pe
-                   Offer nu există în schema.org: avertisment în validator) */
-                priceSpecification: {
-                  '@type': 'UnitPriceSpecification',
-                  price: '28',
-                  priceCurrency: 'EUR',
-                  unitCode: 'MTK',
-                  unitText: 'm²',
-                },
-                availability: 'https://schema.org/InStock',
-                url: `${SITE_URL}/contact`,
-              },
-              provider: { '@id': ORG_ID },
-            },
-          },
-          {
-            '@type': 'ListItem',
-            position: 3,
-            item: {
-              '@type': 'Service',
-              name: t.services.serviceSignatureName,
-              description: t.services.serviceSignatureDescription,
-              offers: {
-                '@type': 'Offer',
-                price: '37',
-                priceCurrency: 'EUR',
-                /* prețul e pe m² ⇒ UnitPriceSpecification (`unitText` direct pe
-                   Offer nu există în schema.org: avertisment în validator) */
-                priceSpecification: {
-                  '@type': 'UnitPriceSpecification',
-                  price: '37',
-                  priceCurrency: 'EUR',
-                  unitCode: 'MTK',
-                  unitText: 'm²',
-                },
-                availability: 'https://schema.org/InStock',
-                url: `${SITE_URL}/contact`,
-              },
-              provider: { '@id': ORG_ID },
-            },
-          },
-        ],
+        })),
       },
     ],
   };
@@ -163,6 +110,70 @@ const CheckIcon = () => (
   </svg>
 );
 
+// Carduri pline de TEXT → FĂRĂ blur (blur pe text licărește pe iOS). Doar opacity + slide-up.
+const cardVariants: Variants = {
+  initial: { opacity: 0, y: 40 },
+  animate: (settled: boolean) => ({
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: settled ? { duration: 0.6, ease: HOVER_EASE } : { duration: 1.2, ease: EASE },
+  }),
+  /* `transformOrigin: 50% 0` pe carduri (2026-10-25): mărit de sus, partea de sus stă pe loc */
+  hover: { scale: 1.02, y: -8, transition: { duration: 0.6, ease: HOVER_EASE } },
+};
+
+function PackageCard({ p, isMobile }: { p: PackageData; isMobile: boolean }) {
+  const { language, t } = useLanguage();
+  /* histerezis (useRevealActive), nu `whileInView`: cu prag unic cardul licărea la limita de declanșare (2026-09-14) */
+  const ref = useRef<HTMLElement>(null);
+  const active = useRevealActive(ref, 0.25);
+  const settled = useSettled(active);
+  const href = `${withLang('/contact', language)}?package=${p.id}`;
+  const price = packagePrice(p, language);
+  return (
+    <motion.article
+      ref={ref}
+      className="pricing-card"
+      itemScope
+      itemType="https://schema.org/Service"
+      variants={cardVariants}
+      initial="initial"
+      animate={active ? 'animate' : 'initial'}
+      custom={settled}
+      whileHover={!isMobile ? 'hover' : undefined}
+      whileFocus={!isMobile ? 'hover' : undefined}
+      style={{ willChange: 'transform, opacity', transformOrigin: '50% 0' }}
+    >
+      <div className="pricing-card-header-mobile">
+        <h3 className="pricing-title" itemProp="name">{p.name}</h3>
+        {/* Full n-are preț în antet (2026-11-25): renovarea cu prețul ei e în listă, după cuvântul „Renovare” */}
+        {p.price !== null && (
+          <div className="pricing-price" itemProp="offers" itemScope itemType="https://schema.org/Offer">
+            {pricePrefix(p, language) && <small className="pricing-from">{pricePrefix(p, language)} </small>}
+            <span itemProp="price" content={String(p.price)}>{priceAmount(p, language)}</span>/{sqm(language)}
+            <meta itemProp="priceCurrency" content="EUR" />
+            <meta itemProp="availability" content="https://schema.org/InStock" />
+          </div>
+        )}
+      </div>
+      <ul className="pricing-features" aria-label={t.services.packageIncludesAria.replace('{package}', p.name)}>
+        {p.features[language].map((f) => (
+          <li key={f} className="feature-item"><CheckIcon /><span>{f}</span></li>
+        ))}
+      </ul>
+      <div className="pricing-card-footer">
+        <Magnetic strength={0.22} className="pricing-cta-magnetic">
+          <a href={href} className="pricing-card__link">{t.services.requestOffer}</a>
+        </Magnetic>
+      </div>
+      <a href={href} className="pricing-cta-overlay" aria-label={`${t.services.requestOfferAria.replace('{package}', p.name)}${price ? `: ${price}` : ''}`}>
+        &nbsp;
+      </a>
+    </motion.article>
+  );
+}
+
 const Servicii = () => {
   const { language, t } = useLanguage();
   const canonical = canonicalUrl('/servicii', language);
@@ -172,7 +183,6 @@ const Servicii = () => {
   const [isMobile, setIsMobile] = useState(
     () => typeof window !== 'undefined' && window.innerWidth <= 768
   );
-  const [isPartnerVisitsExpanded, setIsPartnerVisitsExpanded] = useState(false);
 
   useEffect(() => {
     const checkMobile = () => setIsMobile(window.innerWidth <= 768);
@@ -180,23 +190,6 @@ const Servicii = () => {
     window.addEventListener('resize', checkMobile);
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
-
-  /* 2026-09-14 (cerut explicit — „tot situl la fel de fluid ca /curs"):
-     cele 3 carduri de preț + blocul de topice foloseau `whileInView` +
-     `viewport:{once:false, margin/amount unic}` — exact bug-ul documentat
-     pe /curs („licărire haotică la pragul de declanșare" dacă userul se
-     oprește cu scroll-ul exact acolo). Înlocuit cu histerezis
-     (useRevealActive, HomeReveal.tsx) — apare la prag, dispare doar la
-     ieșire completă din ecran, nicio poziție de scroll nu poate oscila. */
-  const pricingBasicRef = useRef<HTMLElement>(null);
-  const pricingBasicActive = useRevealActive(pricingBasicRef, 0.25);
-  const pricingTehnicRef = useRef<HTMLElement>(null);
-  const pricingTehnicActive = useRevealActive(pricingTehnicRef, 0.25);
-  const pricingSignatureRef = useRef<HTMLElement>(null);
-  const pricingSignatureActive = useRevealActive(pricingSignatureRef, 0.25);
-  const basicSettled = useSettled(pricingBasicActive);
-  const tehnicSettled = useSettled(pricingTehnicActive);
-  const signatureSettled = useSettled(pricingSignatureActive);
 
   /* 2026-09-14: Lenis (desktop) ține un plafon de scroll (`limit`) recitit
      printr-un ResizeObserver DEBOUNCED intern (~250ms) — orice conținut
@@ -217,47 +210,7 @@ const Servicii = () => {
     return () => ro.disconnect();
   }, []);
 
-  // Carduri pline de TEXT → FĂRĂ blur (blur pe text licărește pe iOS).
-  // Doar opacity + slide-up = la fel de elegant, dar perfect smooth.
-  const cardVariants: Variants = {
-    initial: { opacity: 0, y: 40 },
-    animate: (settled: boolean) => ({
-      opacity: 1,
-      y: 0,
-      scale: 1,
-      transition: settled
-        ? { duration: 0.6, ease: HOVER_EASE }
-        : { duration: 1.2, ease: [0.16, 1, 0.3, 1] },
-    }),
-    /* `transformOrigin: 50% 0` pe carduri (2026-10-25): cu originea în centru,
-       cât cardul mărit crește (sublista „vizite”), rândurile de deasupra
-       alunecau în sus ~1.4px ⇒ „vibrează”. Mărit de sus, partea de sus stă pe loc. */
-    hover: { scale: 1.02, y: -8, transition: { duration: 0.6, ease: HOVER_EASE } },
-  };
-
-  const featuredVariants: Variants = {
-    initial: { opacity: 0, y: 40 },
-    animate: (settled: boolean) => ({
-      opacity: 1,
-      y: 0,
-      scale: 1,
-      transition: settled
-        ? { duration: 0.6, ease: HOVER_EASE }
-        : { duration: 1.2, ease: [0.16, 1, 0.3, 1] },
-    }),
-    hover: { scale: 1.03, y: -10, transition: { duration: 0.6, ease: HOVER_EASE } },
-  };
-
   const schemaData = useMemo(() => getSchemaData(language, t), [language, t]);
-
-
-  // Imaginile au suprafață proprie → blur-ul e ok și dă profunzime.
-  const mediaItem: Variants = {
-    hidden: { opacity: 0, y: 30, filter: 'blur(8px)' },
-    show: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 1.2, ease: EASE } },
-  };
-
-
 
 
   return (
@@ -346,159 +299,7 @@ const Servicii = () => {
                 ori pe aceeași pagină. */}
             <div className="pricing-grid">
 
-              {/* BASIC */}
-              <motion.article
-                ref={pricingBasicRef}
-                className="pricing-card"
-                itemScope
-                itemType="https://schema.org/Service"
-                variants={cardVariants}
-                initial="initial"
-                animate={pricingBasicActive ? "animate" : "initial"}
-                custom={basicSettled}
-                whileHover={!isMobile ? "hover" : undefined}
-                whileFocus={!isMobile ? "hover" : undefined}
-                style={{ willChange: "transform, opacity", transformOrigin: "50% 0" }}
-              >
-                <div className="pricing-card-header-mobile">
-                  <h3 className="pricing-title" itemProp="name">{t.services.basicTitle}</h3>
-                  <div className="pricing-price" aria-label={t.services.priceAriaLabel.replace('{price}', '17')} itemProp="offers" itemScope itemType="https://schema.org/Offer">
-                    <span itemProp="price" content="17">17€</span>/m²
-                    <meta itemProp="priceCurrency" content="EUR" />
-                    <meta itemProp="availability" content="https://schema.org/InStock" />
-                  </div>
-                </div>
-                <ul className="pricing-features" aria-label={t.services.packageIncludesAria.replace('{package}', t.services.basicTitle)}>
-                  <li className="feature-item"><CheckIcon /><span>{t.services.features.siteVisit}</span></li>
-                  <li className="feature-item"><CheckIcon /><span>{t.services.features.surveyPlan}</span></li>
-                  <li className="feature-item"><CheckIcon /><span>{t.services.features.furniturePlan}</span></li>
-                  <li className="feature-item"><CheckIcon /><span>{t.services.features.partitionPlan}</span></li>
-                  <li className="feature-item"><CheckIcon /><span>{t.services.features.renders3d}</span></li>
-                </ul>
-                <div className="pricing-card-footer">
-                  <Magnetic strength={0.22} className="pricing-cta-magnetic">
-                    <a href={`${withLang('/contact', language)}?package=basic`} className="pricing-card__link">
-                      {t.services.requestOffer}
-                    </a>
-                  </Magnetic>
-                </div>
-                <a href={`${withLang('/contact', language)}?package=basic`} className="pricing-cta-overlay" aria-label={t.services.requestOfferAria.replace('{package}', t.services.basicTitle).replace('{price}', '17')}>
-                  &nbsp;
-                </a>
-              </motion.article>
-
-              {/* TEHNIC - Apare primul */}
-              <motion.article
-                ref={pricingTehnicRef}
-                className="pricing-card featured"
-                aria-label={t.services.recommendedAria}
-                itemScope
-                itemType="https://schema.org/Service"
-                variants={featuredVariants}
-                initial="initial"
-                animate={pricingTehnicActive ? "animate" : "initial"}
-                custom={tehnicSettled}
-                whileHover={!isMobile ? "hover" : undefined}
-                whileFocus={!isMobile ? "hover" : undefined}
-                style={{ willChange: "transform, opacity", transformOrigin: "50% 0" }}
-              >
-                <div className="pricing-card-header-mobile">
-                  <h3 className="pricing-title" itemProp="name">{t.services.technicTitle}</h3>
-                  <div className="pricing-price" aria-label={t.services.priceAriaLabel.replace('{price}', '28')} itemProp="offers" itemScope itemType="https://schema.org/Offer">
-                    <span itemProp="price" content="28">28€</span>/m²
-                    <meta itemProp="priceCurrency" content="EUR" />
-                    <meta itemProp="availability" content="https://schema.org/InStock" />
-                  </div>
-                </div>
-                <ul className="pricing-features" aria-label={t.services.packageIncludesAria.replace('{package}', t.services.technicTitle)}>
-                  <li className="feature-item"><CheckIcon /><span>{t.services.features.techAlbum}</span></li>
-                  <li className="feature-item"><CheckIcon /><span>{t.services.features.furnitureVariants}</span></li>
-                  <li className="feature-item"><CheckIcon /><span>{t.services.features.renders3dModifiable}</span></li>
-                  <li className="feature-item"><CheckIcon /><span>{t.services.features.postConsultancy}</span></li>
-                </ul>
-                <div className="pricing-card-footer">
-                  <Magnetic strength={0.22} className="pricing-cta-magnetic">
-                    <a href={`${withLang('/contact', language)}?package=tehnic`} className="pricing-card__link">
-                      {t.services.requestOffer}
-                    </a>
-                  </Magnetic>
-                </div>
-                <a href={`${withLang('/contact', language)}?package=tehnic`} className="pricing-cta-overlay" aria-label={t.services.requestOfferAria.replace('{package}', t.services.technicTitle).replace('{price}', '28')}>
-                  &nbsp;
-                </a>
-              </motion.article>
-
-              {/* SIGNATURE */}
-              <motion.article
-                ref={pricingSignatureRef}
-                className="pricing-card"
-                itemScope
-                itemType="https://schema.org/Service"
-                variants={cardVariants}
-                initial="initial"
-                animate={pricingSignatureActive ? "animate" : "initial"}
-                custom={signatureSettled}
-                whileHover={!isMobile ? "hover" : undefined}
-                whileFocus={!isMobile ? "hover" : undefined}
-                style={{ willChange: "transform, opacity", transformOrigin: "50% 0" }}
-              >
-                <div className="pricing-card-header-mobile">
-                  <h3 className="pricing-title" itemProp="name">{t.services.signatureTitle}</h3>
-                  <div className="pricing-price" aria-label={t.services.priceAriaLabel.replace('{price}', '37')} itemProp="offers" itemScope itemType="https://schema.org/Offer">
-                    <span itemProp="price" content="37">37€</span>/m²
-                    <meta itemProp="priceCurrency" content="EUR" />
-                    <meta itemProp="availability" content="https://schema.org/InStock" />
-                  </div>
-                </div>
-                <ul className="pricing-features" aria-label={t.services.packageIncludesAria.replace('{package}', t.services.signatureTitle)}>
-                  <li className="feature-item"><CheckIcon /><span>{t.services.features.interiorCompartments}</span></li>
-                  <li className="feature-item"><CheckIcon /><span>{t.services.features.siteSupervision}</span></li>
-                  <li className="feature-item"><CheckIcon /><span>{t.services.features.postConsultancy}</span></li>
-                  <li 
-                    className="feature-item partner-visits-toggle" 
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      setIsPartnerVisitsExpanded(!isPartnerVisitsExpanded);
-                    }}
-                    style={{ position: 'relative', zIndex: 12, cursor: 'pointer' }}
-                  >
-                    <CheckIcon />
-                    <span style={{ display: 'flex', alignItems: 'center', gap: '6px', width: '100%' }}>
-                      {t.services.features.partnerVisits}
-                      <IconChevronDown size={14} style={{ transition: 'transform 0.3s ease', transform: isPartnerVisitsExpanded ? 'rotate(180deg)' : 'rotate(0deg)', color: '#b8956a' }} />
-                    </span>
-                  </li>
-                  {/* Acordeon din CSS (grid 0fr → 1fr, Servicii.css .pv-collapse), mereu
-                      montat. Înainte: framer `height: 'auto'`, care își măsura ținta
-                      cu cardul MĂRIT la hover (scale 1.02) ⇒ la final totul tresărea
-                      ~3px; plus `gap`-ul listei apărea instant (10px). Măsurat cadru
-                      cu cadru 2026-10-25. */}
-                  <li className={`pv-collapse${isPartnerVisitsExpanded ? ' is-open' : ''}`} aria-hidden={!isPartnerVisitsExpanded}>
-                    <div className="pv-inner">
-                      <ul className="partner-visits-sublist" style={{ listStyle: 'none', padding: 0, margin: '4px 0 8px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                          <li className="feature-subitem"><span style={{ color: '#b8956a', marginRight: '6px' }}>•</span>{t.services.features.flooring}</li>
-                          <li className="feature-subitem"><span style={{ color: '#b8956a', marginRight: '6px' }}>•</span>{t.services.features.lighting}</li>
-                          <li className="feature-subitem"><span style={{ color: '#b8956a', marginRight: '6px' }}>•</span>{t.services.features.hardFurniture}</li>
-                          <li className="feature-subitem"><span style={{ color: '#b8956a', marginRight: '6px' }}>•</span>{t.services.features.softFurniture}</li>
-                          <li className="feature-subitem"><span style={{ color: '#b8956a', marginRight: '6px' }}>•</span>{t.services.features.sanitary}</li>
-                        </ul>
-                    </div>
-                  </li>
-                  {/* 2026-10-30: ca restul punctelor (cristal + text), fără ramă separată */}
-                  <li className="feature-item"><CheckIcon /><span>{t.services.signatureWarning}</span></li>
-                </ul>
-                <div className="pricing-card-footer">
-                  <Magnetic strength={0.22} className="pricing-cta-magnetic">
-                    <a href={`${withLang('/contact', language)}?package=signature`} className="pricing-card__link">
-                      {t.services.requestOffer}
-                    </a>
-                  </Magnetic>
-                </div>
-                <a href={`${withLang('/contact', language)}?package=signature`} className="pricing-cta-overlay" aria-label={t.services.requestOfferAria.replace('{package}', t.services.signatureTitle).replace('{price}', '37')}>
-                  &nbsp;
-                </a>
-              </motion.article>
+              {PACKAGES.map((p) => <PackageCard key={p.id} p={p} isMobile={isMobile} />)}
 
             </div>
           </div>

@@ -204,12 +204,24 @@ export const RevealLine = ({
    derulezi în SUS (elementele intră de SUS — „vin de unde vii tu"). */
 let homeScrollDir: 1 | -1 = 1;
 let homeLastScrollY = 0;
+/* viteza derulării (px/ms), pentru `onceOnTouch`: la derulare rapidă blocul apare direct limpede (vezi RevealCard) */
+let homeSpeed = 0;
+let homeSpeedY = 0;
+let homeSpeedT = 0;
+const FAST_SCROLL = 1.3; // același prag ca în useCardReveal.ts
+const isScrollingFast = () => homeSpeed > FAST_SCROLL && performance.now() - homeSpeedT < 150;
 
 export const useScrollDirectionTracker = () => {
   useEffect(() => {
     homeLastScrollY = window.scrollY;
     const onScroll = () => {
       const y = window.scrollY;
+      if (y !== homeSpeedY) { // mai multe carduri = mai mulți ascultători pe același eveniment; măsor o singură dată
+        const now = performance.now();
+        homeSpeed = Math.abs(y - homeSpeedY) / Math.max(1, now - homeSpeedT);
+        homeSpeedY = y;
+        homeSpeedT = now;
+      }
       if (Math.abs(y - homeLastScrollY) > 4) {
         homeScrollDir = y > homeLastScrollY ? 1 : -1;
         homeLastScrollY = y;
@@ -227,7 +239,10 @@ export const useScrollDirectionTracker = () => {
    - DISPARE (se resetează pt. următoarea intrare) DOAR când elementul
      a ieșit COMPLET din ecran (niciun pixel vizibil).
    Între cele două praguri nu se întâmplă nimic, deci nu poate oscila. */
-export const useRevealActive = (ref: RefObject<Element>, amount: number = 0.25) => {
+/* `latch` (2026-12-07, Vlad pe iPhone: pe homepage, la ultima secțiune „dispare și iar apare formularul”): odată apărut, blocul nu se mai
+   resetează. Pentru blocurile din straturile lipite (`position: sticky`, RiseLayer) pe telefon: acolo Safari mută stratul fără să refacă
+   layoutul, iar observatorul de vizibilitate poate raporta „ieșit din ecran” pentru un bloc care se vede, deci îl ascundea și îl reafișa. */
+export const useRevealActive = (ref: RefObject<Element>, amount: number = 0.25, latch = false) => {
   const pastThreshold = useInView(ref, { amount, margin: REVEAL_MARGIN });
   /* RESETAREA se face la o marjă MAI MARE decât PORNIREA (zonă moartă între
      14% și 32%): cu aceeași marjă, un titlu oprit chiar la muchia zonei de
@@ -238,8 +253,8 @@ export const useRevealActive = (ref: RefObject<Element>, amount: number = 0.25) 
 
   useEffect(() => {
     if (pastThreshold) setActive(true);
-    else if (!anyVisible) setActive(false);
-  }, [pastThreshold, anyVisible]);
+    else if (!anyVisible && !latch) setActive(false);
+  }, [pastThreshold, anyVisible, latch]);
 
   return active;
 };
@@ -252,6 +267,8 @@ const CARD_SHOW = {
   transitionEnd: { filter: 'none' },
 };
 const CARD_SHOW_NOFILTER = { opacity: 1, y: 0 };
+const CARD_INSTANT = { duration: 0 };
+const EARLY_MARGIN = '0px 0px 80% 0px' as const;
 
 interface RevealCardProps {
   children: ReactNode;
@@ -270,12 +287,27 @@ interface RevealCardProps {
   onEnter?: () => void;
   /** cât din element trebuie să fie vizibil ca să (re)pornească intrarea */
   amount?: number;
+  /** pe telefon apare o singură dată și rămâne (vezi `latch` la useRevealActive); pe calculator se reia ca înainte */
+  onceOnTouch?: boolean;
 }
 
-export const RevealCard = ({ children, className = '', style, y = 56, noFilter = false, onEnter, amount = 0.25 }: RevealCardProps) => {
+const TOUCH_QUERY = '(hover: none), (max-width: 992px)'; // aceeași condiție ca în RiseLayer.tsx și Home.css
+
+export const RevealCard = ({ children, className = '', style, y = 56, noFilter = false, onEnter, amount = 0.25, onceOnTouch = false }: RevealCardProps) => {
   useScrollDirectionTracker();
   const ref = useRef<HTMLDivElement>(null);
-  const active = useRevealActive(ref, amount);
+  const [touch, setTouch] = useState(false);
+  useEffect(() => { if (onceOnTouch) setTouch(window.matchMedia(TOUCH_QUERY).matches); }, [onceOnTouch]);
+  const seen = useRevealActive(ref, amount, touch);
+  /* 2026-12-07 (Vlad pe iPhone: ultima secțiune de pe homepage „buguită”; reprodus în WebKit): la derulare rapidă cardul formularului pornea
+     abia când un sfert din el era pe ecran și stătea 0,46 s sub abur de 10 px, deci omul vedea secțiunea goală, apoi formularul aburit.
+     Pe telefon, dacă derularea e rapidă când cardul se apropie (`early`, cu 80% de ecran înainte) sau când îi vine rândul, apare direct
+     limpede, fără tranziție. La derulare lentă efectul rămâne cum era. */
+  const early = useInView(ref, { amount: 'some', margin: EARLY_MARGIN });
+  const skip = useRef(false);
+  const fast = useMemo(() => touch && isScrollingFast(), [touch, seen, early]);
+  if (fast && (early || seen)) skip.current = true;
+  const active = seen || skip.current;
   /* `entered` = intrarea s-a terminat (filtrul e deja `none`). Expus ca
      data-fog, ca pe /curs (Fog): CSS-ul poate amâna elementele sensibile
      (ex. umbra butonului CTA) până după abur. */
@@ -298,7 +330,7 @@ export const RevealCard = ({ children, className = '', style, y = 56, noFilter =
       data-fog={active && entered ? 'on' : 'off'}
       initial={hidden}
       animate={active ? (noFilter ? CARD_SHOW_NOFILTER : CARD_SHOW) : hidden}
-      transition={CARD_TRANSITION}
+      transition={skip.current ? CARD_INSTANT : CARD_TRANSITION}
       onAnimationComplete={() => { if (active) { setEntered(true); onEnter?.(); } }}
     >
       {children}

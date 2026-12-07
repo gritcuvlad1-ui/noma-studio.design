@@ -1,0 +1,115 @@
+/* Pagina „Despre noi” (2026-12-04, cerut: „frumoasă și în stilul nostru, toate regulile de redactare de pe homepage, fiecare capitol într-un card aparte, cu rămcuțe ca pe homepage, păstrând ierarhia”).
+   Ierarhia culorilor (index.css, 2025-11-25): 1 titlul paginii #76714f (regula `.despre-page .post-title`) · 2 titlul cardului și etichetele #62603c · 3 accentul (cuvinte evidențiate, butoane) #4f5a22 · text #4a3a2b.
+   Rama = cea a cardurilor de pe homepage („Serviciile noastre”): alb 1 px în interior, verde-măsliniu 2 px în exterior, pe muchia EXTERIOARĂ, rază 16 px.
+   Textul = cel al homepage-ului: Jost 300, MAJUSCULE distanțate, centrat; cuvintele-cheie aceeași grosime, doar nuanță + italic; „…” (3 puncte) doar între paragrafe DIFERITE,
+   nu între introducerea enumerării și enumerare; etichetele enumerării cu săgeată subțire cu cârlig de o parte și de alta. */
+.despre-container { max-width: 880px; margin: 0 auto; }
+.despre-header { margin: 0 0 clamp(26px, 3.4vw, 42px); }
+.despre-header .post-title { margin: 0; text-align: center; }
+
+.despre-cards { display: flex; flex-direction: column; gap: clamp(20px, 2.4vw, 30px); }
+
+.despre-card {
+  box-sizing: border-box;
+  border-radius: 16px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.92), 0 0 0 2px rgba(98, 96, 60, 0.5);
+  padding: clamp(22px, 2.6vw, 34px) clamp(18px, 4.2vw, 56px);
+  text-align: center;
+  font-family: 'Jost', 'Inter', sans-serif;
+  font-weight: 300;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: clamp(12px, 1.05vw, 15px);
+  line-height: 1.75;
+  color: #4a3a2b;
+  --dg: clamp(9px, 0.9vw, 12px); /* același gol între elementele echivalente */
+}
+.despre-card p { margin: 0; }
+
+/* titlul cardului: ca titlurile cardurilor de pe /renovare (Nunito 500, majuscule, verdele titlurilor) */
+.despre-card-title {
+  margin: 0 0 var(--dg);
+  font-family: 'Nunito NOMA', 'Jost', 'Inter', sans-serif;
+  font-weight: 500;
+  font-size: clamp(18px, 1.6vw, 23px);
+  line-height: 1.3;
+  letter-spacing: 0.06em;
+  padding-left: 0.06em;
+  text-transform: uppercase;
+  color: #62603c;
+}
+
+/* cuvinte-cheie: aceeași grosime ca textul, nuanță + italic; fără îngroșare, fără subliniere */
+.despre-hl { font-weight: inherit; font-style: italic; color: #4f5a22; text-decoration: none; }
+
+/* 3 puncte între paragrafe diferite (ca la „Cine suntem noi?” și „Serviciile noastre”); nu și după introducerea enumerării */
+.despre-card p:not(:last-child):not(.despre-intro)::after {
+  content: '';
+  display: block;
+  width: 4px;
+  height: 4px;
+  margin: 9px auto 7px;
+  border-radius: 50%;
+  background: rgba(98, 96, 60, 0.75);
+  box-shadow: -12px 0 0 rgba(98, 96, 60, 0.75), 12px 0 0 rgba(98, 96, 60, 0.75);
+}
+
+/* enumerarea: etichetă pe rând propriu (mai groasă, verdele titlurilor, săgeată subțire cu cârlig de ambele părți), descrierea dedesubt; același gol între elemente */
+.despre-intro { margin-bottom: var(--dg); }
+.despre-list { list-style: none; margin: 0; padding: 0; }
+.despre-list li + li { margin-top: var(--dg); }
+.despre-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: #62603c;
+}
+.despre-label::before,
+.despre-label::after {
+  content: '';
+  flex: none;
+  width: 44px;
+  height: 12px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='12' viewBox='0 0 44 12' fill='none' stroke='%2362603c' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6H42'/%3E%3Cpath d='M37 2.2 42 6 37 9.8'/%3E%3Cpath d='M9 6C6.5 6 4.6 4.6 4.6 3.2 4.6 1.9 5.8 1.2 6.8 1.7 7.8 2.2 7.6 3.6 6.6 3.8'/%3E%3C/svg%3E") center / contain no-repeat;
+  opacity: 0.85;
+}
+.despre-label::after { transform: scaleX(-1); }
+.despre-desc { display: block; }
+
+/* butoanele de la final: aceeași construcție ca butoanele de pachete (gradient olive, ramă în vârful gradientului), fără schimbare de culoare la hover */
+.despre-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  margin-top: clamp(24px, 3vw, 36px);
+}
+.despre-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0 28px;
+  border-radius: 9999px;
+  border: 0;
+  background: linear-gradient(#b4b28a 0%, #8c8a5f 48%, #747148 100%);
+  box-shadow: inset 0 -0.3px 0 1px #b4b28a, -1px 3px 20px 0 rgba(180, 178, 138, 0.25);
+  color: #fff;
+  font-family: 'Jost', 'Inter', sans-serif;
+  font-weight: 500;
+  font-size: 12.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  text-shadow: none;
+}
+
+@media (max-width: 560px) {
+  .despre-card { font-size: 12px; line-height: 1.75; padding: 20px 16px; }
+  .despre-label { gap: 8px; }
+  .despre-label::before, .despre-label::after { width: 28px; }
+  .despre-actions { flex-direction: column; align-items: stretch; }
+}

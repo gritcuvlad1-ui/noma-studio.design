@@ -18,7 +18,7 @@
      O DATĂ la încărcare; dacă ecranul crește apoi fără să se schimbe lățimea (fereastra mărită pe verticală, bara Safari strânsă, o bară de
      browser închisă), poza rămânea mai scundă. `lvh` = cel mai înalt ecran posibil: pe desktop se actualizează singur, pe iPhone e fix
      (nu sare când se strâng barele). `max` păstrează și valoarea veche dacă e mai mare. Browserele fără lvh rămân pe linia de sus. */
-  height: max(calc(var(--app-vh, 1vh) * 100), 100lvh);
+  /* 2026-11-22: fără `100lvh` (în aplicația Google/Telegram/Instagram se recalculează live cu bara și redimensiona pozele); --app-vh din App.tsx crește doar o dată, vezi acolo */
   min-height: 520px;
   background: #1c1410;
   border-radius: 0;
@@ -240,8 +240,9 @@
 
 .title {
   margin: 0;
-  /* 2026-11-19, cerut (varianta A): Jost 300 majuscule, aer de plan de arhitect, ca cuvântul vertical de la „Cine suntem noi?”; era Cormorant Garamond italic */
-  font-family: 'Jost', 'Inter', sans-serif;
+  /* 2026-11-19, cerut (varianta A): majuscule 300, aer de plan de arhitect, ca cuvântul vertical de la „Cine suntem noi?”; era Cormorant Garamond italic.
+     2026-11-23, cerut: fontul rotunjit (Nunito 300) în loc de Jost 300 */
+  font-family: 'Nunito NOMA', 'Jost', 'Inter', sans-serif;
   font-size: clamp(1.6rem, 3vw, 2.6rem);
   font-weight: 300;
   font-style: normal;

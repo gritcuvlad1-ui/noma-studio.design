@@ -36,9 +36,12 @@ Curs avansat de design interior, cu lecții live pe Zoom, organizat de NOMA Desi
 
 Prețuri în euro pe metru pătrat (€/m²). Detalii: https://noma.md/servicii
 
-- NOMA Basic, 17 €/m²: o vizită inițială pe șantier, plan releveu, un plan de amplasare a mobilierului, plan final de compartimentare, o variantă de randări 3D.
-- NOMA Tehnic, 28 €/m²: album tehnic, 2 variante de amplasare a mobilierului, randări 3D cu câte o modificare pe cameră, consultanță după proiect.
-- NOMA Signature, 37 €/m²: compartimentări interioare ale mobilierului, supraveghere pe șantier, consultanță după proiect, 5 vizite în magazine partenere (pardoseală, corpuri de iluminat, mobilier la comandă, tare și moale, obiecte sanitare).
+- Basic I, de la 10 €/m²: check-list completat de client de sine stătător, amplasare mobilier (o variantă), randări 3D (o rundă).
+- Basic II, 15 €/m²: check-list completat de client de sine stătător, amplasare mobilier (o variantă), album tehnic integral, randări 3D (o rundă).
+- Basic III, 25 €/m²: 2 convorbiri live, amplasare mobilier + o rundă de modificări, album tehnic integral, randări 3D + o rundă de modificări.
+- Intermediate, 30 €/m²: 2 convorbiri live, disponibilitate 7 din 7 în mesaje și apeluri, amplasare mobilier în 2 variante + o rundă de modificări, album tehnic integral, randări 3D + o rundă de modificări (3 per cameră), tur virtual 360°.
+- Advanced, 45 €/m²: convorbiri nelimitate, disponibilitate 7 din 7 în mesaje și apeluri, amplasare mobilier în 2 variante + brainstorming, album tehnic integral, randări 3D + 2 runde de modificări + brainstorming, tur virtual 360°.
+- Full: orice pachet dintre Basic II, Basic III, Intermediate și Advanced, la care se adaugă renovarea: de la 10 €/m² în plus față de prețul pachetului ales.
 - Design exterior: ofertă individuală, în funcție de proiect.
 
 ## Pagini
