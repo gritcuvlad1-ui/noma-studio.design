@@ -122,7 +122,6 @@
   -webkit-tap-highlight-color: transparent;
 }
 .rv-lb-text:focus-visible { outline: 1px solid #faf3e4; outline-offset: 4px; }
-.rv-lb-back { justify-self: start; }
 .rv-lb-sound { justify-self: end; display: grid; place-items: center; padding: 11px 0 11px 22px; }
 .rv-lb-sound svg { display: block; }
 .rv-lb-count {

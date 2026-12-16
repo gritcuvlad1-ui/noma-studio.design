@@ -222,10 +222,10 @@ export const ClipCard = ({ index, onOpen }: { index: number; onOpen: (i: number)
    STATICĂ, nu video: un blur pe video s-ar recalcula la fiecare cadru). Jos o bară discretă ca la /work: linie de progres de 1 px, „← Înapoi”
    în colțul stânga-jos, „01 / 02” cu săgeți la mijloc, iconița de difuzor (mute) în dreapta; texte mici, majuscule distanțate, fără rame.
    Click pe clip = pauză / pornire. Taste: Esc închide, ← → schimbă clipul, M sunetul, spațiu pauza. Telefon: tragi stânga/dreapta. */
-const LB_TEXT: Record<string, { close: string; back: string; mute: string; unmute: string; paused: string; prev: string; next: string }> = {
-  ro: { close: 'Închide clipul', back: 'Înapoi', mute: 'Oprește sunetul', unmute: 'Pornește sunetul', paused: 'Pauză', prev: 'Clipul anterior', next: 'Clipul următor' },
-  ru: { close: 'Закрыть видео', back: 'Назад', mute: 'Выключить звук', unmute: 'Включить звук', paused: 'Пауза', prev: 'Предыдущее видео', next: 'Следующее видео' },
-  en: { close: 'Close video', back: 'Back', mute: 'Mute', unmute: 'Unmute', paused: 'Paused', prev: 'Previous video', next: 'Next video' },
+const LB_TEXT: Record<string, { close: string; mute: string; unmute: string; paused: string; prev: string; next: string }> = {
+  ro: { close: 'Închide clipul', mute: 'Oprește sunetul', unmute: 'Pornește sunetul', paused: 'Pauză', prev: 'Clipul anterior', next: 'Clipul următor' },
+  ru: { close: 'Закрыть видео', mute: 'Выключить звук', unmute: 'Включить звук', paused: 'Пауза', prev: 'Предыдущее видео', next: 'Следующее видео' },
+  en: { close: 'Close video', mute: 'Mute', unmute: 'Unmute', paused: 'Paused', prev: 'Previous video', next: 'Next video' },
 };
 
 export const ClipLightbox = ({ index, onClose, onStep }: { index: number; onClose: () => void; onStep: (d: number) => void }) => {
@@ -303,7 +303,7 @@ export const ClipLightbox = ({ index, onClose, onStep }: { index: number; onClos
         onEnded={() => { if (CLIPS.length > 1) onStep(1); }}
       />
       {/* 2026-12-15, cerut de Mihaela: „la videouri să punem și semnul cruciuliță să putem închide, în colț dreapta sus; ieri nu găseam cum să
-          închid video”. „Înapoi” din stânga-jos rămâne; cruciulița e al doilea drum, acolo unde omul o caută. */}
+          închid video”. Din 2026-12-16 e singurul buton de închidere („Înapoi” din stânga-jos a fost scos). */}
       <button type="button" className="rv-lb-close" aria-label={L.close} onClick={close}>
         <IconClose size={20} strokeWidth={1.5} />
       </button>
@@ -311,9 +311,8 @@ export const ClipLightbox = ({ index, onClose, onStep }: { index: number; onClos
       <div className="rv-lb-bar">
         <div className="rv-lb-progress" aria-hidden="true"><span style={{ transform: `scaleX(${progress})` }} /></div>
         <div className="rv-lb-row">
-          <button type="button" className="rv-lb-text rv-lb-back" onClick={close}>
-            <span aria-hidden="true">←</span> {L.back}
-          </button>
+          {/* 2026-12-16, cerut de Vlad: „← Înapoi” scos; clipul se închide din cruciulița din dreapta-sus. Celula goală ține numărătoarea pe centru. */}
+          <span aria-hidden="true" />
           {CLIPS.length > 1 && (
             <div className="rv-lb-count">
               <button type="button" className="rv-lb-text" aria-label={L.prev} onClick={() => onStep(-1)}>‹</button>
