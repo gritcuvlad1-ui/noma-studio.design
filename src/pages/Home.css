@@ -1060,3 +1060,22 @@
   .inquiry-inner { row-gap: 28px; }
   .services-photos { margin-bottom: 0; }
 }
+
+/* 2026-12-09, cerut de Vlad (laptop): „fade-ul dintre secțiunile din homepage e prea răspândit, îl vreau mai finuț”. S-a schimbat DOAR întinderea
+   lui: 11% din ecran (85 px la 774, până la 130) → 6% (46 px la 774, până la 70). Culorile și curba sunt aceleași. Doar de la 769 px în sus;
+   telefonul are valoarea lui (44–72 px), neatinsă. Marginea de sus a secțiunilor urmează aceeași variabilă, deci vin cu ~40 px mai aproape. */
+@media (min-width: 769px) {
+  .home-rise,
+  .home-rise-next {
+    --home-fade-h: clamp(38px, calc(var(--app-vh, 1vh) * 6), 70px);
+  }
+}
+
+/* ═══ 2026-12-15, cerut de Mihaela și Vlad: derulare obișnuită pe homepage („scroll normal, nu cu pagini”), pe telefon și pe desktop ═══
+   Sliderul nu mai stă lipit, secțiunile nu mai stau pe loc și nu mai urcă una peste alta (RiseLayer scos din Home.tsx), iar spațiul de
+   derulare dinaintea fiecărei secțiuni a dispărut. Culorile, ceața dintre secțiuni și footerul cât un ecran au rămas. Ca să revină varianta
+   veche: se șterge blocul acesta și se readuc învelișurile din arhivă (~/tools/arhiva-noma/homepage-sectiuni-care-urca-2026-12-15). */
+.home-hero-scroll > #hps-container { position: relative; }
+.home-rise-next { --home-exit-run: 0px; }
+/* sub slider nu mai e gol: ceața verde stă peste baza pozei (cum se vedea când secțiunea urca peste ea), nu peste o fâșie cafenie */
+.home-rise { margin-top: 0; }

@@ -12,6 +12,10 @@ export type PackageData = {
   features: Record<Language, string[]>;
 };
 
+/** articolul de blog care explică fiecare pachet; `#id-ul pachetului` duce la secțiunea lui (butonul „Detalii” de pe /servicii).
+    Stă aici, nu în blogPosts.ts, ca pagina de prețuri să nu încarce tot textul articolelor. */
+export const PACKAGES_POST_SLUG = 'cat-costa-un-proiect-de-design-interior';
+
 /** Full: renovarea costă ÎN PLUS față de prețul pachetului ales, €/m² (clarificat de Vlad 2026-11-25) */
 export const RENOVATION_FROM = 10;
 
@@ -32,14 +36,8 @@ export const PACKAGES: PackageData[] = [
       en: ['Checklist completed on your own', 'Furniture layout: one option', 'Full technical album', '3D renders: one round'],
     },
   },
-  {
-    id: 'basic-3', name: 'Basic III', price: 25, from: true,
-    features: {
-      ro: ['2 convorbiri live', 'Amplasare mobilier + o rundă de modificări', 'Album tehnic integral', 'Randări 3D + o rundă de modificări'],
-      ru: ['2 живые консультации', 'Расстановка мебели + один раунд правок', 'Полный технический альбом', '3D-визуализации + один раунд правок'],
-      en: ['2 live conversations', 'Furniture layout + one round of changes', 'Full technical album', '3D renders + one round of changes'],
-    },
-  },
+  /* 2026-12-08, cerut de Vlad: pachetul Basic III (de la 25€/m²) a fost scos. Conținea: 2 convorbiri live, amplasare mobilier + o rundă de
+     modificări, album tehnic integral, randări 3D + o rundă de modificări. Scos și din FAQ, blog, descrierile SEO și llms.txt. */
   {
     id: 'intermediate', name: 'Intermediate', price: 30, from: true,
     features: {
@@ -59,9 +57,9 @@ export const PACKAGES: PackageData[] = [
   {
     id: 'full', name: 'Full', price: null,
     features: {
-      ro: [`Orice pachet dintre: Basic II, Basic III, Intermediate, Advanced + renovare (de la ${RENOVATION_FROM}€/m²)`], // 2026-12-03, cerut: o singură informație, deci un singur rând (un cristal)
-      ru: [`Любой пакет на выбор: Basic II, Basic III, Intermediate, Advanced + ремонт (от ${RENOVATION_FROM}€/м²)`],
-      en: [`Any of these packages: Basic II, Basic III, Intermediate, Advanced + renovation (from €${RENOVATION_FROM}/m²)`],
+      ro: [`Orice pachet dintre: Basic II, Intermediate, Advanced + renovare (de la ${RENOVATION_FROM}€/m²)`], // 2026-12-03, cerut: o singură informație, deci un singur rând (un cristal)
+      ru: [`Любой пакет на выбор: Basic II, Intermediate, Advanced + ремонт (от ${RENOVATION_FROM}€/м²)`],
+      en: [`Any of these packages: Basic II, Intermediate, Advanced + renovation (from €${RENOVATION_FROM}/m²)`],
     },
   },
 ];

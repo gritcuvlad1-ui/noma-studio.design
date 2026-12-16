@@ -1,4 +1,5 @@
 import { useEffect, useState, type RefObject } from 'react';
+import { coverLine } from './coverLine';
 
 /* 2026-11-11, cerut: „nu mereu se deschid frumos” + „la scroll rapid trebuie să se facă repede și efectul”.
    Cauzele: (1) pozele erau `lazy` și nedecodate când pornea animația de 2 s, deci tăietura se deschidea peste un gol și poza apărea brusc;
@@ -26,7 +27,8 @@ if (typeof window !== 'undefined') {
 }
 
 export function useCardReveal(ref: RefObject<HTMLElement>) {
-  const [state, setState] = useState({ on: false, fast: false });
+  /* `up` = data viitoare vine de sus (era acoperită de secțiunea următoare sau ieșise pe sus): pe telefon cardul coboară din abur, nu urcă */
+  const [state, setState] = useState({ on: false, fast: false, up: false });
   useEffect(() => {
     const box = ref.current;
     if (!box) return;
@@ -48,7 +50,8 @@ export function useCardReveal(ref: RefObject<HTMLElement>) {
         warm();
         gone = false;
         const fast = speed > 1.3;
-        const go = () => { if (!gone) setState((s) => (s.on ? s : { on: true, fast })); };
+        if (coverLine(box) <= box.getBoundingClientRect().top + box.offsetHeight * 0.25) { gone = true; return; } // încă acoperită: pornește din `onScroll`
+        const go = () => { if (!gone) setState((s) => (s.on ? s : { ...s, on: true, fast })); };
         // cel mult 700 ms de așteptare pentru poză; apoi pornește oricum
         Promise.race([decoded ?? Promise.resolve(), new Promise((r) => (timer = window.setTimeout(r, 700)))]).then(go);
       },
@@ -59,14 +62,39 @@ export function useCardReveal(ref: RefObject<HTMLElement>) {
         if (e.isIntersecting) return;
         gone = true;
         window.clearTimeout(timer);
-        setState((s) => (s.on ? { on: false, fast: false } : s));
+        const up = e.boundingClientRect.bottom < 0; // a ieșit pe sus ⇒ data viitoare vine de sus
+        setState((s) => (s.on || s.up !== up ? { on: false, fast: false, up } : s));
       },
-      { rootMargin: '30% 0px 30% 0px', threshold: 0 },
+      /* 2026-12-08: 30% → 6%. Poza din prima secțiune stă, cu pagina sus de tot, la 1,12–1,23 ecrane (măsurat pe telefon și pe laptop): cu 30%
+         nu ieșea niciodată din zonă, deci la întoarcerea sus efectul nu se relua. Pornirea e la 0,96 ecrane, deci zona moartă rămâne ~10% din ecran. */
+      { rootMargin: '6% 0px 6% 0px', threshold: 0 },
     );
+    /* 2026-12-08 (Vlad: „efectele apar doar de sus în jos, dar de jos în sus?”): poza dintr-o secțiune lipită, acoperită de următoarea, nu
+       iese niciodată din ecran pentru observator. Aici se resetează când e acoperită cu totul și repornește când se descoperă la urcare. */
+    let raf = 0;
+    const check = () => {
+      raf = 0;
+      const r = box.getBoundingClientRect();
+      const cover = coverLine(box);
+      if (cover === Infinity) return;
+      if (!gone && cover <= r.top) {
+        gone = true;
+        window.clearTimeout(timer);
+        setState({ on: false, fast: false, up: true });
+      } else if (gone && cover > r.top + r.height * 0.25 && r.top < window.innerHeight * 0.96 && r.bottom > 0) {
+        gone = false;
+        warm();
+        setState((s) => (s.on ? s : { ...s, on: true, fast: speed > 1.3 }));
+      }
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(check); };
+    window.addEventListener('scroll', onScroll, { passive: true });
     near.observe(box);
     enter.observe(box);
     leave.observe(box);
     return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (raf) cancelAnimationFrame(raf);
       near.disconnect();
       enter.disconnect();
       leave.disconnect();

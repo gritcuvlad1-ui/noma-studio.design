@@ -16,7 +16,9 @@
      poza începea sub o bandă bej. */
   --pd-nav: 64px;
   padding-top: 0;
-  padding-bottom: 120px;
+  /* 2026-12-09 (Vlad, laptop: „aici iar am spațiu mort”): era 120 px, peste cei 60 px ai galeriei ⇒ 180 px goi între ultima randare și footer.
+     Acum 4 px ⇒ 64 px în total, cât au și celelalte pagini (Despre, Blog, paginile legale). */
+  padding-bottom: 4px;
 }
 
 /* Premium Floating Back Button */
@@ -1446,3 +1448,29 @@
 }
 /* pe telefon subtitlul galeriei e ascuns: titlul își păstrează singur distanța până la poze */
 @media (max-width: 768px) { .pd-gallery-title { margin-bottom: 18px; } }
+
+/* ═══ 2026-12-07, TELEFON (Vlad: „textul din imagine n-ar trebui să fie verde, mai spre alb, cum avem în secțiunea principală din homepage cu pozele,
+   și să fie lizibil”) ═══
+   DOAR culoarea: crem `#f6eddc`, culoare plină, ca titlul din sliderul homepage pe telefon (HeroProjectSlider.module.css, `plain-light`).
+   Fără literele de sticlă (umplutura din poză ieșea verzui-gri). Locul și mărimea textului NU se schimbă: urcarea lui și mărirea literelor
+   au fost RESPINSE în aceeași zi („de ce ați ridicat textul, am cerut doar culoarea”).
+   Lizibil pe loc: textul stă în fade-ul bej al pozei, deci umbra e mai strânsă și mai densă decât pe homepage (un contur închis de 2 px + haloul de 8 px).
+   Titlul galeriei: spațiu egal deasupra (până la poza mare) și dedesubt (până la randări), ~28 px; era 19 / 15 („parcă sunt prea lipite”). */
+@media (max-width: 768px) {
+  .pd-hero-caption .pd-title,
+  .pd-hero-caption .pd-meta-details,
+  .pd-hero-caption[data-glass] .pd-title,
+  .pd-hero-caption[data-glass] .pd-meta-details span:not(.pd-meta-tag):not(.pd-meta-dot) {
+    color: #f6eddc;
+    background: none !important; /* și peste regula cu [data-glass-tone], mai specifică: altfel umplutura de sticlă rămâne ca bandă în spatele titlului */
+    -webkit-background-clip: border-box;
+    background-clip: border-box;
+    -webkit-text-fill-color: currentColor;
+  }
+  .pd-hero-caption .pd-title,
+  .pd-hero-caption .pd-meta-details,
+  .pd-hero-caption [data-glass-tone] { filter: none; }
+  .pd-hero-caption { filter: drop-shadow(0 0 2px rgba(28, 20, 16, 0.75)) drop-shadow(0 2px 8px rgba(0, 0, 0, 0.5)); }
+  .pd-gallery-section { padding-top: 33px; }
+  .pd-gallery-title { margin-bottom: 30px; }
+}

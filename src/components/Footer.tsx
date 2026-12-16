@@ -1,10 +1,25 @@
+import { useEffect, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { useLanguage, withLang } from '../i18n/LanguageContext';
 import './Footer.css';
 import FaIcon from './FaIcon';
 import { ANALYTICS_ENABLED, COOKIE_SETTINGS_EVENT } from '../lib/analytics';
 
+const BUILD_YEAR = new Date().getFullYear();
+
 const Footer = () => {
   const { t, language } = useLanguage();
+  /* 2026-12-07 (Vlad: „de ce atât de greu se accesează linkurile din footer?”): erau <a href> simple, deci fiecare apăsare reîncărca tot site-ul
+     (măsurat: 28 de fișiere, 431 KB, ecran alb, animațiile de intrare de la capăt), pe când meniul schimbă pagina pe loc. Acum sunt <Link>,
+     ca în meniu. Un link către pagina pe care ești deja nu mai are ce schimba, deci te duce sus, cum făcea reîncărcarea. */
+  const { pathname } = useLocation();
+  const samePageTop = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    const to = new URL(e.currentTarget.href).pathname.replace(/\/$/, '') || '/';
+    if (to === (pathname.replace(/\/$/, '') || '/')) window.scrollTo({ top: 0 });
+  };
+  // anul din „©”: pagina e generată la build, deci pornește cu anul build-ului și se corectează singur în browser (fără nepotrivire la hidratare)
+  const [year, setYear] = useState(BUILD_YEAR);
+  useEffect(() => { setYear(new Date().getFullYear()); }, []);
 
   return (
     <footer className="site-footer">
@@ -40,7 +55,7 @@ const Footer = () => {
               <div className="contact-icon">
                 <FaIcon name="location-dot" />
               </div>
-              {/* doar strada: orașul e deja în titlul și textul de deasupra ("Design Chisinau").
+              {/* doar strada: orașul e deja în titlul de deasupra ("Design Chișinău").
                   `t.overlay.location` (cu orașul) rămâne pt. meniul de pe telefon. */}
               <span className="contact-value">{t.contact.visitAddress.split('\n')[0]}</span>
             </a>
@@ -55,21 +70,19 @@ const Footer = () => {
           <section className="footer-section" aria-labelledby="footer-company-h">
             <h3 className="footer-heading" id="footer-company-h">{t.footer.company}</h3>
             <ul className="footer-links">
-              <li><a href={withLang('/', language)}>{t.footer.home}</a></li>
-              <li><a href={withLang('/servicii', language)}>{t.footer.services}</a></li>
-              <li><a href={withLang('/portofoliu', language)}>{t.footer.projects}</a></li>
-              <li><a href={withLang('/despre', language)}>{t.nav.about}</a></li>
-              <li><a href={withLang('/contact', language)}>{t.footer.contact}</a></li>
+              <li><Link to={withLang('/', language)} onClick={samePageTop}>{t.footer.home}</Link></li>
+              <li><Link to={withLang('/servicii', language)} onClick={samePageTop}>{t.footer.services}</Link></li>
+              <li><Link to={withLang('/portofoliu', language)} onClick={samePageTop}>{t.footer.projects}</Link></li>
+              <li><Link to={withLang('/despre', language)} onClick={samePageTop}>{t.nav.about}</Link></li>
+              <li><Link to={withLang('/contact', language)} onClick={samePageTop}>{t.footer.contact}</Link></li>
             </ul>
           </section>
 
           <section className="footer-section" aria-labelledby="footer-resources-h">
             <h3 className="footer-heading" id="footer-resources-h">{t.footer.resources}</h3>
             <ul className="footer-links">
-              <li><a href={withLang('/blog', language)}>{t.nav.blog}</a></li>
-              <li><a href={withLang('/intrebari-frecvente', language)}>{t.footer.faq}</a></li>
-              <li><a href={withLang('/portofoliu', language)}>{t.footer.fullDesign}</a></li>
-              <li><a href={withLang('/servicii', language)}>{t.footer.renders3d}</a></li>
+              <li><Link to={withLang('/blog', language)} onClick={samePageTop}>{t.nav.blog}</Link></li>
+              <li><Link to={withLang('/intrebari-frecvente', language)} onClick={samePageTop}>{t.footer.faq}</Link></li>
             </ul>
           </section>
 
@@ -77,9 +90,9 @@ const Footer = () => {
           <section className="footer-section footer-section--legal" aria-labelledby="footer-legal-h">
             <h3 className="footer-heading" id="footer-legal-h">{t.footer.legal}</h3>
             <ul className="footer-links">
-              <li><a href={withLang('/privacy', language)}>{t.footer.privacy}</a></li>
-              <li><a href={withLang('/cookies', language)}>{t.footer.cookiePolicy}</a></li>
-              <li><a href={withLang('/terms', language)}>{t.footer.terms}</a></li>
+              <li><Link to={withLang('/privacy', language)} onClick={samePageTop}>{t.footer.privacy}</Link></li>
+              <li><Link to={withLang('/cookies', language)} onClick={samePageTop}>{t.footer.cookiePolicy}</Link></li>
+              <li><Link to={withLang('/terms', language)} onClick={samePageTop}>{t.footer.terms}</Link></li>
               {ANALYTICS_ENABLED && (
                 <li>
                   <button type="button" className="footer-cookie-btn" onClick={() => window.dispatchEvent(new Event(COOKIE_SETTINGS_EVENT))}>
@@ -104,9 +117,9 @@ const Footer = () => {
           </a>
         </div>
 
-        {/* „© 2026 NOMA Design” la mijloc; linkurile legale au acum coloana lor, „Legal”, mai sus */}
+        {/* „© anul curent NOMA Design” la mijloc; linkurile legale au acum coloana lor, „Legal”, mai sus */}
         <div className="footer-bottom">
-          <p className="footer-copy">&copy; 2026 NOMA Design</p>
+          <p className="footer-copy">&copy; {year} NOMA Design</p>
         </div>
       </div>
     </footer>

@@ -2018,7 +2018,7 @@ textarea:-webkit-autofill {
   .contact-header-compact { margin-top: 14px !important; }
 }
 @media (max-width: 768px) {
-  .contact-header-compact { margin-top: -28px !important; } /* 2026-11-05: mai aproape de navbar, titlul la 68px */
+  .contact-header-compact { margin-top: -17px !important; } /* 2026-12-07 (Vlad, telefon: „titlurile îmi par prea lipite de navbar”): navbar → titlu 9 → 20 px, la fel pe toate paginile din meniu */ /* 2026-11-05: mai aproape de navbar, titlul la 68px */
 }
 
 /* 5 carduri în coloană, cu telefonul (2026-11-04): la fel ca pe homepage, mai compacte pe desktop,
@@ -2153,3 +2153,7 @@ textarea:-webkit-autofill {
 @media (min-width: 769px) { .contact-side .contact-info-card--phone-only { display: none; } }
 /* fără TikTok pe tabletă (769–992 px, 2 coloane): Instagram rămâne singur pe ultimul rând, pe toată lățimea */
 @media (min-width: 769px) and (max-width: 992px) { .contact-side .contact-side__list > .contact-info-card:nth-child(5) { grid-column: 1 / -1; } }
+
+/* 2026-12-09, cerut („butonul de «Trimite mesajul» lung ca fieldurile de sus”): pe pagina Contact, la fel ca pe homepage, pe orice lățime.
+   `!important`: regula de telefon de mai sus fixează `width: auto !important` (cererea veche „compact”, înlocuită pe homepage din 12-07). */
+.contact-section-modern .form-actions-row .btn-submit-modern { width: 100% !important; max-width: none !important; justify-content: center; }

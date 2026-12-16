@@ -1,5 +1,6 @@
 .blog-page {
-  min-height: 100vh;
+  /* 2026-12-07 (Vlad: „la blog să nu avem spațiu mort”): fără `min-height: 100vh`. Cu un singur articol ținea 326 px goi (telefon) / 393 px (laptop)
+     între card și footer; pagina are acum înălțimea conținutului, iar footerul vine imediat după. */
   background: var(--noma-page-bg);
   /* vezi nota din BlogPost.css: Navbar-ul e fix (65px), deci nu ocupă loc
      în flux — cu `2rem` titlul paginii intra sub bară */
@@ -126,5 +127,5 @@
   .blog-page { padding-top: 114px !important; }
 }
 @media (max-width: 768px) {
-  .blog-page { padding-top: 68px !important; } /* 2026-11-05: mai aproape de navbar */
+  .blog-page { padding-top: 80px !important; } /* 2026-12-07 (Vlad, telefon: „titlurile îmi par prea lipite de navbar”): navbar → titlu 9 → 20 px, la fel pe toate paginile din meniu */ /* 2026-11-05: mai aproape de navbar */
 }

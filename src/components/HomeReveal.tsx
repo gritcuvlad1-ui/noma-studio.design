@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { m as motion, useInView } from 'framer-motion';
+import { coverLine } from '../utils/coverLine';
 
 /* ═══════════════════════════════════════════════════════════════
    SISTEMUL DE REVEAL AL HOMEPAGE-ULUI — un singur mecanism, folosit
@@ -52,7 +53,9 @@ export const REVEAL_EASE = [0.16, 1, 0.3, 1] as const;
       titlurile în 0.9s. Aceeași curbă (expo-out), durate la nivelul /curs.
    Aspectul (abur, y, ordine) rămâne neschimbat. */
 const REVEAL_MARGIN = '0px 0px 14% 0px' as const;
-const RESET_MARGIN = '0px 0px 32% 0px' as const;
+/* 2026-12-08: 32% → 20%. Prima secțiune de pe homepage stă, cu pagina sus de tot, la 1,23–1,30 ecrane: cu 32% nu se reseta niciodată,
+   deci la întoarcerea sus aburul nu se mai relua (Vlad: „ori de câte ori trec”). Zona moartă rămâne: pornire la 14% + un sfert din bloc. */
+const RESET_MARGIN = '0px 0px 20% 0px' as const;
 /* /curs: carduri 0.56s, titluri 0.72s ⇒ aici −18%: 0.46s și 0.6s */
 const T_PIECE = 0.6;
 const T_CARD = 0.46;
@@ -175,6 +178,24 @@ export const RevealLine = ({
   </div>
 );
 
+/* Titlu sau cuvânt-titlu care apare cu ABUR PE LOC și se reia la fiecare trecere (2026-12-08, cerut: „efectele pe homepage exact ca la
+   pagina contact, ori de câte ori trec; trebuie să respectăm ierarhia”). Ierarhia: titlu = abur pe loc, bloc mare = RevealCard.
+   Aceleași valori ca RevealLine (opacitate 0.35 → 1, blur 6 px, 0.6 s, curbă uniformă), dar FĂRĂ cheia `y`: framer ar scrie un `transform`
+   inline peste cel din CSS (cuvintele verticale de pe homepage sunt întoarse cu `transform: rotate(180deg)`). */
+const FOG_ONLY_HIDDEN = { opacity: 0.35, filter: 'blur(6px)' };
+const FOG_ONLY_SHOW = { opacity: 1, filter: 'blur(0px)', transitionEnd: { filter: 'none' } };
+const FOG_ONLY_TRANSITION = { duration: T_TITLE, ease: [0.37, 0, 0.63, 1] as const };
+export const RevealFog = ({ children, className = '', ...rest }: { children: ReactNode; className?: string } & React.AriaAttributes) => {
+  const ref = useRef<HTMLDivElement>(null);
+  /* măsurat, nu observat: cuvintele-titlu stau în straturi lipite și trebuie să se reia și la urcare (vezi useMeasuredReveal) */
+  const { active } = useMeasuredReveal(ref, 0.25, true);
+  return (
+    <motion.div ref={ref} className={className} initial={FOG_ONLY_HIDDEN} animate={active ? FOG_ONLY_SHOW : FOG_ONLY_HIDDEN} transition={FOG_ONLY_TRANSITION} {...rest}>
+      {children}
+    </motion.div>
+  );
+};
+
 /* ═══════════════════════════════════════════════════════════════
    RevealCard — bloc MARE (card întreg, panou), care se REPETĂ la
    fiecare trecere prin secțiune (once:false) și intră direcțional
@@ -260,6 +281,67 @@ export const useRevealActive = (ref: RefObject<Element>, amount: number = 0.25, 
 };
 
 
+/* ═══ Pe TELEFON: vizibilitatea se MĂSOARĂ, nu se ia de la observator (2026-12-07 seara, Vlad: „pe homepage efectele cu abur, și ori de câte
+   ori ajung acolo iar să apară cu efect”) ═══
+   De dimineață, pe telefon cardurile apăreau o singură dată (`latch`) și, la derulare rapidă, direct limpezi: așa am oprit „formularul dispare
+   și iar apare”, dar a dispărut și reluarea. Cauza de atunci era observatorul de vizibilitate, care în straturile lipite (`position: sticky`,
+   RiseLayer) poate raporta „ieșit din ecran” pentru un card care se vede. Aici poziția cardului se citește direct (`getBoundingClientRect`,
+   o dată pe cadru): un card aflat pe ecran nu poate fi declarat ieșit, deci nu mai are cum să dispară, iar aburul se reia de fiecare dată
+   când cardul chiar a părăsit ecranul și revine.
+   La derulare rapidă aburul nu se mai sare: pornește mai devreme (cu o treime de ecran înainte), ca omul să nu prindă secțiunea goală. */
+/* 2026-12-08 (Vlad: „efectele apar doar de sus în jos, dar de jos în sus?”): blocul se resetează și când secțiunea următoare l-a ACOPERIT
+   (utils/coverLine.ts) și repornește când se descoperă la urcare. `from` spune de unde vine data viitoare: 1 = de jos (ai coborât spre el),
+   -1 = de sus (era acoperit sau ieșise pe sus, deci urci spre el). */
+const useMeasuredReveal = (ref: RefObject<Element>, amount: number, enabled: boolean) => {
+  const [state, setState] = useState<{ active: boolean; from: 1 | -1 }>({ active: false, from: 1 });
+  useEffect(() => {
+    if (!enabled) return;
+    const el = ref.current;
+    if (!el) return;
+    let raf = 0;
+    let cur = false;
+    let entered = false; // a fost văzut pe ecran de la ultima pornire
+    const check = () => {
+      raf = 0;
+      const r = el.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const h = r.height || 1;
+      const cover = coverLine(el);
+      if (!cur) {
+        /* „rapid” contează doar când omul coboară spre card: la urcare rapidă până sus de tot, un card aflat imediat sub ecran ar porni
+           din nou pe loc, nevăzut, și la următoarea coborâre ar fi deja apărut (prins în test, 2026-12-08) */
+        const fast = isScrollingFast() && homeScrollDir === 1;
+        /* pornire: ca la observator (un sfert din card în ecranul lărgit cu 14% jos); la derulare rapidă în jos, cu o treime de ecran mai
+           devreme (1,35), cât să nu prindă omul secțiunea goală, dar să apuce să vadă aburul. Niciodată cât e acoperit: un sfert din el
+           trebuie să fie deasupra liniei de acoperire. */
+        const line = fast ? vh * 1.35 : vh * 1.14 - amount * h;
+        if (r.top < line && r.bottom - (fast ? 0 : amount * h) > 0 && cover > r.top + amount * h) { cur = true; setState((p) => ({ active: true, from: p.from })); }
+      } else {
+        if (r.top < vh && r.bottom > 0) entered = true;
+        /* resetare doar când cardul nu se mai vede deloc: ieșit pe sus; acoperit cu totul de secțiunea următoare; sau dedesubt cu 16% (peste
+           pragul de pornire, ca să nu oscileze), dar numai după ce a fost văzut, altfel o pornire timpurie la derulare rapidă (1,35 ecrane)
+           s-ar anula singură; plasă la 1,9 ecrane */
+        const above = r.bottom < 0 || cover <= r.top;
+        if (above || (entered && r.top > vh * 1.16) || r.top > vh * 1.9) {
+          cur = false;
+          entered = false;
+          setState({ active: false, from: above ? -1 : 1 });
+        }
+      }
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(check); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    check();
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [ref, amount, enabled]);
+  return state;
+};
+
 const CARD_SHOW = {
   opacity: 1,
   y: 0,
@@ -267,8 +349,6 @@ const CARD_SHOW = {
   transitionEnd: { filter: 'none' },
 };
 const CARD_SHOW_NOFILTER = { opacity: 1, y: 0 };
-const CARD_INSTANT = { duration: 0 };
-const EARLY_MARGIN = '0px 0px 80% 0px' as const;
 
 interface RevealCardProps {
   children: ReactNode;
@@ -287,27 +367,19 @@ interface RevealCardProps {
   onEnter?: () => void;
   /** cât din element trebuie să fie vizibil ca să (re)pornească intrarea */
   amount?: number;
-  /** pe telefon apare o singură dată și rămâne (vezi `latch` la useRevealActive); pe calculator se reia ca înainte */
+  /** blocul stă într-un strat lipit (RiseLayer): vizibilitatea lui se măsoară direct (useMeasuredReveal), pe orice ecran, nu prin observator;
+   *  aburul se reia la fiecare trecere, în ambele sensuri. Numele vine din varianta din 2026-12-07, când pe telefon apărea o singură dată. */
   onceOnTouch?: boolean;
 }
-
-const TOUCH_QUERY = '(hover: none), (max-width: 992px)'; // aceeași condiție ca în RiseLayer.tsx și Home.css
 
 export const RevealCard = ({ children, className = '', style, y = 56, noFilter = false, onEnter, amount = 0.25, onceOnTouch = false }: RevealCardProps) => {
   useScrollDirectionTracker();
   const ref = useRef<HTMLDivElement>(null);
-  const [touch, setTouch] = useState(false);
-  useEffect(() => { if (onceOnTouch) setTouch(window.matchMedia(TOUCH_QUERY).matches); }, [onceOnTouch]);
-  const seen = useRevealActive(ref, amount, touch);
-  /* 2026-12-07 (Vlad pe iPhone: ultima secțiune de pe homepage „buguită”; reprodus în WebKit): la derulare rapidă cardul formularului pornea
-     abia când un sfert din el era pe ecran și stătea 0,46 s sub abur de 10 px, deci omul vedea secțiunea goală, apoi formularul aburit.
-     Pe telefon, dacă derularea e rapidă când cardul se apropie (`early`, cu 80% de ecran înainte) sau când îi vine rândul, apare direct
-     limpede, fără tranziție. La derulare lentă efectul rămâne cum era. */
-  const early = useInView(ref, { amount: 'some', margin: EARLY_MARGIN });
-  const skip = useRef(false);
-  const fast = useMemo(() => touch && isScrollingFast(), [touch, seen, early]);
-  if (fast && (early || seen)) skip.current = true;
-  const active = seen || skip.current;
+  /* blocurile din straturi lipite (`onceOnTouch`): vizibilitatea se măsoară, pe orice ecran, ca aburul să se reia și la urcare */
+  const observed = useRevealActive(ref, amount);
+  const measured = useMeasuredReveal(ref, amount, onceOnTouch);
+  const active = onceOnTouch ? measured.active : observed;
+  const from = onceOnTouch ? measured.from : homeScrollDir;
   /* `entered` = intrarea s-a terminat (filtrul e deja `none`). Expus ca
      data-fog, ca pe /curs (Fog): CSS-ul poate amâna elementele sensibile
      (ex. umbra butonului CTA) până după abur. */
@@ -319,8 +391,8 @@ export const RevealCard = ({ children, className = '', style, y = 56, noFilter =
      (declanșat chiar de schimbarea lui `active`) ia valoarea curentă —
      exact momentul în care avem nevoie de direcția „proaspătă". */
   const hidden = useMemo(
-    () => (noFilter ? { opacity: 0, y: y * homeScrollDir } : { opacity: 0, y: y * homeScrollDir, filter: 'blur(10px)' }),
-    [y, noFilter, homeScrollDir]
+    () => (noFilter ? { opacity: 0, y: y * from } : { opacity: 0, y: y * from, filter: 'blur(10px)' }),
+    [y, noFilter, from]
   );
   return (
     <motion.div
@@ -330,7 +402,7 @@ export const RevealCard = ({ children, className = '', style, y = 56, noFilter =
       data-fog={active && entered ? 'on' : 'off'}
       initial={hidden}
       animate={active ? (noFilter ? CARD_SHOW_NOFILTER : CARD_SHOW) : hidden}
-      transition={skip.current ? CARD_INSTANT : CARD_TRANSITION}
+      transition={CARD_TRANSITION}
       onAnimationComplete={() => { if (active) { setEntered(true); onEnter?.(); } }}
     >
       {children}

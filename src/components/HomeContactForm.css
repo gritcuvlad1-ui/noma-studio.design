@@ -1719,3 +1719,10 @@
 @media (max-width: 768px) {
   .mobile-only-contact-info .contact-card-home { padding-top: 18px; padding-bottom: 18px; }
 }
+
+/* 2026-12-09, cerut (laptop: „butonul de «Trimite mesajul» tot trebuie să fie lung ca fieldurile de sus”): aceeași regulă ca pe telefon
+   (2026-12-07), acum și de la 769 px în sus. Era 207 px sub câmpuri de 662 px. Rândul conține doar butonul. */
+@media (min-width: 769px) {
+  .home-contact-modern .btn-submit-magnetic { flex: 1 1 100%; width: 100%; }
+  .home-contact-modern .btn-submit-home { width: 100%; justify-content: center; }
+}

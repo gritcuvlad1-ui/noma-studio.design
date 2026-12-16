@@ -1,5 +1,5 @@
 import type { Language } from '../i18n/types';
-import { PACKAGES, packagePrice } from './packages';
+import { PACKAGES, packagePrice, PACKAGES_POST_SLUG } from './packages';
 
 /* ═══════════════════════════════════════════════════════════════
    ARTICOLE DE BLOG — conținut REAL, cu pagină proprie.
@@ -23,7 +23,7 @@ import { PACKAGES, packagePrice } from './packages';
 
 export type BlogBlock =
   | { type: 'p'; text: string }
-  | { type: 'h2'; text: string }
+  | { type: 'h2'; text: string; /** ancoră: butonul „Detalii” de pe /servicii duce direct la secțiunea pachetului */ id?: string }
   | { type: 'ul'; items: string[] }
   | { type: 'note'; text: string };
 
@@ -52,7 +52,7 @@ export type BlogPost = {
 const packageSection = (l: Language, id: string, intro: string, outro: string): BlogBlock[] => {
   const p = PACKAGES.find((x) => x.id === id)!;
   return [
-    { type: 'h2', text: `${p.name}: ${packagePrice(p, l)}` },
+    { type: 'h2', text: `${p.name}: ${packagePrice(p, l)}`, id: p.id },
     { type: 'p', text: intro },
     { type: 'ul', items: p.features[l] },
     { type: 'p', text: outro },
@@ -61,16 +61,16 @@ const packageSection = (l: Language, id: string, intro: string, outro: string): 
 
 export const BLOG_POSTS: BlogPost[] = [
   {
-    slug: 'cat-costa-un-proiect-de-design-interior',
+    slug: PACKAGES_POST_SLUG,
     date: '2026-08-25',
-    updated: '2026-11-25',
+    updated: '2026-12-08',
     dateLabel: { ro: '25 august 2026', ru: '25 августа 2026', en: '25 August 2026' },
     translations: {
       ro: {
         title: 'Cât costă un proiect de design interior la NOMA Design',
         seoTitle: 'Cât costă un proiect de design interior',
         excerpt:
-          'Cele șase pachete NOMA, de la 10€/m² la 45€/m², plus renovare: ce conține fiecare, prin ce diferă și cum alegi fără să plătești ce nu îți trebuie.',
+          'Cele cinci pachete NOMA, de la 10€/m² la 45€/m², plus renovare: ce conține fiecare, prin ce diferă și cum alegi fără să plătești ce nu îți trebuie.',
         readingTime: '5 min',
         body: [
           {
@@ -91,8 +91,7 @@ export const BLOG_POSTS: BlogPost[] = [
           },
           ...packageSection('ro', 'basic-1', 'Pachetul de intrare. Completezi singur un check-list cu ce îți dorești, iar noi lucrăm pe baza lui. Include:', 'Randările se fac într-o singură rundă. Basic I e potrivit dacă știi deja destul de clar ce vrei și ai nevoie de o imagine a spațiului, fără documentație de execuție.'),
           ...packageSection('ro', 'basic-2', 'Pornește tot de la check-listul completat de tine, dar adaugă albumul tehnic. Include:', 'Albumul tehnic e documentul după care lucrează echipa de execuție. Dacă urmează renovarea și ai deja ideile clare, diferența dintre Basic I și Basic II e tocmai el.'),
-          ...packageSection('ro', 'basic-3', 'De aici discutăm direct: în locul check-listului ai două convorbiri live. Include:', 'Apar și modificările: câte o rundă la amplasarea mobilierului și la randări. Poți spune „aici vreau altfel” după ce vezi propunerea.'),
-          ...packageSection('ro', 'intermediate', 'Pentru cine vrea să compare soluții și să ne poată scrie sau suna în orice zi. Include:', 'Două variante de amplasare înseamnă că vezi spațiul gândit în două feluri. Turul virtual 360° te lasă să privești camera din toate părțile, nu doar din unghiul unei randări.'),
+          ...packageSection('ro', 'intermediate', 'De aici discutăm direct: ai două convorbiri live și ne poți scrie sau suna în orice zi. Include:', 'Apar și modificările: câte o rundă la amplasarea mobilierului și la randări. Două variante de amplasare înseamnă că vezi spațiul gândit în două feluri. Turul virtual 360° te lasă să privești camera din toate părțile, nu doar din unghiul unei randări.'),
           ...packageSection('ro', 'advanced', 'Pachetul cu cea mai multă consultanță. Include:', 'Convorbirile nu mai sunt numărate, randările au două runde de modificări, iar soluțiile le căutăm împreună, în sesiuni de brainstorming.'),
           ...packageSection('ro', 'full', 'Proiectul și renovarea, împreună. Alegi un pachet de proiectare, iar la prețul lui se adaugă renovarea. Include:', 'Un exemplu: Intermediate costă 30€/m², iar cu renovarea ajungi la un preț de la 40€/m². Full se execută cu echipa noastră de meșteri. Cum decurge lucrarea găsești pe pagina [Renovare](/renovare).'),
           {
@@ -121,7 +120,7 @@ export const BLOG_POSTS: BlogPost[] = [
           },
           {
             type: 'p',
-            text: 'Întrebarea utilă e „cât din drum vreau să merg singur”. Basic I și Basic II pornesc de la check-listul tău. Basic III adaugă discuțiile live și o rundă de modificări. Intermediate aduce două variante și turul virtual, Advanced nu mai limitează convorbirile, iar Full preia și renovarea.',
+            text: 'Întrebarea utilă e „cât din drum vreau să merg singur”. Basic I și Basic II pornesc de la check-listul tău. Intermediate adaugă discuțiile live, două variante și turul virtual, Advanced nu mai limitează convorbirile, iar Full preia și renovarea.',
           },
           {
             type: 'p',
@@ -137,7 +136,7 @@ export const BLOG_POSTS: BlogPost[] = [
         title: 'Сколько стоит дизайн-проект интерьера в NOMA Design',
         seoTitle: 'Сколько стоит дизайн-проект интерьера в Кишинёве',
         excerpt:
-          'Шесть пакетов NOMA, от 10€/м² до 45€/м², плюс ремонт: что входит в каждый, чем они отличаются и как выбрать, не переплачивая за лишнее.',
+          'Пять пакетов NOMA, от 10€/м² до 45€/м², плюс ремонт: что входит в каждый, чем они отличаются и как выбрать, не переплачивая за лишнее.',
         readingTime: '5 мин',
         body: [
           {
@@ -155,8 +154,7 @@ export const BLOG_POSTS: BlogPost[] = [
           },
           ...packageSection('ru', 'basic-1', 'Начальный пакет. Вы сами заполняете чек-лист с пожеланиями, а мы работаем на его основе. В него входят:', 'Визуализации делаются в один раунд. Basic I подходит, если вы уже довольно чётко знаете, чего хотите, и вам нужно увидеть пространство, без рабочей документации.'),
           ...packageSection('ru', 'basic-2', 'Здесь тоже всё начинается с вашего чек-листа, но добавляется технический альбом. В него входят:', 'Технический альбом — документ, по которому работает бригада. Если впереди ремонт, а идеи уже ясны, именно он отличает Basic II от Basic I.'),
-          ...packageSection('ru', 'basic-3', 'Здесь мы общаемся напрямую: вместо чек-листа у вас две живые консультации. В него входят:', 'Появляются и правки: по одному раунду на расстановку мебели и на визуализации. Увидев предложение, вы можете сказать «здесь хочу иначе».'),
-          ...packageSection('ru', 'intermediate', 'Для тех, кто хочет сравнивать решения и иметь возможность писать или звонить нам в любой день. В него входят:', 'Два варианта расстановки показывают пространство, продуманное по-разному. Виртуальный тур 360° позволяет осмотреть комнату со всех сторон, а не только с ракурса визуализации.'),
+          ...packageSection('ru', 'intermediate', 'Здесь мы общаемся напрямую: у вас две живые консультации, а писать или звонить нам можно в любой день. В него входят:', 'Появляются и правки: по одному раунду на расстановку мебели и на визуализации. Два варианта расстановки показывают пространство, продуманное по-разному. Виртуальный тур 360° позволяет осмотреть комнату со всех сторон, а не только с ракурса визуализации.'),
           ...packageSection('ru', 'advanced', 'Пакет с самым большим объёмом консультаций. В него входят:', 'Число консультаций не ограничено, у визуализаций два раунда правок, а решения мы ищем вместе, на брейнштормингах.'),
           ...packageSection('ru', 'full', 'Проект и ремонт вместе. Вы выбираете пакет проектирования, и к его цене добавляется ремонт. В него входят:', 'Пример: Intermediate стоит 30€/м², а с ремонтом цена начинается от 40€/м². Full выполняет наша собственная бригада. Как проходит работа, описано на странице [Ремонт](/renovare).'),
           { type: 'h2', text: 'Дизайн экстерьера: почему цена не указана' },
@@ -176,7 +174,7 @@ export const BLOG_POSTS: BlogPost[] = [
           { type: 'h2', text: 'Как выбрать пакет' },
           {
             type: 'p',
-            text: 'Полезный вопрос: «какую часть пути я хочу пройти сам». Basic I и Basic II начинаются с вашего чек-листа. Basic III добавляет живые консультации и раунд правок. Intermediate даёт два варианта и виртуальный тур, в Advanced консультации не ограничены, а Full берёт на себя и ремонт.',
+            text: 'Полезный вопрос: «какую часть пути я хочу пройти сам». Basic I и Basic II начинаются с вашего чек-листа. Intermediate добавляет живые консультации, два варианта и виртуальный тур, в Advanced консультации не ограничены, а Full берёт на себя и ремонт.',
           },
           {
             type: 'p',
@@ -192,7 +190,7 @@ export const BLOG_POSTS: BlogPost[] = [
         title: 'How much does an interior design project cost at NOMA Design',
         seoTitle: 'Interior design project cost in Chisinau',
         excerpt:
-          'The six NOMA packages, from €10/m² to €45/m², plus renovation: what each one includes, how they differ and how to choose without paying for extras.',
+          'The five NOMA packages, from €10/m² to €45/m², plus renovation: what each one includes, how they differ and how to choose without paying for extras.',
         readingTime: '5 min',
         body: [
           {
@@ -210,8 +208,7 @@ export const BLOG_POSTS: BlogPost[] = [
           },
           ...packageSection('en', 'basic-1', 'The entry package. You fill in a checklist with what you want and we work from it. It includes:', 'The renders come in a single round. Basic I suits you if you already know fairly clearly what you want and need to see the space, without construction documents.'),
           ...packageSection('en', 'basic-2', 'It also starts from the checklist you complete, but adds the technical album. It includes:', 'The technical album is the document the builders work from. If renovation comes next and your ideas are already clear, it is exactly what sets Basic II apart from Basic I.'),
-          ...packageSection('en', 'basic-3', 'From here on we talk directly: two live conversations replace the checklist. It includes:', 'Changes are included too: one round for the furniture layout and one for the renders. After seeing the proposal you can say “I want this differently”.'),
-          ...packageSection('en', 'intermediate', 'For those who want to compare options and be able to write or call us any day of the week. It includes:', 'Two layouts let you see the space thought through in two ways. The 360° virtual tour lets you look around the whole room, not only from the angle of one render.'),
+          ...packageSection('en', 'intermediate', 'From here on we talk directly: you get two live conversations and can write or call us any day of the week. It includes:', 'Changes are included too: one round for the furniture layout and one for the renders. Two layouts let you see the space thought through in two ways. The 360° virtual tour lets you look around the whole room, not only from the angle of one render.'),
           ...packageSection('en', 'advanced', 'The package with the most consultation. It includes:', 'Conversations are unlimited, the renders have two rounds of changes, and we look for solutions together in brainstorming sessions.'),
           ...packageSection('en', 'full', 'Design and renovation together. You choose a design package and renovation is added to its price. It includes:', 'An example: Intermediate costs €30/m², and with renovation the price starts from €40/m². Full is carried out by our own team of craftsmen. The [Renovation](/renovare) page explains how the work goes.'),
           { type: 'h2', text: 'Exterior design: why there is no listed price' },
@@ -231,7 +228,7 @@ export const BLOG_POSTS: BlogPost[] = [
           { type: 'h2', text: 'How to choose between them' },
           {
             type: 'p',
-            text: 'The useful question is “how much of the way do I want to go on my own”. Basic I and Basic II start from your checklist. Basic III adds live conversations and a round of changes. Intermediate brings two layouts and the virtual tour, Advanced puts no limit on conversations, and Full also takes care of the renovation.',
+            text: 'The useful question is “how much of the way do I want to go on my own”. Basic I and Basic II start from your checklist. Intermediate adds live conversations, two layouts and the virtual tour, Advanced puts no limit on conversations, and Full also takes care of the renovation.',
           },
           {
             type: 'p',

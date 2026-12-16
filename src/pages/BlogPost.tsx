@@ -1,4 +1,5 @@
-import { Link, useParams } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { Head as Helmet } from 'vite-react-ssg';
 import { useLanguage, withLang } from '../i18n/LanguageContext';
 import { postBySlug, type BlogBlock } from '../data/blogPosts';
@@ -31,7 +32,7 @@ function inline(text: string, language: Language) {
 function renderBlock(block: BlogBlock, i: number, language: Language) {
   switch (block.type) {
     case 'h2':
-      return <h2 key={i}>{block.text}</h2>;
+      return <h2 key={i} id={block.id}>{block.text}</h2>;
     case 'ul':
       return (
         <ul key={i}>
@@ -64,6 +65,17 @@ const NEXT_STEP: Record<'design', Partial<Record<Language, { title: string; text
 
 const BlogPost = () => {
   const { slug } = useParams<{ slug: string }>();
+  /* ancoră (ex. butonul „Detalii” de pe /servicii → #basic-1): la schimbarea paginii site-ul readuce derularea sus de câteva ori, eșalonat
+     (ScrollToTop în App.tsx), deci secțiunea se caută după ce s-au terminat acele resetări */
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (!hash) return;
+    const t = window.setTimeout(() => {
+      const el = document.getElementById(decodeURIComponent(hash.slice(1)));
+      if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 96 });
+    }, 450);
+    return () => window.clearTimeout(t);
+  }, [hash, slug]);
   const { t, language } = useLanguage();
 
   const post = postBySlug(slug);

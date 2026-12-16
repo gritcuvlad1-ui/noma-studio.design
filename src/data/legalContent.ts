@@ -150,6 +150,21 @@ const COOKIES_BODY_RO: LegalBlock[] = [
   { type: 'p', text: 'Aceste cookie-uri sunt necesare pentru funcționarea tehnică a site-ului și pentru furnizarea serviciilor solicitate de utilizator. Ele pot asigura:' },
   { type: 'ul', items: ['funcționarea și securitatea site-ului;', 'memorarea preferințelor privind utilizarea cookie-urilor;', 'păstrarea limbii selectate;', 'funcționarea formularelor și a altor elemente tehnice.'] },
   { type: 'p', text: 'Cookie-urile strict necesare nu necesită consimțământul utilizatorului, în măsura în care sunt utilizate exclusiv pentru scopurile tehnice necesare.' },
+  /* 2026-12-08: inventar MĂSURAT pe noma.md într-un browser curat (înainte de alegere: zero cookie-uri și zero stocare; după „Accept”: _ga și
+     _ga_LS3F3W1WJY, 400 de zile în Chrome; pe /curs: AWSALBCORS de la kuula.co, 7 zile). Frazele de introducere și tabelele adăugate NU sunt
+     din textul avocatului: de confirmat cu el. La orice serviciu nou se remăsoară (skill /juridic). */
+  { type: 'p', text: 'La data ultimei actualizări, site-ul nu plasează cookie-uri strict necesare. Pentru aceleași scopuri tehnice folosește stocarea locală a browserului, o tehnologie similară cookie-urilor, în care sunt păstrate următoarele înregistrări:' },
+  {
+    type: 'table',
+    head: ['Denumire', 'Tip', 'Scop', 'Durată'],
+    rows: [
+      ['noma-analytics-consent', 'Stocare locală', 'Memorarea alegerii făcute în bannerul de cookie-uri (acceptat sau refuzat)', 'Până la ștergerea de către utilizator'],
+      ['noma-lang', 'Stocare locală', 'Păstrarea limbii selectate', 'Până la ștergerea de către utilizator'],
+      ['noma:leave', 'Stocare de sesiune', 'Reținerea paginii și a poziției din care utilizatorul a plecat, pentru întoarcerea în același loc', 'Până la închiderea filei'],
+      ['noma:origin', 'Stocare de sesiune', 'Reținerea paginii din care a fost deschis un proiect, pentru butonul de întoarcere', 'Până la închiderea filei'],
+      ['noma:list-return', 'Stocare de sesiune', 'Reținerea proiectului deschis din listă, pentru întoarcerea la același card', 'Până la închiderea filei'],
+    ],
+  },
   { type: 'h3', text: '3.2. Cookie-uri analitice și de performanță' },
   { type: 'p', text: 'Cu acordul utilizatorului, „NOMA DESIGN” S.R.L. utilizează Google Analytics pentru a analiza modul în care vizitatorii interacționează cu site-ul.' },
   { type: 'p', text: 'Acest instrument permite obținerea unor informații statistice privind:' },
@@ -166,7 +181,7 @@ const COOKIES_BODY_RO: LegalBlock[] = [
     head: ['Denumire', 'Scop', 'Durată indicată'],
     rows: [
       ['_ga', 'Distingerea utilizatorilor în scopuri statistice', 'Până la 2 ani'],
-      ['_ga_[ID]', 'Păstrarea informațiilor privind sesiunea și măsurarea interacțiunilor', 'Până la 2 ani'],
+      ['_ga_LS3F3W1WJY', 'Păstrarea informațiilor privind sesiunea și măsurarea interacțiunilor', 'Până la 2 ani'],
     ],
   },
   { type: 'p', text: 'Durata efectivă poate depinde de configurarea serviciului și de setările browserului utilizatorului.' },
@@ -175,6 +190,14 @@ const COOKIES_BODY_RO: LegalBlock[] = [
   { type: 'h2', text: '5. Cookie-uri și resurse furnizate de terți' },
   { type: 'p', text: 'Site-ul poate utiliza servicii furnizate de terți, necesare pentru funcționarea și îmbunătățirea acestuia. Printre acestea se pot regăsi:' },
   { type: 'ul', items: ['Vercel – furnizor de servicii de găzduire și infrastructură tehnică;', 'Google Analytics – instrument de analiză a traficului, activat numai după acordarea consimțământului;', 'Google Fonts – serviciu utilizat pentru încărcarea fonturilor site-ului.'] },
+  { type: 'p', text: 'Pagina noma.md/curs afișează un tur virtual furnizat de Kuula (kuula.co). La încărcarea turului, furnizorul plasează următorul cookie:' },
+  {
+    type: 'table',
+    head: ['Denumire', 'Furnizor', 'Scop', 'Durată indicată'],
+    rows: [
+      ['AWSALBCORS', 'kuula.co', 'Distribuirea cererilor între serverele furnizorului turului virtual', '7 zile'],
+    ],
+  },
   { type: 'p', text: 'Încărcarea unor resurse externe poate determina transmiterea anumitor informații tehnice, precum adresa IP, către furnizorii respectivi, chiar dacă acestea nu reprezintă cookie-uri. Prelucrarea datelor de către furnizorii terți este supusă și propriilor politici de confidențialitate și condiții de utilizare.' },
 
   { type: 'h2', text: '6. Cum vă exprimați sau retrageți consimțământul?' },
@@ -239,13 +262,16 @@ const PRIVACY_EN: LegalPageContent = {
   body: withNote('en', PRIVACY_BODY_EN),
 };
 
+/* inventarul de cookie-uri a fost completat pe 2026-12-08 (măsurat pe site-ul live); textul avocatului rămâne cel din 17 noiembrie */
+const COOKIES_ISO = '2026-12-08';
+
 const COOKIES_RO: LegalPageContent = {
   title: 'Politica privind cookie-urile',
   seoTitle: 'Politica privind cookie-urile | NOMA Design',
   seoDescription:
     'Ce cookie-uri folosește site-ul noma.md, în ce scop, cât timp rămân în browser și cum îți dai sau îți retragi acordul pentru cele analitice.',
-  updatedIso: LAW_ISO,
-  updatedLabel: '17 noiembrie 2026',
+  updatedIso: COOKIES_ISO,
+  updatedLabel: '8 decembrie 2026',
   updatedPrefix: 'Ultima actualizare',
   body: COOKIES_BODY_RO,
 };
@@ -255,8 +281,8 @@ const COOKIES_RU: LegalPageContent = {
   seoTitle: 'Политика использования cookie | NOMA Design',
   seoDescription:
     'Какие файлы cookie использует сайт noma.md, для чего, как долго они хранятся в браузере и как дать или отозвать согласие на аналитические cookie.',
-  updatedIso: LAW_ISO,
-  updatedLabel: '17 ноября 2026',
+  updatedIso: COOKIES_ISO,
+  updatedLabel: '8 декабря 2026',
   updatedPrefix: 'Последнее обновление',
   body: withNote('ru', COOKIES_BODY_RU),
 };
@@ -266,8 +292,8 @@ const COOKIES_EN: LegalPageContent = {
   seoTitle: 'Cookie policy | NOMA Design',
   seoDescription:
     'Which cookies the noma.md site uses, for what purpose, how long they stay in your browser and how you give or withdraw consent for analytics cookies.',
-  updatedIso: LAW_ISO,
-  updatedLabel: 'November 17, 2026',
+  updatedIso: COOKIES_ISO,
+  updatedLabel: 'December 8, 2026',
   updatedPrefix: 'Last updated',
   body: withNote('en', COOKIES_BODY_EN),
 };

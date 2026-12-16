@@ -288,8 +288,7 @@ const HeroProjectSlider = ({
       raf = 0;
       const h = el.offsetHeight;
       const y = window.scrollY;
-      const p = Math.min(Math.max((y - h * 0.2) / (h * 0.45), 0), 1);
-      el.style.setProperty('--hps-fade', String(+(1 - p * p * (3 - 2 * p)).toFixed(3)));
+      /* 2026-12-15: titlul și săgețile nu se mai sting la derulare (--hps-fade): sliderul nu mai stă lipit, pleacă odată cu pagina */
       /* secțiunea de sub slider are margine cât fade-ul (Home.css): acoperit abia când ajunge ea sus, nu la o înălțime de slider */
       const next = el.nextElementSibling;
       const covered = next ? next.getBoundingClientRect().top <= 0 : y >= h;

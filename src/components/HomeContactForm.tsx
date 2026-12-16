@@ -539,7 +539,7 @@ const HomeContactForm = () => {
                   .map((item, idx) => renderInfoCard(item, idx))}
               </RevealCard>
               {/* 2026-11-11, cerut (doar telefon): butoanele Instagram și TikTok, într-un rând, deasupra formularului. Aceleași clase ca cardurile de sus (aceeași ramă, aceeași înălțime). */}
-              <div className="contact-social-home">
+              <RevealCard className="contact-social-home" onceOnTouch>
                 {SOCIAL_LINKS.map(({ name, label, handle, href }) => (
                   <a key={name} className="contact-card-home" href={href} target="_blank" rel="noopener noreferrer" aria-label={label}>
                     <span className="contact-card__text-home">
@@ -551,7 +551,7 @@ const HomeContactForm = () => {
                     </span>
                   </a>
                 ))}
-              </div>
+              </RevealCard>
             </div>
           </div>
 

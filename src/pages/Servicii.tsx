@@ -1,10 +1,11 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { m as motion, Variants } from 'framer-motion';
 import { Head as Helmet } from 'vite-react-ssg';
+import { Link } from 'react-router-dom';
 import { useLanguage, withLang } from '../i18n/LanguageContext';
 import type { Language } from '../i18n/types';
 import { canonicalUrl, hreflangLinks, organizationSchema, ORG_ID } from '../utils/seo';
-import { PACKAGES, packagePrice, pricePrefix, priceAmount, sqm, type PackageData } from '../data/packages';
+import { PACKAGES, PACKAGES_POST_SLUG, packagePrice, pricePrefix, priceAmount, sqm, type PackageData } from '../data/packages';
 import { Magnetic } from '../components/Magnetic';
 import SectionHeader from '../components/SectionHeader';
 import ResponsivePicture from '../components/ResponsivePicture';
@@ -166,6 +167,15 @@ function PackageCard({ p, isMobile }: { p: PackageData; isMobile: boolean }) {
         <Magnetic strength={0.22} className="pricing-cta-magnetic">
           <a href={href} className="pricing-card__link">{t.services.requestOffer}</a>
         </Magnetic>
+        {/* 2026-12-08, cerut: lângă „Alege pachetul”, un buton „Detalii”, ca omul să vadă în ce constă fiecare punct al pachetului.
+            Duce la secțiunea pachetului din articolul care le explică (blogPosts.ts), singurul loc unde aceste explicații există. */}
+        <Link
+          to={`${withLang(`/blog/${PACKAGES_POST_SLUG}`, language)}#${p.id}`}
+          className="pricing-card__link pricing-card__link--ghost"
+          aria-label={t.services.packageDetailsAria.replace('{package}', p.name)}
+        >
+          {t.services.packageDetails}
+        </Link>
       </div>
       <a href={href} className="pricing-cta-overlay" aria-label={`${t.services.requestOfferAria.replace('{package}', p.name)}${price ? `: ${price}` : ''}`}>
         &nbsp;

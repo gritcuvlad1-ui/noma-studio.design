@@ -104,23 +104,6 @@
   .post-article--sand .post-body a:hover { color: #3d2b1f; }
 }
 
-/* FAQ (2026-11-17, cerut: „să stea în mijloc, de ce mereu în stânga”): titlul paginii, data, titlurile grupurilor și linkul final
-   stau pe centru; întrebările și răspunsurile sunt în carduri, deci nu au nevoie de aliniere. */
-.post-article--faq .post-header,
-.post-article--faq .post-body > h2,
-.post-article--faq .post-body > p {
-  text-align: center;
-}
-.post-article--faq .post-body > h2 {
-  margin-top: 2.8rem;
-  margin-bottom: 1.1rem;
-  font-size: clamp(1.2rem, 2.6vw, 1.6rem); /* titlurile grupurilor, mărite la cerere (2026-11-17); titlul paginii are max 2.6rem */
-  line-height: 1.2;
-}
-.post-article--faq .post-body > h2:first-child {
-  margin-top: 0;
-}
-
 .post-header {
   border-bottom: 1px solid rgba(98, 96, 60, 0.14);
   padding-bottom: 1.25rem;

@@ -12,7 +12,9 @@ import type React from 'react';
 /* `design` (2026-11-11): adaugă după „noma” cuvântul „design” în Playfair Display Italic real (familie separată în index.html), luminat,
    pe ACEEAȘI linie de bază (y=93) și cu literele mici ceva mai mici decât cele din logo, cerut de Vlad („design puțin mai mic, e prea mare”): x-height .514em × 38 ≈ 19.5, față de 23-25 la logo.
    Totul într-un singur SVG, deci aliniere exactă la orice mărime, și pe verticală (rotit odată cu logoul). */
-const NomaLogo = ({ className, vertical = false, design = false }: { className?: string; vertical?: boolean; design?: boolean }) => {
+/* `outline` (2026-12-08): grosimea ramei, în unități de desen (logoul are 27 pe înălțime). 0.3 = rama foarte fină de până acum; navbarul
+   cere 0.9, ca logoul NEGRU să se citească și peste poze închise. */
+const NomaLogo = ({ className, vertical = false, design = false, outline = 0.3 }: { className?: string; vertical?: boolean; design?: boolean; outline?: number }) => {
   const fid = `nl-ol-${useId().replace(/:/g, '')}`;
   return (
   <svg
@@ -40,7 +42,7 @@ const NomaLogo = ({ className, vertical = false, design = false }: { className?:
         </filter>
       )}
       <filter id={fid} x="-5%" y="-10%" width="110%" height="120%">
-        <feMorphology in="SourceAlpha" operator="dilate" radius="0.3" result="wide" />
+        <feMorphology in="SourceAlpha" operator="dilate" radius={outline} result="wide" />
         <feFlood className="nl-flood" result="ink" />
         <feComposite in="ink" in2="wide" operator="in" result="ring" />
         <feMerge>

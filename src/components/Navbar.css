@@ -2452,7 +2452,9 @@ button {
 }
 /* 2026-11-21, cerut: sublinkurile stau lipite de „Proiecte” (text → text ~12 px), ca să se vadă că îi aparțin; după ele revine distanța normală dintre linkurile mari */
 .nav-acc.is-open .nav-acc-panel { margin-top: -10px; }
-.nav-acc.is-open .nav-acc-panel-inner { padding-bottom: 9px; }
+/* 2026-12-07 (Vlad: sublinkurile „mai aproape de Renovare”, golul de sub ele „dă iluzia că e prea depărtat”): era 9px ⇒ 41 px până la „Renovare”,
+   cât între două linkuri mari; textul mic și stins al sublinkurilor făcea golul să pară mai mare. Acum 0 ⇒ 32 px. */
+.nav-acc.is-open .nav-acc-panel-inner { padding-bottom: 0; }
 .overlay-nav .nav-link.nav-sublink {
   font-size: clamp(0.95rem, 3vw, 1.1rem);
   color: var(--noma-overlay-text-soft);
@@ -2614,10 +2616,75 @@ body .overlay-nav .nav-link.nav-sublink[aria-current='page'] { color: #d6d3a8; }
    Probat pe iPhone: Safari 26 ia culoarea barei de sus din navbarul însuși (navbar plin cafeniu ⇒ bară cafenie; orice fâșie separată ⇒ bej).
    Vlad vrea însă navbarul de sticlă. Aici navbarul are `background-color` cafeniu în stil, dar `background-clip: text` îl pictează doar sub
    literele lui, unde îl acoperă chiar literele: pe ecran rămâne sticla. Ține doar dacă Safari citește culoarea din stil, nu din pixeli. */
+/* 2026-12-07 seara: doar pe iOS (`-webkit-touch-callout` există numai acolo). Pe Chrome de Android regula picta cafeniul pe ecran: o pată
+   lângă „n” din logo și un „RO” fantomă când bara e ascunsă (văzut în capturi Chromium cu profil de telefon); WebKit nu pictează nimic. */
+@supports (-webkit-touch-callout: none) {
 @media (max-width: 992px) and (hover: none) and (pointer: coarse) {
   .noma-header.nav-adaptive {
     background-color: #1c1410;
     -webkit-background-clip: text;
     background-clip: text;
   }
+}
+}
+
+/* 2026-12-07 (captura lui Vlad de pe iPhone: cu acordeonul „Proiecte” deschis, butonul „Contactează-ne” nu se vedea, doar strălucirea lui).
+   Banda de jos pentru bara Safari (`.bar-scrim--bottom`, index.css) are `z-index: 1` și pe iPhone ~100 px înălțime (100lvh − 100svh). E `fixed`
+   într-un strat cu `transform`, deci stă în conținutul derulabil al meniului, sub 100dvh. Cu acordeonul închis meniul se termină la 100dvh și banda
+   nu atinge nimic; deschis, meniul crește în jos și butonul intră SUB bandă. Conținutul meniului trece acum peste benzi, cum cere și BarScrims.tsx. */
+.nav-overlay-inner { z-index: 2; }
+
+/* 2026-12-07 (Vlad, telefon: „butonul cu limbile nu se apasă mereu, raza lui cred că e prea mică”). Măsurat la 375: zona care răspunde era 59 × 30 px
+   (butonul însuși); `::before`-ul lui e stratul vechi de sticlă (`pointer-events: none`, tăiat de `overflow: hidden`), nu zonă de atingere, iar bara
+   are `pointer-events: none`, deci un deget pus cu 2 px mai sus apăsa pagina. Acum butonul are 75 × 44 px, cât hamburgerul; marginile negative
+   îl țin pe același loc: „RO” și săgeata nu se mută, meniul de limbi se deschide din același punct. */
+@media (max-width: 768px) {
+  .nav-center-right .lang-toggle {
+    height: 44px;
+    min-height: 44px;
+    padding: 0 18px;
+    margin: -7px -8px;
+    z-index: 1; /* peste puntea invizibilă a `.lang-switcher` de sub buton, care îi lua ultimii 7 px */
+  }
+  /* bulina de apăsare umple butonul (`inset: 0`), deci crescuse odată cu el la 75 × 44 și atingea meniul de limbi (Vlad: „se suprapune,
+     faceți bulina un pic mai mică”). Rămâne la mărimea dinainte, 59 × 30: doar zona de atingere e mai mare. */
+  .nav-center-right .lang-toggle.nav-act .nav-act-abs { inset: 7px 8px; }
+}
+
+/* ═══ 2026-12-07 seara, TELEFON, PROBĂ (captura lui Vlad: fâșie bej în bara de sus Safari; „după refresh era bine”; și „navbarul licărește când apare”) ═══
+   Știm de azi că Safari 26 ia culoarea barei de sus din navbarul însuși și NU o reține: cât navbarul lipsește de la marginea de sus, bara revine la bej.
+   La derulare în jos navbarul era scos cu `transform` pe tot elementul (−100% − 40px), deci Safari își pierdea sursa și bara se recolora la fiecare
+   ascundere și apariție. Acum cutia navbarului rămâne pe loc (goală, fără linie și fără umbră, oricum nu primește atingeri) și urcă doar conținutul
+   și sticla. Pentru ochi mișcarea e aceeași: 0,6 s, aceeași curbă. De confirmat pe iPhone; dacă bara tot se face bej, se scoate tot blocul.
+   Doar pe iOS: pe Android nu există bara de colorat, acolo ascunderea rămâne cea veche. */
+@supports (-webkit-touch-callout: none) {
+@media (max-width: 992px) and (hover: none) and (pointer: coarse) {
+  .noma-header.nav-hidden {
+    transform: translate3d(0, 0, 0);
+    border-bottom-color: transparent;
+    box-shadow: none;
+  }
+  .noma-header > .noma-nav-shell,
+  .noma-header.nav-adaptive::after { transition: translate 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+  .noma-header > .nav-photo-veil { transition: opacity 0.5s, translate 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+  .noma-header.nav-hidden > .noma-nav-shell,
+  .noma-header.nav-hidden > .nav-photo-veil,
+  .noma-header.nav-hidden.nav-adaptive::after { translate: 0 -170px; }
+  .noma-header.nav-hidden:has(:focus-visible) > .noma-nav-shell,
+  .noma-header.nav-hidden:has(:focus-visible) > .nav-photo-veil,
+  .noma-header.nav-hidden.nav-adaptive:has(:focus-visible)::after { translate: none; }
+}
+}
+
+/* ═══ 2026-12-08, cerut de Vlad: „vreau logoul să-l avem mereu negru, și să fie lizibil, poate de adăugat contur cum avem noi un contur”;
+   apoi, cu captura logoului verde din navbar: „de ce tot e verde aici?” ═══
+   Logoul din navbar nu mai urmează tonul fundalului (crem pe poze, verde pe pagini deschise): e NEGRU peste tot. Lizibil pe poze închise prin
+   rama lui, aceeași construcție ca până acum (filtrul din NomaLogo.tsx), acum crem `#f6eddc` mereu și mai groasă (0.9 unități ≈ 1,3 px pe
+   laptop, 0,8 px pe telefon; era 0.3). `!important`: regulile de ton de mai sus au până la cinci clase și atribute.
+   Limba și hamburgerul rămân adaptive; logoul din meniul hamburger rămâne cum e. */
+/* În aceeași oră: „dar să fie mai spre gri, așa să fie nisipos”. Negrul pur a fost înlocuit cu cel mai închis gri-nisipos din proiect,
+   `#5a4d40` (gri-maro nisipos, deja folosit în proiect); `#3b3127`, încercat întâi, se citea tot ca negru. Nu e o nuanță nouă. */
+.noma-header .nav-brand .brand-logo {
+  color: #000 !important; /* 2026-12-08, la cererea lui Vlad: negru pur, ca să-i arate clientului varianta cerută de el; griul nisipos era #5a4d40 */
+  --logo-outline: #f6eddc !important;
 }

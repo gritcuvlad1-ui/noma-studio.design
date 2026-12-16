@@ -891,3 +891,14 @@ body .contact-section-modern .contact-content__inner {
 body .contact-section-modern .btn-submit-modern svg,
 body .contact-section-modern .btn-submit-modern:not(:disabled):not(.success):hover svg,
 body .contact-section-modern .btn-submit-modern:not(:disabled):not(.success):active svg { filter: none !important; }
+
+/* ═══ 2026-12-07, TELEFON (Vlad: „de redus spațiul de jos, ca titlul să fie în mijloc”) ═══
+   Titlul paginii stă la ~20 px sub navbar; spațiul de sub el, până la primul text sau card, era 22–37 px. Acum ~20 px și dedesubt, la fel pe paginile
+   din meniu. Renovare avea deja 19,7 px. Stă aici, într-un singur loc, nu în fiecare pagină; `!important` fiindcă blocurile de spațiere ale paginilor îl au. */
+@media (max-width: 768px) {
+  body .despre-page .despre-header { margin-bottom: 21.5px !important; }
+  body .portofoliu .portofoliu-hero .editorial-title { margin-bottom: 13px !important; } /* marginea titlului (16 px) o înghite pe a antetului: se reglează de aici */
+  body .servicii .servicii-hero .section-header-luxury { margin-bottom: 10px !important; }
+  body .blog-page .section-header-luxury .editorial-title { margin-bottom: 7px !important; } /* fără textul de sub titlu (scos 12-07): titlu → primul articol ~20 px */
+  body .contact-header-compact { margin-bottom: 6px !important; }
+}

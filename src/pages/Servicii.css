@@ -156,7 +156,7 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 24px;
-  align-items: stretch; /* 6 pachete pe 2 rânduri (2026-11-25): pe același rând, carduri egale și butoane pe o linie */
+  align-items: stretch; /* pachete pe 2 rânduri (6 din 2026-11-25, 5 din 2026-12-08): pe același rând, carduri egale și butoane pe o linie */
   max-width: 1440px;
   margin: 0 auto;
 }
@@ -956,7 +956,7 @@
   .servicii .servicii-hero { padding-top: 81px !important; } /* 2026-11-23, cerut: ~40 px VIZIBILI logo → titlu, ca pe /renovare (era 114 px = 73 px vizibili, cu titlul Jost; acum titlul e Nunito 48 px, vezi index.css) */
 }
 @media (max-width: 768px) {
-  .servicii .servicii-hero { padding-top: 68px !important; } /* 2026-11-05: mai aproape de navbar */
+  .servicii .servicii-hero { padding-top: 79px !important; } /* 2026-12-07 (Vlad, telefon: „titlurile îmi par prea lipite de navbar”): navbar → titlu 9 → 20 px, la fel pe toate paginile din meniu */ /* 2026-11-05: mai aproape de navbar */
 }
 
 /* ═══ 2026-11-19, cerut: pachetele „arhitecturale”, ca restul site-ului: Jost fin, MAJUSCULE distanțate ═══ */
@@ -988,4 +988,104 @@
 @media (max-width: 768px) {
   .pricing-title { font-size: 18px; }
   .pricing-price { font-size: 18px; }
+}
+
+/* ═══ 2026-12-08, cerut de Vlad: pachetul de 25 € scos (5 pachete) + „«de la» pus creativ, frumos, în diagonală, ca textul să se încadreze în
+   pachete; pe desktop se vede ciudat acum la unele pachete” ═══
+   Măsurat înainte, la 1440 px: cardurile aveau 386 / 436 / 482 px (coloanele `1fr` se lățeau după antet), iar între nume și preț rămâneau 12 px;
+   la 1100 px „Basic II” se rupea pe două rânduri. Cauza: „de la” stătea pe același rând cu prețul, la aceeași mărime (~75 px în plus).
+   Acum „de la” iese din rând: mic, înclinat, prins de colțul din stânga sus al prețului, ca o etichetă scrisă de mână. Nu mai ocupă lățime,
+   deci numele și prețul încap pe un rând în toate cardurile, iar coloanele sunt egale (`minmax(0, 1fr)`). Aceeași culoare și familie ca prețul. */
+/* A treia rundă, aceeași zi (Vlad: „un fel de abțibild premium, în stilul nostru: un scotch cu rupturi haotice, nu drept, și pe el să scrie
+   «de la»; aparte, în colțul din dreapta, în diagonală, de sus în jos”). Respinse înainte: eticheta mică deasupra cifrelor și cea mare,
+   estompată, în spatele lor.
+   O bucată de bandă lipită peste colțul din dreapta sus al cardului, înclinată 38° (coboară spre dreapta) și ieșită puțin în afara lui, ca un
+   scotch pus de mână. Capetele sunt rupte neregulat (`clip-path`, puncte inegale), marginile lungi au o ușoară ondulare. Culoarea: verdele
+   titlurilor spre verdele de accent (#62603c → #4f5a22), NU olive-ul butoanelor (cerut: alt element, alt verde); textul e cremul site-ului; umbra fină o desprinde de card. Banda stă pe `::before`, iar umbra
+   pe element: un `filter` pus pe același element cu `clip-path` ar fi tăiat odată cu el.
+   Se raportează la CARD (prețul nu mai e `position: relative`), deci stă în același loc indiferent de lungimea prețului. */
+.pricing-price { position: static; }
+.pricing-from {
+  position: absolute;
+  top: 10px;
+  right: -24px;
+  z-index: 3;
+  isolation: isolate;
+  box-sizing: border-box;
+  min-width: 92px;
+  padding: 6px 18px 6px 20px;
+  font-family: 'Jost', 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-indent: 0.22em; /* compensează spațiul de după ultima literă: textul stă pe centrul benzii */
+  text-transform: uppercase;
+  text-align: center;
+  line-height: 1.1;
+  white-space: nowrap;
+  color: #f6eddc;
+  opacity: 1;
+  transform: rotate(38deg);
+  transform-origin: center;
+  filter: drop-shadow(0 2px 3px rgba(61, 43, 31, 0.26));
+  pointer-events: none;
+}
+.pricing-from::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 28%, rgba(255, 255, 255, 0) 72%, rgba(40, 36, 18, 0.1) 100%),
+    linear-gradient(180deg, #62603c 0%, #4f5a22 100%); /* verdele titlurilor → verdele de accent al paginii (prețuri, evidențieri): alt verde decât butonul, cerut de Vlad („este deja alt element al secțiunii”) */
+  /* capete rupte: pași inegali, adâncimi inegale; laturile lungi ușor ondulate */
+  clip-path: polygon(
+    0% 14%, 3.2% 0%, 22% 3%, 46% 0%, 71% 4%, 96.5% 0%,
+    100% 11%, 96.8% 24%, 99.4% 37%, 95.6% 51%, 98.8% 63%, 96.2% 79%, 100% 100%,
+    78% 96%, 52% 100%, 27% 97%, 2.6% 100%,
+    0% 88%, 3.8% 73%, 0.6% 58%, 4.4% 44%, 1.2% 29%
+  );
+}
+/* telefon: bandă mai mică, mai aproape de colț; antetul lasă loc sub ea, ca prețul să nu intre sub bandă */
+@media (max-width: 768px) {
+  .pricing-from { top: 6px; right: -12px; min-width: 70px; padding: 5px 13px 5px 15px; font-size: 9.5px; letter-spacing: 0.18em; text-indent: 0.18em; }
+  .pricing-card-header-mobile:has(.pricing-from) { padding-right: 34px; }
+}
+
+/* 5 pachete pe 3 coloane: rândul al doilea (2 carduri) stă pe centru, nu lipit la stânga cu un loc gol */
+@media (min-width: 1025px) {
+  .pricing-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .pricing-card { grid-column: span 2; }
+  .pricing-card:nth-child(4):nth-last-child(2) { grid-column: 2 / span 2; }
+}
+
+/* ═══ 2026-12-08, cerut: butonul devine „Alege pachetul”, iar lângă el „Detalii” (unde omul vede în ce constă fiecare punct al pachetului) ═══
+   Două butoane pe un rând, cel principal primul. „Detalii” e butonul secundar: aceeași formă, aceeași mărime și același scris, dar fără
+   umplutură: doar inelul fin (aceeași construcție cu `inset`, fără `border`), în verdele titlurilor. Ca butonul principal, nu-și schimbă
+   culoarea la hover (cerut 2026-11-25). Stă peste stratul care face tot cardul apăsabil, altfel ar duce și el la contact. */
+.pricing-card-footer { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 12px; }
+body .pricing-card .pricing-card__link--ghost {
+  background: transparent;
+  color: #62603c;
+  box-shadow: inset 0 0 0 1px rgba(98, 96, 60, 0.55);
+  z-index: 20;
+}
+@media (hover: hover) and (pointer: fine) {
+  body .pricing-card:hover .pricing-card__link--ghost,
+  body .pricing-card .pricing-card__link--ghost:hover { box-shadow: inset 0 0 0 1px rgba(98, 96, 60, 0.55); }
+}
+@media (hover: none) {
+  body .pricing-card:active .pricing-card__link--ghost { box-shadow: inset 0 0 0 1px rgba(98, 96, 60, 0.55); }
+}
+.pricing-card__link--ghost:focus-visible { outline: 2px solid #62603c; outline-offset: 3px; }
+/* butonul principal: marginile negative ale zonei magnetice nu mai trag de vecin */
+.pricing-card-footer .pricing-cta-magnetic { margin: 0; padding: 0; }
+@media (max-width: 768px) {
+  .pricing-card-footer { gap: 10px; }
+  .pricing-card__link { padding-inline: 22px; }
+}
+/* laptop îngust (carduri de ~335 px): în rusă cele două butoane nu încăpeau pe un rând (179 + 154 px pe 283); margini și spațiere mai mici */
+@media (min-width: 1025px) and (max-width: 1280px) {
+  .pricing-card-footer { gap: 10px; }
+  .pricing-card__link { padding-inline: 17px; letter-spacing: 0.14em; }
 }

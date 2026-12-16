@@ -44,18 +44,32 @@
   .fall-box.fall-side.fall-right.is-in :is(img, video) { transform: rotate(360deg); }
   .fall-box.fall-side.is-fast :is(img, video) { transition-duration: 0.9s; }
 }
+/* Telefon (≤ 991 px), 2026-12-08 (Vlad: „efectele pe homepage exact ca la pagina contact, ori de câte ori trec; acum avem un efect ceva la
+   primul scroll, dar nu e ca la contact; trebuie să respectăm ierarhia”). Înainte: doar poza, o apariție scurtă (opacitate + 12 px, 0,55 s).
+   Acum CARDUL ÎNTREG, cu ramă cu tot, urcă din abur cu valorile lui RevealCard (HomeReveal.tsx): 56 px, blur 10 px, 0,46 s, poziția și opacitatea
+   pe curba semnătură, filtrul pe curba uniformă. Se reia la fiecare trecere (`.is-in` din useCardReveal). Starea finală: fără transform, fără filtru.
+   Pe calculator rămâne efectul „cade frumos” de mai sus. */
 @media (max-width: 991px) {
-  .fall-box :is(img, video) {
-    clip-path: none;
-    transform: translateY(12px);
-    filter: none;
-    transition: transform 0.55s ease-out, opacity 0.55s ease-out;
+  .fall-box {
+    opacity: 0;
+    transform: translateY(56px);
+    filter: blur(10px);
+    /* 0,9 s, nu 0,46 s ca la cardurile de text: o poză mare are nevoie de mai mult timp ca aburul să se vadă. Distanța, blurul și curbele sunt
+       cele ale lui RevealCard. */
+    /* `!important`: cardurile au deja `transition: box-shadow …` (NomaAboutSection.css, Home.css), mai specific, care ÎNLOCUIA lista de aici,
+       deci opacitatea, poziția și aburul săreau la final în 31 ms (măsurat în WebKit; Vlad: „apar ciudat, foarte rapid”). Rama intră în listă. */
+    transition:
+      opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+      filter 0.9s cubic-bezier(0.37, 0, 0.63, 1),
+      box-shadow 0.9s cubic-bezier(0.16, 1, 0.3, 1) !important;
   }
-  .fall-box img { opacity: 0; }
-  .fall-box.is-in :is(img, video) { transform: none; }
-  .fall-box.is-in img { opacity: 1; }
+  .fall-box.is-up { transform: translateY(-56px); } /* vine de sus: urci spre ea (era acoperită sau ieșise pe sus) */
+  .fall-box.is-in { opacity: 1; transform: none; filter: none; }
+  .fall-box :is(img, video) { clip-path: none; transform: none; filter: none; transition: opacity 0.5s ease; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .fall-box { opacity: 1; transform: none; filter: none; transition: none; }
   .fall-box :is(img, video) { clip-path: none; transform: none; filter: none; transition: none; }
   .fall-box img { opacity: 1; }
 }

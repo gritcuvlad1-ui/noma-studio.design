@@ -27,7 +27,7 @@ const PRICING_FAQ: Record<Language, FaqItem[]> = {
   ro: [
     {
       question: 'Cât costă un proiect de design interior la NOMA Design?',
-      answer: 'Prețurile pornesc de la 10€/m²: Basic I, de la 10€/m²; Basic II, de la 15€/m²; Basic III, de la 25€/m²; Intermediate, de la 30€/m²; Advanced, de la 45€/m². Pachetul Full adaugă renovarea la unul dintre pachetele Basic II, Basic III, Intermediate sau Advanced, de la 10€/m² în plus. Pentru design exterior, oferta se stabilește individual, în funcție de proiect.',
+      answer: 'Prețurile pornesc de la 10€/m²: Basic I, de la 10€/m²; Basic II, de la 15€/m²; Intermediate, de la 30€/m²; Advanced, de la 45€/m². Pachetul Full adaugă renovarea la unul dintre pachetele Basic II, Intermediate sau Advanced, de la 10€/m² în plus. Pentru design exterior, oferta se stabilește individual, în funcție de proiect.',
     },
     ...packageQuestions('ro', 'Ce include pachetul {n}?'),
     {
@@ -38,7 +38,7 @@ const PRICING_FAQ: Record<Language, FaqItem[]> = {
   ru: [
     {
       question: 'Сколько стоит проект дизайна интерьера в NOMA Design?',
-      answer: 'Цены начинаются от 10€/м²: Basic I, от 10€/м²; Basic II, от 15€/м²; Basic III, от 25€/м²; Intermediate, от 30€/м²; Advanced, от 45€/м². Пакет Full добавляет ремонт к одному из пакетов Basic II, Basic III, Intermediate или Advanced, от 10€/м² дополнительно. Для дизайна экстерьера стоимость определяется индивидуально, в зависимости от проекта.',
+      answer: 'Цены начинаются от 10€/м²: Basic I, от 10€/м²; Basic II, от 15€/м²; Intermediate, от 30€/м²; Advanced, от 45€/м². Пакет Full добавляет ремонт к одному из пакетов Basic II, Intermediate или Advanced, от 10€/м² дополнительно. Для дизайна экстерьера стоимость определяется индивидуально, в зависимости от проекта.',
     },
     ...packageQuestions('ru', 'Что входит в пакет {n}?'),
     {
@@ -49,7 +49,7 @@ const PRICING_FAQ: Record<Language, FaqItem[]> = {
   en: [
     {
       question: 'How much does an interior design project cost at NOMA Design?',
-      answer: 'Prices start from €10/m²: Basic I, from €10/m²; Basic II, from €15/m²; Basic III, from €25/m²; Intermediate, from €30/m²; Advanced, from €45/m². The Full package adds renovation to one of the Basic II, Basic III, Intermediate or Advanced packages, from €10/m² extra. For exterior design, the offer is set individually, based on the project.',
+      answer: 'Prices start from €10/m²: Basic I, from €10/m²; Basic II, from €15/m²; Intermediate, from €30/m²; Advanced, from €45/m². The Full package adds renovation to one of the Basic II, Intermediate or Advanced packages, from €10/m² extra. For exterior design, the offer is set individually, based on the project.',
     },
     ...packageQuestions('en', 'What does the {n} package include?'),
     {

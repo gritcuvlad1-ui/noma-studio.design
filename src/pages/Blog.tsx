@@ -77,7 +77,6 @@ const Blog = () => {
         <SectionHeader
           as="h1"
           title={t.blog.pageTitle}
-          subtitle={t.blog.intro}
           centered={true}
         />
 

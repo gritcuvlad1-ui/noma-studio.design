@@ -498,7 +498,7 @@ const Navbar: React.FC = () => {
                 onMouseEnter={danceLogo}
                 onFocus={danceLogo}
               >
-                <NomaLogo className="brand-logo" />
+                <NomaLogo className="brand-logo" outline={0.55} />
               </Link>
             </div>
 

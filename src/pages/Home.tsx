@@ -1,9 +1,8 @@
 import { useRef, useMemo, lazy, Suspense } from 'react';
 import { Head as Helmet } from 'vite-react-ssg';
-import { RevealCard } from '../components/HomeReveal';
+import { RevealCard, RevealFog } from '../components/HomeReveal';
 import HeroProjectSlider from '../components/HeroProjectSlider';
 import NomaAboutSection from '../components/NomaAboutSection';
-import RiseLayer from '../components/RiseLayer';
 import FallPhoto from '../components/FallPhoto';
 import Footer from '../components/Footer';
 // Formularul (validare, selector de telefon, micșorarea pozelor: ~31 KB JS +
@@ -99,6 +98,10 @@ const Home = () => {
       </Helmet>
 
       <div className="home">
+        {/* 2026-12-15, cerut de Mihaela și Vlad: „la homepage să fie scroll normal, nu cu pagini, și pe telefon și pe desktop”. Secțiunile nu mai
+            stau lipite și nu mai urcă una peste alta; arată la fel, dar se derulează obișnuit. Mecanismul vechi (RiseLayer) e păstrat în
+            ~/tools/arhiva-noma/homepage-sectiuni-care-urca-2026-12-15 și în skill-ul design-premium (assets/sectiuni-care-urca).
+            Notele de mai jos despre „urcă peste” descriu varianta veche; învelișurile au rămas pentru fundaluri și ceața dintre secțiuni. */}
         {/* 2026-10-30, cerut de Vlad după artocea.com: sliderul rămâne lipit sus
             (sticky) și prima secțiune urcă peste el la scroll. Învelișul se
             termină după secțiunea „Ai nevoie de un proiect?", ca sliderul să
@@ -121,16 +124,9 @@ const Home = () => {
         2026-11-04, cerut: toate secțiunile vin de jos în sus. Fiecare stă lipită pe loc, iar
             următoarea urcă peste ea, ca secțiunea asta peste slider (RiseLayer.tsx). Înainte,
             „NOMA Design” intra din dreapta (arhivă: ~/tools/arhiva-noma/sidecover-2026-11-04). */}
-        <RiseLayer
-          exit=".noma-about-card, .noma-about-side, .noma-about-intro-copy"
-        >
           <NomaAboutSection />
-        </RiseLayer>
 
         <div className="home-rise-next">
-          <RiseLayer
-            exit=".services-copy, .services-side, .services-photos"
-          >
               {/* --- PROJECT INQUIRY SECTION (servicii) — layout editorial: titlu
                     colț stânga-sus, desen centrat, CTA colț stânga-jos --- */}
               <section className="project-inquiry" aria-label={t.home.servicesAria}>
@@ -152,7 +148,7 @@ const Home = () => {
                   </RevealCard>
 
                   {/* cuvântul vertical din mijloc (doar ≥1200 px), de jos în sus, ca „Cine suntem noi?” de la secțiunea de deasupra. Decor: aria-hidden. */}
-                  <div className="services-side" aria-hidden="true">{SERVICES_WORD[language] ?? SERVICES_WORD.ro}</div>
+                  <RevealFog className="services-side" aria-hidden="true">{SERVICES_WORD[language] ?? SERVICES_WORD.ro}</RevealFog>
 
                   {/* 2026-11-18, cerut: secțiunea serviciilor în oglindă față de „Cine suntem noi?”: textul în ramă în stânga, cuvântul vertical în mijloc,
                       o singură poză în dreapta: cea cu planurile (echipa-2; cea cu laptopul, echipa-1, nu se mai folosește aici). Poza din ~/Downloads (IMG_5408.JPG),
@@ -170,15 +166,11 @@ const Home = () => {
                   {/* 2026-11-18, cerut: butonul din secțiunea serviciilor a fost scos (linkul spre /servicii rămâne în meniu, la „Prețuri”). */}
                 </div>
               </section>
-          </RiseLayer>
 
           <div className="home-rise-next home-rise-last">
             {/* --- CONTACT SECTION --- */}
             {/* până se încarcă: o cutie goală de înălțimea formularului, ca pagina
                 să nu-și schimbe lungimea (Home.css, .home-contact-slot) */}
-            <RiseLayer
-              exit=".home-contact-header, .contact-info-grid-home, .home-contact-form-wrapper"
-            >
               <div ref={contactSlotRef} className="home-contact-slot">
                 {contactNear && (
                   <Suspense fallback={null}>
@@ -186,7 +178,6 @@ const Home = () => {
                   </Suspense>
                 )}
               </div>
-            </RiseLayer>
 
             {/* 2026-11-04, cerut: și footerul urcă peste ultima secțiune, doar pe homepage */}
             <div className="home-rise-next">

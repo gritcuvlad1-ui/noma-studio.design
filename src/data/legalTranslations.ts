@@ -206,6 +206,18 @@ export const COOKIES_BODY_RU: LegalBlock[] = [
   { type: 'p', text: 'Эти cookie необходимы для технической работы сайта и предоставления услуг, запрошенных пользователем. Они могут обеспечивать:' },
   { type: 'ul', items: ['работу и безопасность сайта;', 'запоминание предпочтений в отношении использования cookie;', 'сохранение выбранного языка;', 'работу форм и других технических элементов.'] },
   { type: 'p', text: 'Строго необходимые cookie не требуют согласия пользователя, если они используются исключительно для необходимых технических целей.' },
+  { type: 'p', text: 'На дату последнего обновления сайт не размещает строго необходимые cookie. Для тех же технических целей он использует локальное хранилище браузера, технологию, аналогичную cookie, в котором хранятся следующие записи:' },
+  {
+    type: 'table',
+    head: ['Название', 'Тип', 'Цель', 'Срок'],
+    rows: [
+      ['noma-analytics-consent', 'Локальное хранилище', 'Запоминание выбора, сделанного в баннере cookie (принято или отклонено)', 'До удаления пользователем'],
+      ['noma-lang', 'Локальное хранилище', 'Сохранение выбранного языка', 'До удаления пользователем'],
+      ['noma:leave', 'Хранилище сеанса', 'Запоминание страницы и позиции, с которой пользователь ушёл, чтобы вернуться в то же место', 'До закрытия вкладки'],
+      ['noma:origin', 'Хранилище сеанса', 'Запоминание страницы, с которой был открыт проект, для кнопки возврата', 'До закрытия вкладки'],
+      ['noma:list-return', 'Хранилище сеанса', 'Запоминание проекта, открытого из списка, чтобы вернуться к той же карточке', 'До закрытия вкладки'],
+    ],
+  },
   { type: 'h3', text: '3.2. Аналитические cookie и cookie производительности' },
   { type: 'p', text: 'С согласия пользователя «NOMA DESIGN» S.R.L. использует Google Analytics, чтобы анализировать, как посетители взаимодействуют с сайтом.' },
   { type: 'p', text: 'Этот инструмент позволяет получать статистическую информацию о:' },
@@ -222,7 +234,7 @@ export const COOKIES_BODY_RU: LegalBlock[] = [
     head: ['Название', 'Назначение', 'Указанный срок'],
     rows: [
       ['_ga', 'Различение пользователей в статистических целях', 'До 2 лет'],
-      ['_ga_[ID]', 'Сохранение информации о сеансе и измерение взаимодействий', 'До 2 лет'],
+      ['_ga_LS3F3W1WJY', 'Сохранение информации о сеансе и измерение взаимодействий', 'До 2 лет'],
     ],
   },
   { type: 'p', text: 'Фактический срок может зависеть от настройки сервиса и параметров браузера пользователя.' },
@@ -231,6 +243,14 @@ export const COOKIES_BODY_RU: LegalBlock[] = [
   { type: 'h2', text: '5. Cookie и ресурсы, предоставляемые третьими лицами' },
   { type: 'p', text: 'Сайт может использовать услуги третьих лиц, необходимые для его работы и улучшения. Среди них могут быть:' },
   { type: 'ul', items: ['Vercel — поставщик услуг хостинга и технической инфраструктуры;', 'Google Analytics — инструмент анализа трафика, активируемый только после получения согласия;', 'Google Fonts — сервис, используемый для загрузки шрифтов сайта.'] },
+  { type: 'p', text: 'Страница noma.md/curs показывает виртуальный тур, предоставляемый Kuula (kuula.co). При загрузке тура поставщик размещает следующий cookie:' },
+  {
+    type: 'table',
+    head: ['Название', 'Поставщик', 'Цель', 'Указанный срок'],
+    rows: [
+      ['AWSALBCORS', 'kuula.co', 'Распределение запросов между серверами поставщика виртуального тура', '7 дней'],
+    ],
+  },
   { type: 'p', text: 'Загрузка некоторых внешних ресурсов может приводить к передаче определённой технической информации, например IP-адреса, соответствующим поставщикам, даже если это не cookie. Обработка данных сторонними поставщиками регулируется также их собственными политиками конфиденциальности и условиями использования.' },
 
   { type: 'h2', text: '6. Как выразить или отозвать согласие?' },
@@ -273,6 +293,18 @@ export const COOKIES_BODY_EN: LegalBlock[] = [
   { type: 'p', text: 'These cookies are needed for the technical operation of the website and to provide the services requested by the user. They can ensure:' },
   { type: 'ul', items: ['the operation and security of the website;', 'remembering preferences regarding the use of cookies;', 'keeping the selected language;', 'the operation of forms and other technical elements.'] },
   { type: 'p', text: 'Strictly necessary cookies do not require the user’s consent, as long as they are used exclusively for the necessary technical purposes.' },
+  { type: 'p', text: 'As of the last update, the website does not place strictly necessary cookies. For the same technical purposes it uses the browser’s local storage, a technology similar to cookies, which holds the following entries:' },
+  {
+    type: 'table',
+    head: ['Name', 'Type', 'Purpose', 'Duration'],
+    rows: [
+      ['noma-analytics-consent', 'Local storage', 'Remembering the choice made in the cookie banner (accepted or refused)', 'Until deleted by the user'],
+      ['noma-lang', 'Local storage', 'Keeping the selected language', 'Until deleted by the user'],
+      ['noma:leave', 'Session storage', 'Remembering the page and position the user left from, to return to the same place', 'Until the tab is closed'],
+      ['noma:origin', 'Session storage', 'Remembering the page a project was opened from, for the back button', 'Until the tab is closed'],
+      ['noma:list-return', 'Session storage', 'Remembering the project opened from the list, to return to the same card', 'Until the tab is closed'],
+    ],
+  },
   { type: 'h3', text: '3.2. Analytics and performance cookies' },
   { type: 'p', text: 'With the user’s consent, “NOMA DESIGN” S.R.L. uses Google Analytics to analyze how visitors interact with the website.' },
   { type: 'p', text: 'This tool provides statistical information about:' },
@@ -289,7 +321,7 @@ export const COOKIES_BODY_EN: LegalBlock[] = [
     head: ['Name', 'Purpose', 'Stated duration'],
     rows: [
       ['_ga', 'Distinguishing users for statistical purposes', 'Up to 2 years'],
-      ['_ga_[ID]', 'Keeping session information and measuring interactions', 'Up to 2 years'],
+      ['_ga_LS3F3W1WJY', 'Keeping session information and measuring interactions', 'Up to 2 years'],
     ],
   },
   { type: 'p', text: 'The actual duration may depend on how the service is configured and on the user’s browser settings.' },
@@ -298,6 +330,14 @@ export const COOKIES_BODY_EN: LegalBlock[] = [
   { type: 'h2', text: '5. Cookies and resources provided by third parties' },
   { type: 'p', text: 'The website may use services provided by third parties, needed for its operation and improvement. These may include:' },
   { type: 'ul', items: ['Vercel – provider of hosting and technical infrastructure services;', 'Google Analytics – traffic analytics tool, activated only after consent is given;', 'Google Fonts – service used to load the website’s fonts.'] },
+  { type: 'p', text: 'The page noma.md/curs shows a virtual tour provided by Kuula (kuula.co). When the tour loads, the provider places the following cookie:' },
+  {
+    type: 'table',
+    head: ['Name', 'Provider', 'Purpose', 'Stated duration'],
+    rows: [
+      ['AWSALBCORS', 'kuula.co', 'Distributing requests between the virtual tour provider’s servers', '7 days'],
+    ],
+  },
   { type: 'p', text: 'Loading some external resources may cause certain technical information, such as the IP address, to be sent to the providers concerned, even if these are not cookies. The processing of data by third-party providers is also subject to their own privacy policies and terms of use.' },
 
   { type: 'h2', text: '6. How do you give or withdraw consent?' },

@@ -629,7 +629,10 @@ button:focus-visible {
   .site-footer .footer-social { margin-top: 32px; }
   .site-footer .footer-bottom { margin-top: 24px; }
   .site-footer .footer-links li + li { margin-top: 0 !important; }
-  .site-footer .footer-links a { padding: 2px 10px; line-height: 1.38; }
+  /* 2026-12-07: rândul avea 20 px (2 px sus/jos), sub minimul de 24 px pentru deget: linkul de alături se nimerea ușor. 5 px ⇒ 26 px pe rând;
+     nu 30, pasul respins pe 11-18. Butonul „Setări cookie” primește aceeași înălțime. */
+  .site-footer .footer-links a { padding: 5px 10px; line-height: 1.38; }
+  .site-footer .footer-cookie-btn { padding: 5px 0; line-height: 1.38; }
 }
 
 /* ═══ 2026-11-19, cerut: footerul „arhitectural”, ca restul site-ului: Jost fin, MAJUSCULE distanțate.
@@ -748,4 +751,48 @@ button:focus-visible {
 @media (min-width: 1025px) and (max-width: 1180px) {
   .site-footer .footer-links a, .site-footer .footer-cookie-btn { font-size: 0.86rem; letter-spacing: 0.06em; }
   .site-footer .footer-links-grid { --gap: 2rem; }
+}
+
+/* 2026-12-07 (Vlad: „butoanele cu telefonul și emailul pe telefon sunt prea mici pentru degetele noastre”): pastilele de contact pe telefon
+   36 → 44 px; iconița 26 → 30 px, textul 13 → 15 px (întâi 49 / 34 / 16, „puțin mai mici” în aceeași zi). Înlocuiește micșorarea din 11-20 (44 → 38 px). Zona de atingere e chiar pastila,
+   deci prelungirea invizibilă `::before` nu mai e necesară. */
+@media (max-width: 767px) {
+  .site-footer .contact-items { gap: 0.7rem; }
+  .site-footer .contact-item { padding: 0.375rem 1.3rem 0.375rem 0.42rem; gap: 0.75rem; max-width: 320px; }
+  .site-footer .contact-item::before { content: none; }
+  .site-footer .contact-icon { width: 30px; height: 30px; }
+  .site-footer .contact-icon i { font-size: 0.85rem; }
+  .site-footer .contact-value { font-size: 0.94rem; }
+}
+
+/* 2026-12-07 (Vlad: „și textul din footer un pic mai mare, e prea mic”), doar telefon: textul de contact 11,2 → 12,5 px, titlurile coloanelor
+   11,2 → 12 px, linkurile 11,5 → 12,5 px, „©” 10,6 → 11,5 px. Rândul de link rămâne ≥ 26 px. */
+@media (max-width: 767px) {
+  .site-footer .footer-contact-desc { font-size: 0.78rem; }
+  .site-footer .footer-heading { font-size: 0.75rem; }
+  .site-footer .footer-links a,
+  .site-footer .footer-cookie-btn { font-size: 0.78rem; letter-spacing: 0.05em; }
+  .site-footer .footer-copy { font-size: 0.72rem; }
+  /* cu litera mai mare, „Întrebări frecvente” se rupea pe 2 rânduri în coloana de 50%: „Resurse” ia lățimea textului ei, „Companie” restul
+     (linkul ei lung se rupea oricum pe 2 rânduri). Cele două rămân pe același rând în toate limbile. */
+  .site-footer .footer-links-grid { column-gap: 0.6rem; flex-wrap: wrap; }
+  .site-footer .footer-section:first-child { flex: 1 1 0; }
+  .site-footer .footer-section:nth-child(2) { flex: 0 0 auto; }
+  .site-footer .footer-section:nth-child(2) .footer-links a { white-space: nowrap; }
+}
+/* sub 375 px lățime nu încap ambele coloane cu litera mărită: linkurile rămân la mărimea dinainte */
+@media (max-width: 374px) {
+  .site-footer .footer-links a,
+  .site-footer .footer-cookie-btn { font-size: 0.72rem; }
+}
+
+/* 2026-12-07 (Vlad, telefon: „jos iar avem spațiu mort” + „de redus un pic spațiul dintre linkuri și de la linkuri spre titlu”). Măsurat la 375:
+   sub „©” 47 → 25 px (cât e și deasupra lui, până la rețele: 26 px); pasul linkurilor 27 → 24 px (minimul pentru deget);
+   titlu coloană → primul link 17,6 → 12 px. */
+@media (max-width: 767px) {
+  .site-footer { padding-bottom: 0.75rem; }
+  .site-footer .footer-copy { margin-bottom: 0; }
+  .site-footer .footer-links a { padding-top: 3.4px; padding-bottom: 3.4px; }
+  .site-footer .footer-cookie-btn { padding: 3.4px 0; }
+  .site-footer .footer-heading { padding-bottom: 0.25rem; }
 }

@@ -405,7 +405,7 @@
 }
 @media (max-width: 768px) {
   /* 2026-11-05, cerut: conținutul mai aproape de navbar pe telefon (logoul a devenit mai mic); titlul la 68px de sus */
-.portofoliu .portofoliu-hero { padding-top: 68px !important; padding-bottom: 0 !important; }
+.portofoliu .portofoliu-hero { padding-top: 79px !important; padding-bottom: 0 !important; } /* 2026-12-07 (Vlad, telefon: „titlurile îmi par prea lipite de navbar”): navbar → titlu 9 → 20 px, la fel pe toate paginile din meniu */
   .portofoliu .projects-section { padding-top: 0 !important; }   /* gol titlu → primul proiect ~32px, ca pe homepage */
 }
 

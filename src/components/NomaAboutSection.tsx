@@ -4,6 +4,7 @@ import { useCardReveal } from '../utils/useCardReveal';
 import { useLanguage } from '../i18n/LanguageContext';
 import './FallPhoto.css';
 import { rich } from '../utils/rich';
+import { RevealCard, RevealFog } from './HomeReveal';
 import './NomaAboutSection.css';
 
 /* A treia secțiune a homepage-ului (2026-11-04). Refăcută 2026-11-11 „fix în fix” după a doua secțiune de pe arshawnarbabi.com (cerut de Vlad):
@@ -45,7 +46,7 @@ const NomaAboutSection = () => {
       </h2>
 
       <div className="noma-about-wrap noma-about-intro">
-        <div ref={introRef} className={`noma-about-card fall-box fall-side${intro.on ? ' is-in' : ''}${intro.fast ? ' is-fast' : ''}`}>
+        <div ref={introRef} className={`noma-about-card fall-box fall-side${intro.on ? ' is-in' : ''}${intro.fast ? ' is-fast' : ''}${intro.up ? ' is-up' : ''}`}>
           <PortfolioPicture
             src="/noma-design/fondatori.webp"
             withThumbs
@@ -60,18 +61,20 @@ const NomaAboutSection = () => {
         {/* 2026-11-18, cerut: a doua poză (biroul) scoasă, iar textul de jos unit cu cel de sus: un singur bloc, lângă poza fondatorilor. */}
         {/* 2026-11-18, cerut: în golul dintre poză și ramă, „cine suntem noi” pe verticală: se citește de sus în jos, cu „picioarele” literelor spre stânga (writing-mode: vertical-rl), cam cât înălțimea pozei. Decor: aria-hidden (textul real e în rest). */}
         {/* 2026-11-18, cerut: în golul dintre poză și ramă, „cine suntem noi” pe verticală, de jos în sus, cu „picioarele” spre dreapta, centrat. Static: efectul de colorare literă cu literă nu se mai folosește în proiect (păstrat în skill). Decor: aria-hidden. */}
-        <div className="noma-about-side" aria-hidden="true">
+        {/* 2026-12-08, cerut („efectele ca la pagina contact, ori de câte ori trec, cu ierarhia”): cuvântul vertical e titlul secțiunii, deci apare cu abur pe loc */}
+        <RevealFog className="noma-about-side" aria-hidden="true">
           {(SIDE_WORD[language] ?? SIDE_WORD.ro).replace(/\?$/, '')}
           <span className="noma-about-side-q">?</span>
-        </div>
+        </RevealFog>
 
         {/* 2026-11-18, cerut: textul fără efectul de colorare literă cu literă (păstrat în skill: design-premium/assets/text-la-scroll). Acum e HTML normal, vizibil din start. */}
-        <div className="noma-about-intro-copy">
+        {/* 2026-12-08: textul era static; acum e un bloc mare ca oricare altul (RevealCard: urcă din abur, se reia la fiecare trecere), ca textul „Serviciile noastre” de mai jos */}
+        <RevealCard className="noma-about-intro-copy" onceOnTouch>
           <p className="noma-copy-p">{rich(t.home.nomaText1, 'nm-hl')}</p>
           <p className="noma-copy-p">{rich(t.home.nomaText2, 'nm-hl')}</p>
           <p className="noma-copy-p">{rich(t.home.nomaText3, 'nm-hl')}</p>
           <p className="noma-copy-p">{rich(t.home.nomaText4, 'nm-hl')}</p>
-        </div>
+        </RevealCard>
       </div>
     </section>
   );

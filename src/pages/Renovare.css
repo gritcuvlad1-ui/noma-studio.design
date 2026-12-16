@@ -123,8 +123,8 @@
 }
 .rv-lb-text:focus-visible { outline: 1px solid #faf3e4; outline-offset: 4px; }
 .rv-lb-back { justify-self: start; }
-.rv-lb-sound { justify-self: end; }
-.rv-lb-state { color: #faf3e4; letter-spacing: 0.12em; }
+.rv-lb-sound { justify-self: end; display: grid; place-items: center; padding: 11px 0 11px 22px; }
+.rv-lb-sound svg { display: block; }
 .rv-lb-count {
   display: flex;
   align-items: center;
@@ -137,11 +137,37 @@
   pointer-events: auto;
 }
 .rv-lb-count .rv-lb-text { font-size: 16px; letter-spacing: 0; padding: 8px 4px; }
+/* cruciulița din dreapta-sus (2026-12-15, cerută de Mihaela). Aceeași familie cu bara de jos: cremul textelor, fără sticlă (backdrop-filter peste
+   video = recalcul la fiecare cadru); un disc întunecat o ține lizibilă peste clipul care pe telefon acoperă tot ecranul. Rama e din `inset`
+   box-shadow, nu `border`. 44 px = ținta de atingere; marginea din dreapta = cea a barei, deci stă pe aceeași verticală cu difuzorul. */
+.rv-lb-close {
+  all: unset;
+  box-sizing: border-box;
+  position: absolute;
+  top: calc(clamp(14px, 2.2vw, 28px) + env(safe-area-inset-top, 0px));
+  right: calc(clamp(18px, 3vw, 40px) + env(safe-area-inset-right, 0px));
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  cursor: pointer;
+  color: rgba(250, 243, 228, 0.86);
+  background: rgba(18, 13, 9, 0.46);
+  box-shadow: inset 0 0 0 1px rgba(250, 243, 228, 0.3);
+  transition: color 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+  -webkit-tap-highlight-color: transparent;
+}
+.rv-lb-close svg { display: block; }
+.rv-lb-close:focus-visible { outline: 1px solid #faf3e4; outline-offset: 4px; }
 @media (hover: hover) and (pointer: fine) {
   .rv-lb-text:hover { color: #fff; }
+  .rv-lb-close:hover { color: #fff; box-shadow: inset 0 0 0 1px rgba(250, 243, 228, 0.62); }
 }
 @media (hover: none) {
   .rv-lb-text:active { color: #fff; transition-delay: 0.1s; }
+  .rv-lb-close:active { color: #fff; box-shadow: inset 0 0 0 1px rgba(250, 243, 228, 0.62); transition-delay: 0.1s; }
 }
 .rv-lb-paused {
   position: absolute;

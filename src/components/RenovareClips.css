@@ -5,7 +5,7 @@
 .renovare-hero:has(+ .rv-clips) .section-header-luxury { margin-bottom: 0; }
 .renovare-hero:has(+ .rv-clips) h1 { margin-bottom: 10px; line-height: 1.05; }
 @media (max-width: 768px) {
-  .renovare-hero:has(+ .rv-clips) { padding-top: 76px; } /* navbar → titlu ~20 px, ca pe desktop (23 px) */
+  .renovare-hero:has(+ .rv-clips) { padding-top: 81px; } /* 2026-12-07 (Vlad, telefon: „titlurile îmi par prea lipite de navbar”): navbar → titlu 9 → 20 px, la fel pe toate paginile din meniu */ /* navbar → titlu ~20 px, ca pe desktop (23 px) */
 }
 .renovare-section.rv-clips {
   padding: 0 0 72px; /* 2026-11-19, cerut: fără spațiu mort sub titlul paginii; introducerea vine la 24 px (marginea titlului) */

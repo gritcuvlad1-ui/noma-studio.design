@@ -81,6 +81,8 @@ export interface Translations {
     requestOffer: string;
     /** {package}/{price} inlocuite la randare */
     requestOfferAria: string;
+    packageDetails: string;
+    packageDetailsAria: string;
     ogImageAlt: string;
     twitterImageAlt: string;
     manifestoAria: string;
@@ -165,7 +167,6 @@ export interface Translations {
   };
   blog: {
     pageTitle: string;
-    intro: string;
     post1Title: string;
     post1Date: string;
     post1Excerpt: string;
@@ -221,8 +222,6 @@ export interface Translations {
     resources: string;
     legal: string;
     faq: string;
-    fullDesign: string;
-    renders3d: string;
     sitemapXml: string;
     cookieSettings: string;
   };
