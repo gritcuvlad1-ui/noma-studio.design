@@ -30,10 +30,11 @@ export const PACKAGES: PackageData[] = [
   },
   {
     id: 'basic-2', name: 'Basic II', price: 15, from: true,
+    /* 2026-12-16, cerut de Vlad: la Basic II albumul tehnic nu mai e numit „integral” (rămâne „integral” la Intermediate și Advanced) */
     features: {
-      ro: ['Check-list completat de sine stătător', 'Amplasare mobilier: o variantă', 'Album tehnic integral', 'Randări 3D: o rundă'],
-      ru: ['Чек-лист, заполненный самостоятельно', 'Расстановка мебели: один вариант', 'Полный технический альбом', '3D-визуализации: один раунд'],
-      en: ['Checklist completed on your own', 'Furniture layout: one option', 'Full technical album', '3D renders: one round'],
+      ro: ['Check-list completat de sine stătător', 'Amplasare mobilier: o variantă', 'Album tehnic', 'Randări 3D: o rundă'],
+      ru: ['Чек-лист, заполненный самостоятельно', 'Расстановка мебели: один вариант', 'Технический альбом', '3D-визуализации: один раунд'],
+      en: ['Checklist completed on your own', 'Furniture layout: one option', 'Technical album', '3D renders: one round'],
     },
   },
   /* 2026-12-08, cerut de Vlad: pachetul Basic III (de la 25€/m²) a fost scos. Conținea: 2 convorbiri live, amplasare mobilier + o rundă de

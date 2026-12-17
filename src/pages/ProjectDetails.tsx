@@ -9,7 +9,8 @@ import { peekOrigin, type Origin } from '../utils/navOrigin';
 import { useLanguage, withLang } from '../i18n/LanguageContext';
 import { canonicalUrl, hreflangLinks, organizationSchema, breadcrumbSchema } from '../utils/seo';
 import { m as motion, AnimatePresence, type Variants } from 'framer-motion';
-import { lightboxSrc } from '../utils/images';
+import { lightboxSrc, lightboxNeedPx, warmLightbox } from '../utils/images';
+import { setSwipeBackHandler } from '../utils/useSwipeBack';
 import { dominantHue } from '../utils/heroTone';
 import { projectSlug, projectPath } from '../utils/projectCover';
 import { projectDescription, projectLocation } from '../data/projects';
@@ -210,6 +211,15 @@ const ProjectDetails = () => {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  /* 2026-12-17, Vlad (telefon): glisarea spre dreapta duce înapoi, iar săgeata din stânga sus e ascunsă pe telefon (ProjectDetails.css).
+     Gestul e comun pe tot site-ul (utils/useSwipeBack.ts); pagina de proiect îi dă doar destinația ei: aceeași ca a săgeții
+     (pagina din care ai venit, cu proiectul readus în ecran). Pe desktop săgeata rămâne. */
+  const goBackRef = useRef<() => void>(() => {});
+  useEffect(() => {
+    setSwipeBackHandler(() => goBackRef.current());
+    return () => setSwipeBackHandler(null);
+  }, []);
+
   // Redirect if project is not found (doar după ce portofoliul s-a încărcat)
   useEffect(() => {
     if (!project && !portfolioLoading) {
@@ -307,6 +317,19 @@ const ProjectDetails = () => {
   };
 
   const lbDirection = useRef<number>(1);
+
+  /* aceeași destinație și aceeași stare ca săgeata „înapoi” (Link-ul de mai jos) */
+  goBackRef.current = () => navigate(origin?.path ?? withLang(backList, language), {
+    state: { restoreProjectId: project.id, restoreOrigin: origin ?? undefined },
+  });
+
+  /* cât e deschisă poza mărită, vecinele ei (următoarea și precedenta) se descarcă dinainte: glisarea nu mai așteaptă rețeaua.
+     `warmLightbox` cere fiecare adresă o singură dată, deci apelul la fiecare randare nu costă nimic. */
+  if (lightboxOpen && filteredGallery.length > 1) {
+    const n = filteredGallery.length;
+    warmLightbox(filteredGallery[(activePhotoIndex + 1) % n]?.img);
+    warmLightbox(filteredGallery[(activePhotoIndex - 1 + n) % n]?.img);
+  }
 
   const handlePrevImage = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -505,6 +528,7 @@ const ProjectDetails = () => {
                       className={`pd-gallery-item pd-span-${item.span}`}
                       variants={galleryItemVariants}
                       whileHover={{ y: -8 }}
+                      onPointerDown={() => warmLightbox(item.img)}
                       onClick={() => handleOpenLightbox(item.originalIndex)}
                     >
                       <PortfolioPicture
@@ -544,6 +568,7 @@ const ProjectDetails = () => {
                   className="pd-gallery-item"
                   variants={galleryItemVariants}
                   whileHover={{ y: -8 }}
+                  onPointerDown={() => warmLightbox(item.img)}
                   onClick={() => handleOpenLightbox(index)}
                 >
                   <PortfolioPicture
@@ -632,7 +657,7 @@ const ProjectDetails = () => {
                   /* lightbox = poza umple ecranul ⇒ cea mai mare variantă
                      existentă: `-xl` (Upscayl 2×) la pozele sub 1400 px, `-lg`
                      upscalat unde există, altfel originalul */
-                  src={lightboxSrc(filteredGallery[activePhotoIndex]?.img ?? '')}
+                  src={lightboxSrc(filteredGallery[activePhotoIndex]?.img ?? '', lightboxNeedPx())}
                   alt={t.portfolio.lightboxDetailAlt.replace('{name}', project.name).replace('{n}', String(activePhotoIndex + 1))}
                   className="pd-lightbox-img"
                   drag="x"

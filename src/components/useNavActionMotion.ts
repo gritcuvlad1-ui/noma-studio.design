@@ -14,7 +14,10 @@ const TOTAL = TEXT_DELAY + DURATION;
 const TOUCH_DELAY = 100; // o atingere de scroll nu aprinde efectul
 /* 2026-11-05, cerut: trecerea rapidă cu mouse-ul peste mai multe linkuri nu mai pornește efectul pe fiecare; pornește doar
    unde mouse-ul rămâne cel puțin atât (intenție). Odată pornit, merge până la capăt ca înainte. */
-const HOVER_INTENT = 260;
+/* 2026-12-17, Vlad: „trebuie mai repede să se activeze hover efectul, este prea lent”: 260 → 100 ms; apoi, în aceeași zi, „faceți mai rapid
+   să pornească”: 100 → 0 ms (pornește la primul cadru după ce mouse-ul intră pe link). Doar așteptarea de dinaintea pornirii; durata
+   mișcării (600 ms) e neschimbată. */
+const HOVER_INTENT = 0;
 
 /* Curbă Bézier ca în CSS: x(u) se rezolvă prin înjumătățire, apoi y(u). */
 const bezier = (x1: number, y1: number, x2: number, y2: number) => (x: number) => {

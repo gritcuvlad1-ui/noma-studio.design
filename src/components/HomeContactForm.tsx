@@ -73,10 +73,13 @@ const SPRING_UI = { type: "spring", stiffness: 260, damping: 30 } as const;
 const Magnetic = ({
   children,
   strength = 0.25,
+  max = Infinity,
   className,
 }: {
   children: React.ReactNode;
   strength?: number;
+  /* cel mult atâția px de deplasare pe fiecare axă (vezi nota de la butonul de trimitere) */
+  max?: number;
   className?: string;
 }) => {
   const ref = useRef<HTMLDivElement>(null);
@@ -93,8 +96,9 @@ const Magnetic = ({
     const distanceX = clientX - centerX;
     const distanceY = clientY - centerY;
 
-    x.set(distanceX * strength);
-    y.set(distanceY * strength);
+    const clamp = (v: number) => Math.max(-max, Math.min(max, v));
+    x.set(clamp(distanceX * strength));
+    y.set(clamp(distanceY * strength));
   };
 
   const handleMouseLeave = () => {
@@ -841,7 +845,10 @@ const HomeContactForm = () => {
                       `flex-wrap:wrap` fără media query, deci-mi bătea regula
                       `nowrap` de desktop, indiferent de breakpoint. */}
                   <div className="form-actions-row-home">
-                    <Magnetic strength={0.2} className="btn-submit-magnetic">
+                    {/* 2026-12-17, Vlad (desktop): „la hover iese tocmai din formular butonul, n-ar trebui asta”. Butonul urmărește cursorul cu 20 % din
+                        distanța până la centrul lui; de când e lat cât câmpurile (2026-12-09, 662 px) asta însemna până la 66 px în lateral, peste
+                        marginea formularului. Cât era de 207 px, mișcarea era de cel mult 20 px. Acum e limitată la 6 px, deci rămâne în formular. */}
+                    <Magnetic strength={0.2} max={6} className="btn-submit-magnetic">
                       <Button
                         type="submit"
                         disabled={isPending}

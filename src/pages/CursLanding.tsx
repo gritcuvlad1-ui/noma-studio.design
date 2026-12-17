@@ -1380,7 +1380,7 @@ const DragMarquee = ({
       onPointerUp={endDrag}
       onPointerCancel={endDrag}
     >
-      <div className={`${cls}-track`} ref={trackRef}>
+      <div className={`${cls}-track`} ref={trackRef} data-no-swipe-back>{/* banda se trage cu degetul: glisarea „înapoi” (useSwipeBack) nu pornește de aici */}
         {/* conținut DUBLAT — a doua copie e doar continuarea vizuală a
             buclei (ascunsă pt. cititoarele de ecran, scoasă din ordinea
             de tabulare), pozele ei rămân totuși clicabile cu degetul. */}
@@ -3770,7 +3770,9 @@ const FORMAT_ROWS = [
   { label: 'Final', value: '11 iunie 2027', note: null as string | null, accent: false },
   { label: 'Durată', value: '4–5 luni', note: '+ 2 luni de lucru\nindividual', accent: false }, /* 2026-11-20, cerut: „4-5 luni + 2 luni lucru individual” (înainte: 4 luni) */
   { label: 'Lecții live', value: '17:30–19:30', note: 'luni și vineri', accent: false },
-  { label: 'Preț', value: '1500 €', note: 'poți plăti în 2\nsau mai multe tranșe', accent: true },
+  /* 2026-12-17, Vlad: „la /curs la preț trebuie 1000/1500”, „acolo la cardul «locuri limitate»”. Scris exact așa; ce înseamnă fiecare sumă
+     n-a fost spus încă, deci FAQ-ul, schema și llms.txt au rămas pe 1500 € până lămurim (de aliniat). */
+  { label: 'Preț', value: '1000/1500 €', note: 'poți plăti în 2\nsau mai multe tranșe', accent: true },
   { label: 'Rezervare', value: '200 €', note: 'inclusă în preț,\nnu e o sumă adițională', accent: false },
 ];
 

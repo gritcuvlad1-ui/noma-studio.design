@@ -497,3 +497,11 @@
   .portfolio-intro__dots { margin: 7px auto 8px; }
   .portfolio-intro__text { font-size: 16.5px; line-height: 1.6; } /* = p.rv-intro de pe /renovare, telefon */
 }
+
+/* 2026-12-17, Vlad (telefon): textul de sub titlul paginii de proiecte „să nu arate obositor”: pe telefon se vede varianta cu enumerările
+   scurtate (aceleași fraze), pe desktop cea cu enumerările lungi. */
+.portfolio-intro__short { display: none; }
+@media (max-width: 768px) {
+  .portfolio-intro__long { display: none; }
+  .portfolio-intro__short { display: inline; }
+}

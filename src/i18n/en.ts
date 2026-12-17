@@ -180,6 +180,8 @@ export const en: Translations = {
     introTextResidential: 'From compact apartments to houses and penthouses, we design interiors around the way you live. From the layout and furniture to lighting and finishes, every choice follows your daily routine and the style you prefer. Find ideas for your own home in our portfolio.',
     introLeadCommercial: 'Explore our commercial projects',
     introTextCommercial: 'We design offices, shops, showrooms, restaurants and cafés. We plan work, display and service areas around the business and the way customers and staff move through the space. Through materials, lighting and furniture, we build the brand identity into the interior. See how we applied these solutions in our projects.',
+    introTextResidentialShort: 'From compact apartments to penthouses, we design interiors around the way you live. From layout to finishes, every choice follows your daily routine and the style you prefer. Find ideas for your own home in our portfolio.',
+    introTextCommercialShort: 'From offices to restaurants, we design commercial spaces. We plan each area around the business and the way customers and staff move through the space. Through materials, lighting and furniture, we build the brand identity into the interior. See how we applied these solutions in our projects.',
     sectionResidential: 'Residential',
     sectionCommercial: 'Commercial',
     otherResidential: 'See also our residential projects',

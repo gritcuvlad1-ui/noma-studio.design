@@ -1,6 +1,7 @@
 import { useEffect, useRef, Suspense, useCallback } from 'react';
 import { AnimatePresence, LazyMotion } from 'framer-motion';
 import { Outlet, useLocation, useNavigationType } from 'react-router-dom';
+import { useSwipeBack } from './utils/useSwipeBack';
 import { peekListReturn, clearListReturn } from './utils/listReturn';
 import { DETAIL_RE, saveLeave, peekLeave, saveOrigin, peekOrigin, clearOrigin, type Origin } from './utils/navOrigin';
 import type { RouteRecord } from 'vite-react-ssg';
@@ -317,6 +318,7 @@ function ScrollToTop({ onRouteChange, lenisRef }: { onRouteChange: () => void; l
    navigările client-side, exact ca vechiul AppContent; paginile intră prin
    <Outlet/> în locul vechiului <Routes>. */
 function AppShell() {
+  useSwipeBack(); /* telefon: glisare spre dreapta = înapoi, pe tot site-ul (utils/useSwipeBack.ts) */
   const cleanupRef = useRef<(() => void) | null>(null);
   const lenisRef = useRef<Lenis | null>(null);
   const { pathname } = useLocation();

@@ -5,7 +5,7 @@
    - direcția alternează (--fall-dir: −1 = din stânga, 1 = din dreapta).
    Se aplică pe poza/clipul din interior, NU pe card: rama (box-shadow) și colțurile rotunjite ale cardului rămân fixe, iar tăierea nu taie rama.
    Pornește prin `.is-in` pe `.fall-box` (hook: utils/useCardReveal). Stările finale: transform none + filter none, deci nicio suprafață de filtrare rămasă.
-   Telefon (≤ 991 px): ca la ei, doar apariție scurtă (opacitate + 12 px), fără rotații și blur. */
+   Telefon: același efect ca pe desktop (din 2026-12-17). */
 .fall-box { --fall-dir: -1; }
 .fall-box.fall-right { --fall-dir: 1; }
 .fall-box :is(img, video) {
@@ -30,43 +30,48 @@
 }
 .fall-box.is-fast :is(img, video) { transition-duration: 0.75s; }
 /* Varianta „side” (2026-11-20, cerut: cum apar cele 2 clipuri din rândul „comercial” de pe /work): poza se rotește din colț (180° → 0; la cea din dreapta 180° → 360°),
-   cu perdea din aceeași parte, blur 4 px, 1,8 s, curba lor „rotate” (M0,0 C.19,1 .22,1 1,1). Doar desktop; pe telefon rămâne apariția scurtă. */
-@media (min-width: 992px) and (prefers-reduced-motion: no-preference) {
+   cu perdea din aceeași parte, blur 4 px, 1,8 s, curba lor „rotate” (M0,0 C.19,1 .22,1 1,1).
+   2026-12-17, Vlad: „și la pozele de pe homepage vreau efectul de pe desktop” (pe telefon): același efect pe orice lățime. Înainte era doar
+   de la 992 px în sus, iar pe telefon cardul întreg urca din abur (56 px, blur 10 px, 0,9 s; blocul din 12-08, scos complet). */
+@media (prefers-reduced-motion: no-preference) {
+  /* 2026-12-17, Vlad: „poza din start trebuie să fie rotunjită acolo la margini”. Cât se rotește, poza își arăta colțurile drepte (colțurile
+     rotunde erau doar ale cardului, care o taie abia când s-a așezat). Tăietura pozei are acum aceeași rază ca a cardului (`--fall-r`,
+     pusă de fiecare card; 16 px dacă lipsește), de la primul cadru până la ultimul. */
   .fall-box.fall-side :is(img, video) {
-    clip-path: inset(0 100% 0 0);
+    clip-path: inset(0 100% 0 0 round var(--fall-r, 16px));
     transform: rotate(180deg);
     transform-origin: top left;
     filter: blur(4px);
     transition: clip-path 1.8s cubic-bezier(0.19, 1, 0.22, 1), transform 1.8s cubic-bezier(0.19, 1, 0.22, 1), filter 1.8s cubic-bezier(0.19, 1, 0.22, 1), opacity 0.5s ease;
   }
-  .fall-box.fall-side.fall-right :is(img, video) { clip-path: inset(0 0 0 100%); transform-origin: top right; }
-  .fall-box.fall-side.is-in :is(img, video) { clip-path: inset(0 0 0 0); transform: rotate(0deg); filter: none; }
+  .fall-box.fall-side.fall-right :is(img, video) { clip-path: inset(0 0 0 100% round var(--fall-r, 16px)); transform-origin: top right; }
+  .fall-box.fall-side.is-in :is(img, video) { clip-path: inset(0 0 0 0 round var(--fall-r, 16px)); transform: rotate(0deg); filter: none; }
   .fall-box.fall-side.fall-right.is-in :is(img, video) { transform: rotate(360deg); }
   .fall-box.fall-side.is-fast :is(img, video) { transition-duration: 0.9s; }
 }
-/* Telefon (≤ 991 px), 2026-12-08 (Vlad: „efectele pe homepage exact ca la pagina contact, ori de câte ori trec; acum avem un efect ceva la
-   primul scroll, dar nu e ca la contact; trebuie să respectăm ierarhia”). Înainte: doar poza, o apariție scurtă (opacitate + 12 px, 0,55 s).
-   Acum CARDUL ÎNTREG, cu ramă cu tot, urcă din abur cu valorile lui RevealCard (HomeReveal.tsx): 56 px, blur 10 px, 0,46 s, poziția și opacitatea
-   pe curba semnătură, filtrul pe curba uniformă. Se reia la fiecare trecere (`.is-in` din useCardReveal). Starea finală: fără transform, fără filtru.
-   Pe calculator rămâne efectul „cade frumos” de mai sus. */
-@media (max-width: 991px) {
-  .fall-box {
-    opacity: 0;
-    transform: translateY(56px);
-    filter: blur(10px);
-    /* 0,9 s, nu 0,46 s ca la cardurile de text: o poză mare are nevoie de mai mult timp ca aburul să se vadă. Distanța, blurul și curbele sunt
-       cele ale lui RevealCard. */
-    /* `!important`: cardurile au deja `transition: box-shadow …` (NomaAboutSection.css, Home.css), mai specific, care ÎNLOCUIA lista de aici,
-       deci opacitatea, poziția și aburul săreau la final în 31 ms (măsurat în WebKit; Vlad: „apar ciudat, foarte rapid”). Rama intră în listă. */
-    transition:
-      opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
-      transform 0.9s cubic-bezier(0.16, 1, 0.3, 1),
-      filter 0.9s cubic-bezier(0.37, 0, 0.63, 1),
-      box-shadow 0.9s cubic-bezier(0.16, 1, 0.3, 1) !important;
-  }
-  .fall-box.is-up { transform: translateY(-56px); } /* vine de sus: urci spre ea (era acoperită sau ieșise pe sus) */
-  .fall-box.is-in { opacity: 1; transform: none; filter: none; }
-  .fall-box :is(img, video) { clip-path: none; transform: none; filter: none; transition: opacity 0.5s ease; }
+/* 2026-12-17, Vlad, întâi pe telefon („vreau rămcuța să apară când poza e apărută complet”, „de ce atât de rapid apare poza la scroll mai
+   rapid”, „poza își schimbă poziția la urmă”), apoi „pe desktop faceți să fie ca pe telefon”: aceleași reguli pe orice lățime.
+   1) Rama cardului (și fondul lui, la poza de la servicii) nu mai pornește odată cu poza: așteaptă până poza stă PE LOC și abia apoi se
+      aprinde lin (1,5 s + 0,4 s). Măsurat pe cadre: rotirea frânează devreme, dar poza încă alunecă 4 px la 1,3 s și 1 px la 1,65 s; cu rama
+      aprinsă de la 1 s (prima încercare, respinsă) se vedea poza mișcându-se în ramă. La ieșirea din ecran rama se stinge pe loc.
+   2) Varianta scurtă de la derulare rapidă (`.is-fast`, 0,9 s; cerută 11-11) e oprită: pe telefon aproape orice derulare trece de prag,
+      deci poza apărea mereu pe repede. Durata e mereu 1,8 s.
+   Culorile ramei rămân ale fiecărui card. `!important`: cardurile au propriul `transition: box-shadow …`, mai specific. */
+@media (prefers-reduced-motion: no-preference) {
+  .fall-box.fall-side { transition: box-shadow 0s, background-color 0s !important; }
+  .fall-box.fall-side:not(.is-in) { background-color: transparent !important; }
+  /* 2026-12-17, Vlad: „un picuț cam greu apare rămcuța” → pornește la 1,2 s în loc de 1,5 s; durata (0,4 s) neschimbată */
+  .fall-box.fall-side.is-in { transition: box-shadow 0.4s ease 1.2s, background-color 0.4s ease 1.2s !important; }
+  .fall-box.fall-side.is-fast :is(img, video) { transition-duration: 1.8s, 1.8s, 1.8s, 0.5s; }
+  /* 3) 2026-12-17, Vlad, pe iPhone, la a doua poză: „la final parcă se ridică un pixel, din cauza rămcuței”; apoi, după prima încercare:
+     „în partea de jos stă poza peste rămcuță și sus avem prea gros stratul bej”. Nu se reproduce în WebKit pe Mac.
+     Cauza: cât se rotește, poza e desenată pe un strat propriu al plăcii video, așezat pe pixeli întregi, iar cardul (rama + fondul) e
+     desenat cu pagina, la poziția lui reală, care are zecimale (alta la fiecare poză, de aceea la prima nu se vede). Între ele rămâne până
+     la un pixel: poza stă puțin mai jos decât rama. La sfârșitul rotirii stratul dispare și poza sare la loc („se ridică un pixel”).
+     Respins: `will-change` pe POZĂ. Ține stratul pentru totdeauna, deci decalajul rămâne (exact ce a descris Vlad: poza peste ramă jos,
+     fond bej gros sus). Corect: stratul e al CARDULUI. Rama, fondul și poza sunt atunci desenate împreună, pe aceeași grilă de pixeli, iar
+     poza stă la 0,0 în cardul ei și în timpul rotirii, și după. Cost: un strat per card (sunt două). */
+  .fall-box.fall-side { will-change: transform; }
 }
 @media (prefers-reduced-motion: reduce) {
   .fall-box { opacity: 1; transform: none; filter: none; transition: none; }

@@ -269,6 +269,30 @@ export const ClipLightbox = ({ index, onClose, onStep }: { index: number; onClos
     return () => window.removeEventListener('keydown', onKey);
   }, [close, onStep, toggleSound, togglePause]);
 
+  /* 2026-12-16 (Vlad: „de ce cântă clipurile chiar dacă nu sunt pe site?”): cu fereastra clipului deschisă, la schimbarea filei sau a aplicației
+     clipul mergea mai departe cu sunet, iar la sfârșit trecea singur la următorul, la nesfârșit. Acum se oprește când pagina nu mai e în față
+     și pornește la loc la întoarcere, doar dacă noi l-am oprit (nu și dacă omul îl pusese pe pauză). */
+  useEffect(() => {
+    let byUs = false;
+    const onVis = () => {
+      const v = videoRef.current;
+      if (!v) return;
+      if (document.hidden) {
+        if (!v.paused) { v.pause(); byUs = true; }
+      } else if (byUs) {
+        byUs = false;
+        v.play()?.catch(() => {});
+      }
+    };
+    const onHide = () => { const v = videoRef.current; if (v && !v.paused) { v.pause(); byUs = true; } };
+    document.addEventListener('visibilitychange', onVis);
+    window.addEventListener('pagehide', onHide);
+    return () => {
+      document.removeEventListener('visibilitychange', onVis);
+      window.removeEventListener('pagehide', onHide);
+    };
+  }, []);
+
   const two = (n: number) => String(n).padStart(2, '0');
 
   return createPortal(

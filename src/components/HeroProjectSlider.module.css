@@ -669,3 +669,14 @@
     transition-delay: 0.1s;
   }
 }
+
+/* 2026-12-17, Vlad (telefon): „dacă apăs un pic alături de buton, tot să se schimbe proiectul; foarte ușor apeși unde nu trebuie și intri în
+   proiectul în care n-ai dorit”. Toată poza e link spre proiect, iar săgeata are 46 × 46 px: orice atingere la un milimetru de ea deschidea
+   proiectul. Acum săgeata are în jur o zonă de apăsare invizibilă (un ::before al butonului): până în marginea ecranului spre exterior,
+   30 px spre interior, 34 px sus și jos, adică 93 × 114 px în loc de 46 × 46. Nu se vede și nu schimbă nimic din aspect; apăsarea în zonă
+   aprinde săgeata la fel ca apăsarea pe ea. Doar pe ecrane tactile: cu mouse-ul ținta e precisă și zona ar fura clickuri de pe poză. */
+@media (hover: none) and (pointer: coarse) {
+  .arrow::before { content: ''; position: absolute; }
+  .arrowLeft::before { inset: -34px -30px -34px -17px; }
+  .arrowRight::before { inset: -34px -17px -34px -30px; }
+}

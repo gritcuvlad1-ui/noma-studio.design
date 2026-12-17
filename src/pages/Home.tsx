@@ -153,12 +153,16 @@ const Home = () => {
                   {/* 2026-11-18, cerut: secțiunea serviciilor în oglindă față de „Cine suntem noi?”: textul în ramă în stânga, cuvântul vertical în mijloc,
                       o singură poză în dreapta: cea cu planurile (echipa-2; cea cu laptopul, echipa-1, nu se mai folosește aici). Poza din ~/Downloads (IMG_5408.JPG),
                       480/720/960 px, AVIF + WebP (public/servicii/echipa-2-*). Rama ca la cardurile din homepage, nuanța vișinie. */}
+                  {/* 2026-12-17, Vlad: „iar avem prea mult pod, dar subiectul nu se vede în întregime”. Poza veche (echipa-2-*) era cadrul întreg al
+                      originalului: o treime de perete gol deasupra capetelor. Decupaj nou după subiect (echipa-2b-*, 4:5, din IMG_5408.JPG rotit:
+                      x 128, y 1428, 3427 × 4284 px): 12 % aer deasupra capului, oamenii și planurile ocupă lățimea, baza originalului păstrată
+                      (picioarele sunt tăiate chiar în fotografie, la pantofi). */}
                   <div className="services-photos">
                     <FallPhoto className="services-photo" right side>
                       <picture>
-                        <source type="image/avif" srcSet="/servicii/echipa-2-480.avif 480w, /servicii/echipa-2-720.avif 720w, /servicii/echipa-2-960.avif 960w" sizes="(max-width: 560px) 88vw, (max-width: 699px) 640px, 36vw" />
-                        <source type="image/webp" srcSet="/servicii/echipa-2-480.webp 480w, /servicii/echipa-2-720.webp 720w, /servicii/echipa-2-960.webp 960w" sizes="(max-width: 560px) 88vw, (max-width: 699px) 640px, 36vw" />
-                        <img src="/servicii/echipa-2-720.webp" width={720} height={960} alt={t.home.servicesPhoto2Alt} loading="lazy" decoding="async" />
+                        <source type="image/avif" srcSet="/servicii/echipa-2b-480.avif 480w, /servicii/echipa-2b-720.avif 720w, /servicii/echipa-2b-960.avif 960w" sizes="(max-width: 560px) 88vw, (max-width: 699px) 640px, 36vw" />
+                        <source type="image/webp" srcSet="/servicii/echipa-2b-480.webp 480w, /servicii/echipa-2b-720.webp 720w, /servicii/echipa-2b-960.webp 960w" sizes="(max-width: 560px) 88vw, (max-width: 699px) 640px, 36vw" />
+                        <img src="/servicii/echipa-2b-720.webp" width={720} height={900} alt={t.home.servicesPhoto2Alt} loading="lazy" decoding="async" />
                       </picture>
                     </FallPhoto>
                   </div>

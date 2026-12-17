@@ -715,8 +715,8 @@ export const projects: Project[] = [
     heroImage: '/portofoliu-studio9/img_4355.webp',
     heroFocus: 'center center',
     images: ['/portofoliu-studio9/img_4029.webp', '/portofoliu-studio9/img_4002.webp', '/portofoliu-studio9/img_4382.webp'],
+    /* 2026-12-17, Vlad: prima poză din galerie (img_3604) scoasă, „am pus-o din greșeală”. Fișierele ei au rămas în public/portofoliu-studio9. */
     allImages: [
-      '/portofoliu-studio9/img_3604.webp',
       '/portofoliu-studio9/img_3999.webp',
       '/portofoliu-studio9/img_4001.webp',
       '/portofoliu-studio9/img_4002.webp',

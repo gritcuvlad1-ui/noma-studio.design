@@ -274,6 +274,7 @@
   min-width: 0;
 }
 .services-photo {
+  --fall-r: 14px; /* raza cardului, pentru tăietura pozei cât se rotește (FallPhoto.css) */
   flex: 1 1 0;
   min-width: 0;
   aspect-ratio: 4 / 5;
@@ -288,6 +289,18 @@
 /* rama apare odată cu poza (efectul „cade frumos”, FallPhoto.css) */
 .services-photo.fall-box { box-shadow: 0 0 0 1px rgba(255,255,255,0), 0 0 0 2px rgba(98, 96, 60,0), 0 10px 26px rgba(61,43,31,0); transition: box-shadow 1.5s cubic-bezier(0.83,0,0.17,1); }
 .services-photo.fall-box.is-in { box-shadow: 0 0 0 1px rgba(255,255,255,0.92), 0 0 0 2px rgba(98, 96, 60,0.5), 0 10px 26px rgba(61,43,31,0.12); }
+/* 2026-12-17, Vlad: „de ce la a doua poză, când apare rămcuța, se ridică puțin poza?”. Rama acestui card are și o umbră moale dedesubt (10 px
+   mai jos); apărută la sfârșit, odată cu liniile ramei, sub o poză deja așezată, se citea ca o ridicare (poza fondatorilor n-are umbră).
+   Aici umbra crește cât poza încă se așază (0,85–1,2 s, când poza acoperă deja cardul), iar la sfârșit (1,2–1,6 s) se aprind doar cele două
+   linii ale ramei, la timpul din FallPhoto.css. Aceleași culori și aceeași stare finală. Pe orice lățime („pe desktop ca pe telefon”). */
+@media (prefers-reduced-motion: no-preference) {
+  .services-photo.fall-box.fall-side.is-in { animation: services-photo-frame 1.6s linear both; }
+}
+@keyframes services-photo-frame {
+  0%, 53% { box-shadow: 0 0 0 1px rgba(255,255,255,0), 0 0 0 2px rgba(98, 96, 60,0), 0 10px 26px rgba(61,43,31,0); }
+  75% { box-shadow: 0 0 0 1px rgba(255,255,255,0), 0 0 0 2px rgba(98, 96, 60,0), 0 10px 26px rgba(61,43,31,0.12); }
+  100% { box-shadow: 0 0 0 1px rgba(255,255,255,0.92), 0 0 0 2px rgba(98, 96, 60,0.5), 0 10px 26px rgba(61,43,31,0.12); }
+}
 .services-photo picture,
 .services-photo img {
   display: block;
@@ -357,7 +370,9 @@
   }
   /* 2026-11-18, cerut: secțiunea nu se mai termină sub butonul plutitor „Vezi prețurile…” (stă la ~82 px de jos): spațiu dedesubt cât butonul + aer,
      ca ultimul rând să poată fi citit înainte să urce peste ea secțiunea „Hai să vorbim” */
-  .home .project-inquiry { padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px)); } /* 128 → 100 px (cerut „nu chiar atât de mare”); textul se termină la ~30 px deasupra butonului */
+  /* 2026-12-17, cerut de Vlad: „pe telefon trebuie scos spațiul mort de jos, să fie ca la distanța de sus a secțiunii”. Jos = aceeași valoare ca sus.
+     Respins: 128 px, apoi 100 px + safe-area (erau pentru scroll-ul „pe pagini”, când secțiunea stătea pe loc sub butonul plutitor). */
+  .home .project-inquiry { padding-bottom: clamp(24px, calc(var(--app-vh, 1vh) * 4), 40px); }
   .services-copy p { margin: 0; }
   .services-copy-lead { margin-bottom: 0 !important; }
   .services-list { margin: 0; }
@@ -709,10 +724,10 @@
 .home-contact-slot:empty {
   min-height: 900px;
 }
-/* telefon: secțiunea are 1067px (măsurat 2026-12-07 la 375 și 360, după cardurile mai înalte); cu 900 pagina se lungea când apărea */
+/* telefon: secțiunea are 935px la 375 și 942px la 360 (măsurat 2026-12-17, după ce spațiul de jos a devenit egal cu cel de sus; era 1067px) */
 @media (max-width: 767px) {
   .home-contact-slot:empty {
-    min-height: 1067px;
+    min-height: 940px;
   }
 }
 
@@ -1079,3 +1094,20 @@
 .home-rise-next { --home-exit-run: 0px; }
 /* sub slider nu mai e gol: ceața verde stă peste baza pozei (cum se vedea când secțiunea urca peste ea), nu peste o fâșie cafenie */
 .home-rise { margin-top: 0; }
+
+/* 2026-12-17 seara, Vlad: „pe desktop și pe telefon să fie și mai mic, fin, fade-ul între secțiuni” → jumătate: 1,5 % din ecran, 10–18 px
+   (era 3 %, 20–36 px; 23 → 12 px la 774). Doar întinderea.
+   2026-12-16, cerut de Vlad: „în homepage de făcut un fade și mai fin ori de scos cu totul, la fiecare secțiune”. S-a schimbat DOAR întinderea:
+   pe jumătate față de 2026-12-09. Desktop 6% din ecran (38–70 px) → 3% (20–36 px); telefon 8% (44–72 px) → 4% (22–36 px). Culorile și curba
+   sunt aceleași. Pentru „scos cu totul”: `--home-fade-h: 0px` aici. */
+.home-rise,
+.home-rise-next {
+  --home-fade-h: clamp(10px, calc(var(--app-vh, 1vh) * 1.5), 18px);
+}
+@media (max-width: 768px) {
+  .home-rise,
+  .home-rise-next {
+    /* 2026-12-17, Vlad: „și pe telefon tot așa fade fin să fie” → aceeași valoare ca pe desktop (era 4%, 22–36 px) */
+    --home-fade-h: clamp(10px, calc(var(--app-vh, 1vh) * 1.5), 18px);
+  }
+}

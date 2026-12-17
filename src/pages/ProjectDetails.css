@@ -1467,10 +1467,20 @@
     background-clip: border-box;
     -webkit-text-fill-color: currentColor;
   }
-  .pd-hero-caption .pd-title,
-  .pd-hero-caption .pd-meta-details,
   .pd-hero-caption [data-glass-tone] { filter: none; }
-  .pd-hero-caption { filter: drop-shadow(0 0 2px rgba(28, 20, 16, 0.75)) drop-shadow(0 2px 8px rgba(0, 0, 0, 0.5)); }
+  /* 2026-12-17, Vlad (telefon): „nu înțeleg de ce apare umbra mai greu decât textul de pe poza principală”. Umbra stătea pe învelișul
+     `.pd-hero-caption`, iar titlul și datele dinăuntru au animație de intrare proprie (opacitate + mișcare, pe strat separat): pe iPhone
+     umbra învelișului se desenează abia când animația copiilor s-a terminat. Acum aceeași umbră stă pe elementele care se animă, deci
+     apare odată cu ele. Aceleași valori. */
+  .pd-hero-caption { filter: none; }
+  .pd-hero-caption .pd-title,
+  .pd-hero-caption .pd-meta-details { filter: drop-shadow(0 0 2px rgba(28, 20, 16, 0.75)) drop-shadow(0 2px 8px rgba(0, 0, 0, 0.5)); }
   .pd-gallery-section { padding-top: 33px; }
   .pd-gallery-title { margin-bottom: 30px; }
+}
+
+/* 2026-12-17, Vlad (telefon): săgeata „înapoi” din stânga sus „nu mi se pare profesionistă deloc” → ascunsă pe telefon; înapoi se merge cu
+   glisarea spre dreapta (ProjectDetails.tsx) sau cu gestul browserului. Pe desktop și pe tabletă rămâne. Aceeași condiție ca în JS. */
+@media (hover: none) and (pointer: coarse) and (max-width: 768px) {
+  .pd-floating-back { display: none; }
 }

@@ -107,7 +107,7 @@
     column-gap: calc(72 * var(--px));
     align-items: stretch; /* poza, cuvântul și rama textului au aceeași înălțime */
   }
-  .noma-about-card { border-radius: calc(16 * var(--px)); aspect-ratio: auto; min-height: calc(647 * var(--px)); } /* 4:5 la referință; dacă textul e mai înalt (scris la minim 12 px), poza îl urmează */
+  .noma-about-card { --fall-r: calc(16 * var(--px)); border-radius: calc(16 * var(--px)); aspect-ratio: auto; min-height: calc(647 * var(--px)); } /* 4:5 la referință; dacă textul e mai înalt (scris la minim 12 px), poza îl urmează */
   /* poza umple cardul fără să-i dea înălțimea (proporția ei de 2:3 ar întinde rândul la 776 px în loc de 647) */
   .noma-about-card img { position: absolute; inset: 0; }
   .noma-about-intro-copy {
@@ -156,5 +156,6 @@
 /* 2026-12-07, cerut (telefon: „la a 2-a secțiune poza mai sus, e spațiu mort”): deasupra pozei erau 97 px, față de 32 px la secțiunea a 3-a.
    Aceeași valoare ca `.project-inquiry` pe telefon (Home.css), ca cele două secțiuni să înceapă la fel. */
 @media (max-width: 699px) {
-  .noma-about { padding-top: clamp(24px, calc(var(--app-vh, 1vh) * 4), 40px); }
+  /* 2026-12-17, cerut de Vlad: jos la fel ca sus pe telefon (era clamp(72px, 12vh, 140px) = 97 px la 812, „spațiu mort”) */
+  .noma-about { padding-top: clamp(24px, calc(var(--app-vh, 1vh) * 4), 40px); padding-bottom: clamp(24px, calc(var(--app-vh, 1vh) * 4), 40px); }
 }

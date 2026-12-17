@@ -181,6 +181,11 @@ export const ro: Translations = {
     introTextResidential: 'De la apartamente compacte la case și penthouse-uri, proiectăm interioare adaptate modului în care locuiești. De la planimetrie și mobilier la iluminat și finisaje, fiecare alegere ține cont de rutina ta și de stilul pe care îl preferi. Găsește în portofoliul nostru idei pentru amenajarea locuinței tale.',
     introLeadCommercial: 'Explorează proiectele comerciale',
     introTextCommercial: 'Proiectăm birouri, magazine, showroom-uri, restaurante și cafenele. Organizăm zonele de lucru, de expunere sau de servire în funcție de activitate și de traseele clienților și ale echipei. Prin materiale, iluminat și mobilier, integrăm identitatea brandului în amenajare. Vezi cum am aplicat aceste soluții în proiectele noastre.',
+    /* 2026-12-17, Vlad (telefon): „la proiecte trebuie scurtat textul, să nu arate obositor; în loc de enumerare lungă: de la apartamente compacte
+       la penthouse-uri, de la planimetrie la finisaje”. Variantele de telefon scurtează DOAR enumerările, restul frazelor rămâne („nuuu, doar am spus că putem scurta enumerările”; prima încercare,
+       o singură frază, respinsă). Pe desktop rămâne textul cu enumerările lungi („ne permitem, ca să umple spațiul”). Se comută din Portofoliu.css. */
+    introTextResidentialShort: 'De la apartamente compacte la penthouse-uri, proiectăm interioare adaptate modului în care locuiești. De la planimetrie la finisaje, fiecare alegere ține cont de rutina ta și de stilul pe care îl preferi. Găsește în portofoliul nostru idei pentru amenajarea locuinței tale.',
+    introTextCommercialShort: 'De la birouri la restaurante, proiectăm spații comerciale. Organizăm zonele în funcție de activitate și de traseele clienților și ale echipei. Prin materiale, iluminat și mobilier, integrăm identitatea brandului în amenajare. Vezi cum am aplicat aceste soluții în proiectele noastre.',
     sectionResidential: 'Rezidențiale',
     sectionCommercial: 'Comerciale',
     otherResidential: 'Vezi și proiectele rezidențiale',

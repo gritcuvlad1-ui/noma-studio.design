@@ -349,7 +349,11 @@ const Portofoliu = () => {
               cele 3 puncte (semnul dintre texte de pe site), apoi restul, centrat, Jost subțire */}
           <div className="portfolio-intro">
             {/* 2026-11-21, cerut: eticheta mică „Explorează proiectele rezidențiale/comerciale” scoasă (repeta titlul paginii), cu cele trei puncte de sub ea. Textele rămân în i18n (introLead*). */}
-            <p className="portfolio-intro__text">{isCommercial ? t.portfolio.introTextCommercial : t.portfolio.introTextResidential}</p>
+            <p className="portfolio-intro__text">
+              {/* textul lung pe desktop, varianta scurtă pe telefon (≤ 768 px, Portofoliu.css); amândouă sunt în HTML */}
+              <span className="portfolio-intro__long">{isCommercial ? t.portfolio.introTextCommercial : t.portfolio.introTextResidential}</span>
+              <span className="portfolio-intro__short">{isCommercial ? t.portfolio.introTextCommercialShort : t.portfolio.introTextResidentialShort}</span>
+            </p>
           </div>
         </div>
       </section>

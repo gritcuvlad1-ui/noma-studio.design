@@ -1426,7 +1426,7 @@ button {
 @media (max-width: 768px) {
   /* 2026-11-18, cerut: pe telefon bara (logo, limba, hamburger) puțin mai jos față de marginea de sus: +6 px peste zona sigură */
   .noma-header { padding-top: calc(env(safe-area-inset-top) + 8px); } /* 2026-12-02: măsurat: centrul logoului e la padding + 20 px, mijlocul barei la (padding + înălțimea containerului) / 2 ⇒ egale la padding = 8 px, pe orice înălțime de container */
-  .brand-logo { height: 24px; }
+  .brand-logo { height: 27px; margin-block: -1.5px; } /* marginea negativă ține cutia de 24 px: centrul logoului rămâne pe linia limbii și a hamburgerului (măsurat) */ /* 2026-12-17, Vlad: „pe telefon trebuie puțin mai mare logoul, navbarul nu trebuie mărit”: 24 → 27 px (~121 px lățime); bara rămâne 57 px */
   /* limba și hamburgerul pe aceeași linie cu logoul (măsurat: logo la 20px, ele la 24px de sus) */
   .noma-header .lang-switcher,
   .noma-header .burger-btn {
@@ -1890,10 +1890,7 @@ button {
   transition: color 0.6s cubic-bezier(0.22, 1, 0.36, 1), background 0.6s ease;
 }
 
-/* rama logo-ului (filtrul din NomaLogo.tsx): opusul culorii logo-ului, ca la linkuri */
-.nl-flood {
-  flood-color: var(--logo-outline, transparent);
-}
+/* rama logo-ului: din 2026-12-17 e o linie vectorială în NomaLogo.tsx, colorată direct din `--logo-outline` (filtrul și `.nl-flood` scoase) */
 .noma-header.nav-adaptive[data-nav-tone] .brand-logo {
   --logo-outline: #62603c;
 }
@@ -2687,4 +2684,125 @@ body .overlay-nav .nav-link.nav-sublink[aria-current='page'] { color: #d6d3a8; }
 .noma-header .nav-brand .brand-logo {
   color: #000 !important; /* 2026-12-08, la cererea lui Vlad: negru pur, ca să-i arate clientului varianta cerută de el; griul nisipos era #5a4d40 */
   --logo-outline: #f6eddc !important;
+  --logo-outline-phone-opacity: 0.55;
+}
+
+/* ═══ 2026-12-17, cerut de Vlad: „la logo avem negru și contur alb, iar la linkuri să facem invers (scris alb și contur negru), totul cât mai
+   elegant și finuț”, apoi „bulinele la hover să fie și ele în ton” ═══
+   Linkurile din bară și butonul de limbă iau perechea logoului, inversată: corp crem `#f6eddc` (rama logoului) + contur negru `#000` (corpul
+   logoului), pe ORICE fundal, deci nu mai trec pe verde pe paginile deschise. Conturul: 0,8 px cu `paint-order: stroke fill` ⇒ ~0,4 px vizibil,
+   aceeași grosime ca rama de litere stabilită pe 10-31. Pătrățica de hover păstrează principiul vechi (ia culoarea textului, scrisul din ea e
+   culoarea opusă): sticlă crem + scris negru, adică exact logoul. Variabilele stau pe link, nu pe header, ca meniurile de sub Proiecte și RO
+   (`.nav-opt`) să rămână cum sunt. Înainte: repaus `#efece6` fără contur pe închis, `#4f4d2f` pe deschis; pătrățică bej + scris `#4f4d2f`,
+   respectiv kaki + scris crem. */
+.noma-header.nav-adaptive .nav-links-desktop > li > .nav-act,
+.noma-header.nav-adaptive .lang-toggle.nav-act {
+  --nav-act-text: #000; /* 2026-12-17, seara, Vlad: „mai bine să fie linkurile așa full un fel de negru și rămcuța ca la logo”; era crem #f6eddc cu contur negru */
+  --nav-act-square: color-mix(in srgb, #f6eddc 64%, transparent);
+  --nav-act-ink: #000;
+  --nav-act-ring: #000; /* 2026-12-17, Vlad, pe captura pătrățicii: „ar trebui rămcuțele tot să fie ceva un negru”; era crem rgba(255,246,228,.7) */
+  --nav-act-shine: rgba(255, 255, 255, 0.55);
+}
+/* 2026-12-17, seara târziu, Vlad, pe captura linkului negru cu contur: „linkurile fără rămcuță”. Conturul literelor e scos (0); respinse
+   în aceeași zi: contur negru pe scris crem, apoi contur crem `#f6eddc` 0,8 px pe scris negru. */
+.noma-header.nav-adaptive[data-nav-tone] .nav-links-desktop > li > .nav-act .nav-act-rel,
+.noma-header.nav-adaptive[data-nav-tone] .lang-toggle.nav-act .nav-act-rel {
+  -webkit-text-stroke-width: 0;
+}
+
+/* 2026-12-17: la dansul de la hover literele logoului urcă 3 px și se rotesc, deci ies din cutia SVG-ului (desenul o umple exact), iar SVG-ul
+   taie ce iese: literei „n” și lui „o” li se tăia rama sus, lui „a” în dreapta (Vlad: „ramcuța se buguiește la primele 2 litere”). Cutia nu
+   mai taie; zona filtrului de ramă e lărgită în NomaLogo.tsx. Verificat pe bandă de cadre la 3×. */
+.noma-header .nav-brand .brand-logo {
+  overflow: visible;
+}
+
+/* ═══ 2026-12-17, Vlad: „navbarul meu este prea transparent, poate să avem fix efectul de sticlă pe care îl avem în meniurile care se deschid,
+   așa mai bej bronzat” ═══
+   Sticla barei (`::after`) ia exact valorile meniurilor Proiecte / limbă: crem `rgba(246,237,220,.12)` + blur 14 px + saturație 140%.
+   Respinse, în ordine: văl alb 3% + blur 7 px (11-23, „aproape transparentă cu totul”); crem 64% cu ramă și scris negru (12-17, „ce ați
+   făcut”); cafeniul pastilei „Vezi prețurile” copiat pe bară (12-17, încercat la cererea lui, apoi „nu, nu, mai bine cum era culoarea aceea
+   de bej”). Doar de la 993 px în sus (bara cu linkuri): pe telefon Safari își ia culoarea barei de sus din navbar, deci acolo rămâne cum e
+   până confirmă Vlad pe iPhone. */
+@media (min-width: 993px) {
+  .noma-header.nav-adaptive::after {
+    background: rgba(246, 237, 220, 0.12);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
+  }
+}
+
+/* ═══ 2026-12-17, Vlad, pe captura meniului „Proiecte”: „meniul care se deschide trebuie să fie în culorile de la navbar, n-avem cum să avem
+   rămcuță verde și scrisul verde” ═══
+   Sticla meniurilor (Proiecte și limbă) rămâne EXACT cum e (crem 12% + blur 14 px; schimbarea ei a fost respinsă în aceeași zi). Se schimbă
+   doar rama și scrisul, pe culorile linkurilor din bară: ramă neagră 1 px (ca pătrățica de hover), scris crem `#f6eddc` cu contur negru
+   0,8 px (`paint-order`), pe orice fundal. La hover scrisul luminează ca până acum (alb + halou cald), acum la fel pe ambele tonuri.
+   Înainte: ramă crem + inel verde pe închis / ramă verde pe deschis; scris `#efece6` / `#4f4d2f`; hover pe deschis `#2f2e1b`.
+   `!important`: regulile de ton au cinci clase și atribute. */
+.noma-header.nav-adaptive .lang-dropdown {
+  --nav-act-text: #000; /* seara: scrisul urmează linkurile, acum negru cu contur crem */
+  border-color: #000 !important;
+  box-shadow: none !important;
+}
+/* scrisul din meniuri urmează linkurile: negru, fără contur (conturul crem scos odată cu al linkurilor) */
+/* 2026-12-17, seara târziu, Vlad, pe captura opțiunii luminate: „la hover nu trebuie să fie alb, arată de buget, poate un bej”.
+   Scrisul opțiunii la hover: bejul cald al haloului (`#ffe4bd`, `--hv-ring`) în loc de alb `#fff`; haloul și durata rămân. Pe ton deschis
+   revine regula din 11-16 (kaki închis `#2f2e1b` + halou), fiindcă bej pe sticlă crem nu se citește; albul forțat pe deschis e scos. */
+@media (hover: hover) and (pointer: fine) {
+  .noma-header.nav-adaptive .lang-dropdown:not([data-tone='light']) .lang-option:hover .nav-opt,
+  .noma-header.nav-adaptive .lang-dropdown:not([data-tone='light']) .lang-option.active:hover .nav-opt,
+  .noma-header.nav-adaptive .lang-dropdown:not([data-tone='light']) .lang-option:focus-visible .nav-opt {
+    color: #ffe4bd !important;
+  }
+}
+@media (hover: none) {
+  .noma-header.nav-adaptive .lang-dropdown:not([data-tone='light']) .lang-option:active .nav-opt {
+    color: #ffe4bd !important;
+  }
+}
+
+/* 2026-12-17, seara, Vlad: „și linia de la navbar tot neagră să fie”, apoi „mai bine cum era linia, doar că un pic mai spre negru”.
+   Construcția din 11-23 rămâne (linie fină translucidă 1 px + umbra foarte fină de sub ea, neatinsă); se schimbă doar culoarea liniei: din
+   alb 40% în cafeniul închis al proiectului `rgba(61, 43, 31, .38)` (cel din umbra ei). Respins: negru plin `#000` fără umbră.
+   Pe toate lățimile; cu meniul hamburger deschis rămâne cum era. */
+.noma-header.nav-adaptive:not(.nav-open) {
+  border-bottom-color: rgba(61, 43, 31, 0.38);
+}
+/* pe iOS bara ascunsă își păstrează cutia pe loc (blocul din 12-08 de mai sus), deci linia ei trebuie să rămână invizibilă și acum */
+@supports (-webkit-touch-callout: none) {
+@media (max-width: 992px) and (hover: none) and (pointer: coarse) {
+  .noma-header.nav-adaptive.nav-hidden:not(.nav-open) { border-bottom-color: transparent; }
+}
+}
+
+/* 2026-12-17, seara târziu, Vlad: „pe telefon de ce navbarul nu este negru?”. Liniile hamburgerului (bara închisă) iau negrul linkurilor
+   și al logoului pe orice fundal; erau crem `#f6eddc` pe închis și verde `#62603c` pe deschis. Cu meniul deschis (X) rămân cum erau.
+   Tot aici: conturul moștenit de scrisul opțiunilor din meniuri (0,8 px kaki de pe `.lang-option`) e adus la 0, ca la linkuri. */
+.noma-header.nav-adaptive[data-nav-tone]:not(.nav-open) .burger-btn .burger-line,
+.noma-header.nav-adaptive[data-nav-tone]:not(.nav-open) .burger-btn[data-tone] .burger-line {
+  background: #000;
+}
+.noma-header.nav-adaptive .lang-dropdown .lang-option .nav-opt {
+  -webkit-text-stroke-width: 0;
+}
+
+/* 2026-12-17, Vlad, pe telefon: „prea repede apare linia de la navbar”, apoi „chiar e greu să fie ca pe desktop? pe telefon apare ciudat”.
+   Pe desktop linia face parte din bara care coboară toată odată. Pe iOS cutia barei stă pe loc (blocul din 12-07, pentru culoarea barei
+   Safari) și coboară doar conținutul și sticla, iar linia era desenată pe cutie: se aprindea singură, pe locul ei final. Acum, pe iOS, linia
+   și umbra ei sunt desenate pe stratul de sticlă (`::after`), care coboară și urcă împreună cu logoul și butoanele: aceeași mișcare ca pe
+   desktop, fără nicio temporizare separată. Cutia își păstrează marginea de 1 px, dar transparentă (înălțimea barei nu se schimbă).
+   Respinse în aceeași seară: linia pe cutie cu întârziere de 0,6 s („prea târziu”), 0,3 s și 0,15 s („tot întârzie”, „apare ciudat”).
+   Cu meniul hamburger deschis rămâne cum era. */
+@supports (-webkit-touch-callout: none) {
+@media (max-width: 992px) and (hover: none) and (pointer: coarse) {
+  .noma-header.nav-adaptive:not(.nav-open) {
+    border-bottom-color: transparent;
+    box-shadow: none;
+  }
+  .noma-header.nav-adaptive:not(.nav-open)::after {
+    bottom: -1px; /* peste marginea de 1 px a cutiei: linia stă exact unde stătea */
+    border-bottom: 1px solid rgba(61, 43, 31, 0.38);
+    box-shadow: 0 1px 0 rgba(61, 43, 31, 0.09);
+  }
+}
 }

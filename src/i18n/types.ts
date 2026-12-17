@@ -186,6 +186,8 @@ export interface Translations {
     introTextResidential: string;
     introLeadCommercial: string;
     introTextCommercial: string;
+    introTextResidentialShort: string;
+    introTextCommercialShort: string;
     sectionResidential: string;
     sectionCommercial: string;
     otherResidential: string;

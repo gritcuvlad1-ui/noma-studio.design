@@ -158,9 +158,31 @@ if (typeof window !== 'undefined') {
   t.onload = () => { avifOk = t.width > 0; };
   t.src = 'data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADybWV0YQAAAAAAAAAoaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAGxpYmF2aWYAAAAADnBpdG0AAAAAAAEAAAAeaWxvYwAAAABEAAABAAEAAAABAAABGgAAAB0AAAAoaWluZgAAAAAAAQAAABppbmZlAgAAAAABAABhdjAxQ29sb3IAAAAAamlwcnAAAABLaXBjbwAAABRpc3BlAAAAAAAAAAIAAAACAAAAEHBpeGkAAAAAAwgICAAAAAxhdjFDgQ0MAAAAABNjb2xybmNseAACAAIAAYAAAAAXaXBtYQAAAAAAAAABAAEEAQKDBAAAACVtZGF0EgAKCBgANogQEAwgMg8f8D///8WfhwB8+ErK42A=';
 }
-export function lightboxSrc(src: string): string {
-  if (XL_IMAGES[src]) return encodeURI(src.replace(/\.webp$/i, avifOk ? '-xl.avif' : '-xl.webp'));
-  return largestSrc(src);
+/* 2026-12-17, Vlad (telefon): „foarte greu se încarcă pozele de pe fiecare proiect”. Măsurat la 4 Mbps: grila e ușoară (11 KB pe poză), dar poza
+   mărită cerea mereu cea mai mare variantă, iar unde nu exista „-xl” lua originalul WebP: 300–480 KB și 0,7–1 s la fiecare poză, pe un ecran de
+   390 px. Acum:
+   1) se alege cea mai mică variantă care acoperă ecranul (`needPx` = lățimea ecranului × densitatea de pixeli); dacă niciuna nu ajunge, cea mai mare;
+   2) AVIF la toate variantele, nu doar la „-xl” (fiecare WebP din portofoliu are geamăn AVIF, verificat pe cele 4090 de fișiere din manifest);
+      browserele fără AVIF primesc WebP, ca înainte.
+   Pe desktop mare alegerea rămâne cea de dinainte (cea mai mare variantă), doar în AVIF. */
+export function lightboxSrc(src: string, needPx = Infinity): string {
+  if (!IMAGE_META[src]) return largestSrc(src); /* poză din afara manifestului (ex. cover din admin): fără variante */
+  const cands: Array<[string, number]> = [];
+  for (const suf of ['-sm', '-md', '', '-lg']) {
+    const p = suf ? variantPath(src, suf) : src;
+    const w = widthOf(p);
+    if (w) cands.push([p, w]);
+  }
+  if (XL_IMAGES[src]) cands.push([variantPath(src, '-xl'), XL_IMAGES[src]]);
+  cands.sort((x, y) => x[1] - y[1]);
+  const pick = (cands.find(([, w]) => w >= needPx) ?? cands[cands.length - 1])[0];
+  return encodeURI(avifOk ? avifOf(pick) : pick);
+}
+
+/** Câți pixeli reali are de umplut poza mărită pe ecranul curent (lățime × densitate, cel mult 3×). */
+export function lightboxNeedPx(): number {
+  if (typeof window === 'undefined') return Infinity;
+  return Math.ceil(window.innerWidth * Math.min(window.devicePixelRatio || 1, 3));
 }
 
 /**
@@ -239,4 +261,18 @@ export function heroSources(src: string): HeroSourceSet | null {
     sources,
     img: { src: encodeURI(`${base}-hero-${h.land[0]}.webp`), srcSet: set('hero', h.land, 'webp'), sizes: landSizes },
   };
+}
+
+/* Poza mărită, pregătită dinainte (2026-12-17, același mesaj al lui Vlad): cât te uiți la o poză se descarcă și vecinele ei, iar poza atinsă
+   pornește de la atingere, nu de la ridicarea degetului. Fiecare adresă se cere o singură dată (`warmed`); referințele se păstrează ca
+   browserul să nu abandoneze descărcarea. */
+const warmed = new Map<string, HTMLImageElement>();
+export function warmLightbox(src: string | undefined): void {
+  if (!src || typeof window === 'undefined') return;
+  const url = lightboxSrc(src, lightboxNeedPx());
+  if (warmed.has(url)) return;
+  const img = new Image();
+  img.decoding = 'async';
+  img.src = url;
+  warmed.set(url, img);
 }

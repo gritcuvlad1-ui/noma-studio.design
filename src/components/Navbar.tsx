@@ -338,10 +338,26 @@ const Navbar: React.FC = () => {
     };
     const onEsc = (e: KeyboardEvent) => { if (e.key === 'Escape') setProjOpen(false); };
 
+    /* 2026-12-17, Vlad: „când apăs Proiecte, nu aleg nimic și dau scroll, meniul nu se închide, asta nu e normal”. La derulare se închid
+       ambele meniuri (Proiecte și limba). Dacă mouse-ul e încă peste ele, `:hover` le-ar ține deschise: `is-hidden` le ascunde până iese
+       mouse-ul (aceeași stare ca după alegerea unei opțiuni). Pragul de 4 px: o tresărire a paginii la deschidere nu le închide. */
+    let menuY = window.scrollY;
+    const onScrollClose = () => {
+      const y = window.scrollY;
+      if (Math.abs(y - menuY) < 4) return;
+      menuY = y;
+      setProjOpen(false);
+      setLangOpen(false);
+      if (projRef.current?.matches(':hover')) setProjHidden(true);
+      if (langRef.current?.matches(':hover')) setLangHidden(true);
+    };
+    window.addEventListener('scroll', onScrollClose, { passive: true });
+
     document.addEventListener('mousedown', onOutside);
     document.addEventListener('mousedown', onOutsideProj);
     document.addEventListener('keydown', onEsc);
     return () => {
+      window.removeEventListener('scroll', onScrollClose);
       document.removeEventListener('mousedown', onOutside);
       document.removeEventListener('mousedown', onOutsideProj);
       document.removeEventListener('keydown', onEsc);
@@ -498,7 +514,8 @@ const Navbar: React.FC = () => {
                 onMouseEnter={danceLogo}
                 onFocus={danceLogo}
               >
-                <NomaLogo className="brand-logo" outline={0.55} />
+                {/* 2026-12-17, cerut de Vlad: „la logo tot faceți așa contur fin”, ca la linkuri: 0.3 unități ≈ 0,44 px pe laptop (era 0.55 ≈ 0,8 px) */}
+                <NomaLogo className="brand-logo" outline={0.3} outlinePhone={0.34} />
               </Link>
             </div>
 
