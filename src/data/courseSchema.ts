@@ -10,7 +10,7 @@ export const COURSE_TITLE = 'Curs de design interior în Chișinău | NOMA Schoo
 export const COURSE_DESCRIPTION =
   /* 150 de caractere, ca data, durata, prețul și certificatul să se vadă întregi în Google (2026-12-06; înainte 181, se tăia
      după „1 februarie”). „6–7 luni” = cele 4–5 luni de lecții live + 2 luni de lucru individual de pe pagină (FORMAT_ROWS). */
-  'Curs avansat de design interior din 1 februarie 2027: 6–7 luni, cu lecții live, 1500 €, certificat. AutoCAD, 3Ds Max, moodboard și lucrul cu clienții.';
+  'Curs avansat de design interior din 1 februarie 2027: 6–7 luni, lecții live, 1000 sau 1500 €, certificat. AutoCAD, 3Ds Max, moodboard și lucrul cu clienții.';
 
 export function courseJsonLd(homeLabel: string) {
   return {
@@ -50,9 +50,13 @@ export function courseJsonLd(homeLabel: string) {
             scheduleTimezone: 'Europe/Chisinau',
           },
           offers: {
-            '@type': 'Offer',
+            /* 2026-12-17, Vlad: cursul are două variante, 1000 € și 1500 € (cardul „Locuri limitate”, FAQ, llms.txt). Ce cuprinde fiecare
+               nu e scris încă nicăieri; când aflăm, devin două Offer cu nume. */
+            '@type': 'AggregateOffer',
             category: 'Paid',
-            price: 1500,
+            lowPrice: 1000,
+            highPrice: 1500,
+            offerCount: 2,
             priceCurrency: 'EUR',
             availability: 'https://schema.org/LimitedAvailability',
             url: COURSE_URL,

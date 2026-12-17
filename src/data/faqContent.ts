@@ -86,7 +86,7 @@ const GROUPS: Record<Language, FaqGroup[]> = {
     {
       title: 'Cursul de design interior',
       items: [
-        { question: 'Cât costă cursul de design interior NOMA School?', answer: 'Cursul costă 1500 €, care pot fi achitați în 2 sau mai multe tranșe. Rezervarea locului se face cu un avans de 200 €, inclus în preț, nu o sumă adițională.' },
+        { question: 'Cât costă cursul de design interior NOMA School?', answer: 'Cursul are două variante, de 1000 € și de 1500 €, care pot fi achitate în 2 sau mai multe tranșe. Rezervarea locului se face cu un avans de 200 €, inclus în preț, nu o sumă adițională.' },
         { question: 'Când începe cursul și cât durează?', answer: 'Seria începe pe 1 februarie 2027 și se încheie pe 11 iunie 2027. Durata este de 4–5 luni, plus 2 luni de lucru individual. Lecțiile live au loc luni și vineri, între orele 17:30 și 19:30.' },
         { question: 'Cursul se desfășoară online sau la sediu?', answer: 'Lecțiile live se desfășoară pe Zoom. Linkul de conectare îl primești pe Telegram înainte de fiecare lecție, iar înregistrarea ți-o trimitem imediat după încheierea ei.' },
         { question: 'Am nevoie de experiență în design interior pentru a face cursul?', answer: 'Nu. Cursul este potrivit pentru începători, dar și pentru persoanele care au mai studiat designul de interior.' },
@@ -131,7 +131,7 @@ const GROUPS: Record<Language, FaqGroup[]> = {
     {
       title: 'Курс дизайна интерьера',
       items: [
-        { question: 'Сколько стоит курс дизайна интерьера NOMA School?', answer: 'Курс стоит 1500 €, оплатить можно в 2 или более платежа. Место бронируется авансом 200 €, который входит в стоимость и не является дополнительной суммой.' },
+        { question: 'Сколько стоит курс дизайна интерьера NOMA School?', answer: 'У курса два варианта, за 1000 € и за 1500 €; оплатить можно в 2 или более платежа. Место бронируется авансом 200 €, который входит в стоимость и не является дополнительной суммой.' },
         { question: 'Когда начинается курс и сколько длится?', answer: 'Поток начинается 1 февраля 2027 года и заканчивается 11 июня 2027 года. Длительность: 4–5 месяцев, плюс 2 месяца самостоятельной работы. Живые занятия проходят по понедельникам и пятницам, с 17:30 до 19:30.' },
         { question: 'Курс проходит онлайн или в офисе?', answer: 'Живые занятия проходят в Zoom. Ссылку для подключения вы получаете в Telegram перед каждым занятием, а запись мы присылаем сразу после его окончания.' },
         { question: 'Нужен ли опыт в дизайне интерьера, чтобы пройти курс?', answer: 'Нет. Курс подходит новичкам, а также тем, кто уже учился дизайну интерьера.' },
@@ -176,7 +176,7 @@ const GROUPS: Record<Language, FaqGroup[]> = {
     {
       title: 'The interior design course',
       items: [
-        { question: 'How much does the NOMA School interior design course cost?', answer: 'The course costs €1500, payable in 2 or more installments. A place is booked with a €200 advance, which is included in the price and is not an extra sum.' },
+        { question: 'How much does the NOMA School interior design course cost?', answer: 'The course comes in two options, €1000 and €1500, payable in 2 or more installments. A place is booked with a €200 advance, which is included in the price and is not an extra sum.' },
         { question: 'When does the course start and how long does it last?', answer: 'The group starts on February 1, 2027 and ends on June 11, 2027. It lasts 4–5 months, plus 2 months of individual work. Live lessons take place on Mondays and Fridays, between 17:30 and 19:30.' },
         { question: 'Is the course online or on site?', answer: 'The live lessons are held on Zoom. You get the joining link on Telegram before each lesson, and we send you the recording right after it ends.' },
         { question: 'Do I need interior design experience to take the course?', answer: 'No. The course suits beginners as well as people who have studied interior design before.' },
