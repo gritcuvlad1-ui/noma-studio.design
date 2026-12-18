@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { colorUnder, luminance, LIGHT_ABOVE } from '../utils/heroTone';
 import { useLanguage } from '../i18n/LanguageContext';
 import './MessengerWidget.css';
 import FaIcon, { type FaIconName } from './FaIcon';
@@ -182,6 +183,16 @@ const MessengerWidget = () => {
     setIsOpen(prev => !prev);
   }, [stopAttention]);
 
+  /* 2026-12-18, Vlad: eticheta e transparentă (doar rama), deci scrisul trebuie să se adapteze fundalului („cumva să fie adaptabil textul
+     ca să fie lizibil”; haloul crem din jurul literelor = respins, „arată de buget”). La intrarea cu mouse-ul citesc culoarea de sub locul
+     etichetei (același cititor ca navbarul, heroTone.ts): fundal închis → scris crem, fundal deschis → scris maro. O singură citire, la hover. */
+  const readTipTone = useCallback((e: { currentTarget: HTMLElement }) => {
+    const el = e.currentTarget;
+    const r = el.getBoundingClientRect();
+    const under = colorUnder(new DOMRect(r.right + 12, r.top + r.height / 2 - 14, 110, 28), el);
+    el.dataset.tipTone = luminance(under) < LIGHT_ABOVE ? 'dark' : 'light';
+  }, []);
+
   /* ─────────────────── RENDER ─────────────────── */
   return (
     <div
@@ -236,6 +247,8 @@ const MessengerWidget = () => {
             target={ch.target}
             tabIndex={isOpen ? 0 : -1}
             data-tooltip={ch.tooltipKey ? t.messenger[ch.tooltipKey] : ch.tooltip}
+            onPointerEnter={readTipTone}
+            onFocus={readTipTone}
           >
             <FaIcon name={ch.icon} />
           </a>

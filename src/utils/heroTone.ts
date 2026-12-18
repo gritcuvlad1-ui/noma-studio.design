@@ -32,7 +32,7 @@ const KAKI = [0x62, 0x60, 0x3c]; // #62603c, verdele NOMA (lupa, cursorul)
 const PAGE_BG: RGB = [0xe8, 0xdc, 0xc0]; // fondul site-ului (#e8dcc0), dacă nu găsim altceva
 
 // poze micșorate, ținute minte (recitirea la scroll costă doar getImageData pe zone mici)
-const imgCache = new Map<string, CanvasRenderingContext2D | null>();
+const imgCache = new Map<string, CanvasRenderingContext2D | null | 'pending'>();
 
 /* 2026-11-20: CLIPURILE. Înainte, pentru un <video> se crea un canvas NOU și se făcea drawImage + getImageData (citire GPU → CPU) la fiecare element al barei și la
    fiecare cadru de derulare: cât timp clipul de pe /renovare trecea pe sub navbar, cadrele ieșeau de 50–200 ms (măsurat în Chrome real, build de producție:
@@ -67,24 +67,49 @@ function mediaCtx(el: HTMLImageElement | HTMLVideoElement, w: number, h: number)
     return ok;
   }
   const key = (el as HTMLImageElement).currentSrc;
-  if (imgCache.has(key)) return imgCache.get(key) ?? null;
+  const hit = imgCache.get(key);
+  if (hit !== undefined) return hit === 'pending' ? null : hit;
   const canvas = document.createElement('canvas');
   canvas.width = SAMPLE_W;
   canvas.height = Math.max(1, Math.round((SAMPLE_W * h) / w));
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
-  let ok: CanvasRenderingContext2D | null = null;
-  if (ctx) {
+  const fill = (src: CanvasImageSource): CanvasRenderingContext2D | null => {
+    if (!ctx) return null;
     try {
-      ctx.drawImage(el, 0, 0, canvas.width, canvas.height);
+      ctx.drawImage(src, 0, 0, canvas.width, canvas.height);
       ctx.getImageData(0, 0, 1, 1); // poză de pe alt domeniu ⇒ aruncă aici
-      ok = ctx;
+      return ctx;
     } catch {
-      ok = null;
+      return null;
     }
+  };
+  if (imgCache.size > 24) for (const [k, v] of imgCache) if (v !== 'pending') imgCache.delete(k);
+  /* 2026-12-18 („la primul scroll am un lag”): drawImage dintr-o poză de 2880 px urmat de getImageData decoda poza ÎNTREAGĂ pe firul
+     principal: 66–71 ms blocați la FIECARE slide nou al sliderului (o dată la 4 s, măsurat în Chrome), deci oricând derulai atunci, sacada.
+     Acum micșorarea o face decodorul browserului, în afara firului principal (createImageBitmap, aceeași rețetă ca pastila de pe /curs);
+     până e gata, poza „nu se poate citi încă” (null): bara citește fondul de sub ea, iar sliderul așteaptă cu `mediaReady`. */
+  /* Din Blob, nu din <img>: profilul CPU (build de producție) a arătat că createImageBitmap(<img>) tot pe firul principal decodează
+     (111 ms); dintr-un Blob, Chrome decodează pe alt fir. Fișierul vine din cache-ul HTTP (aceeași adresă ca poza afișată). */
+  if (typeof createImageBitmap === 'function' && typeof fetch === 'function' && key) {
+    imgCache.set(key, 'pending');
+    fetch(key)
+      .then((res) => (res.ok ? res.blob() : Promise.reject(new Error(String(res.status)))))
+      .then((blob) => createImageBitmap(blob, { resizeWidth: canvas.width, resizeHeight: canvas.height, resizeQuality: 'high' }))
+      .then((bmp) => { imgCache.set(key, fill(bmp)); bmp.close(); })
+      .catch(() => { imgCache.set(key, fill(el)); }); // de rezervă: citirea veche, pe loc
+    return null;
   }
-  if (imgCache.size > 24) imgCache.clear();
+  const ok = fill(el);
   imgCache.set(key, ok);
   return ok;
+}
+
+/* Poza se poate citi acum? `false` = decodarea din fundal încă lucrează (o pornește dacă nu a pornit); `true` = gata, sau nu se poate
+   citi deloc (alt domeniu), caz în care cine întreabă trece pe culoarea de rezervă, ca înainte. */
+export function mediaReady(img: HTMLImageElement): boolean {
+  if (!img.complete || !img.naturalWidth) return false;
+  mediaCtx(img, img.naturalWidth, img.naturalHeight);
+  return imgCache.get(img.currentSrc) !== 'pending';
 }
 
 /* media cu object-fit: cover (sliderul, pozele de proiect), contain sau întinse; se citește
@@ -172,11 +197,18 @@ export function colorUnder(rIn: DOMRect, header: HTMLElement): RGB {
 /* `skip` = elementul propriu (navbarul, legenda sliderului) care nu se citește pe sine;
    `adjust` = corecție pentru straturi pe care citirea nu le vede (ex. voalul în degradeu
    de peste pozele sliderului, desenat cu background-image). */
-export function sampleTones(
+/* 2026-12-18 („la homepage, la primul scroll, am un lag când trec de prima secțiune”): DOAR citește și întoarce rezultatul, nu scrie nimic.
+   Înainte scria `data-tone` și `--tone-ink` pe fiecare element între două citiri, iar fiecare citire următoare (`elementsFromPoint`) forța
+   browserul să recalculeze stilul întregii pagini. Măsurat în Chrome real: 10–16 ms pe apel, ~110 ms într-un singur cadru, cât intră a doua
+   secțiune (aburul și decupajul pozei fac recalcularea scumpă). Acum: toate citirile întâi, scrierile o singură dată, cu `applyTones`. */
+export type ToneRead = { el: HTMLElement; light: boolean; ink: string | null };
+
+export function readTones(
   skip: HTMLElement,
   targets: HTMLElement[],
   adjust?: (rgb: RGB, r: DOMRect) => RGB,
-) {
+): ToneRead[] {
+  const out: ToneRead[] = [];
   for (const el of targets) {
     const r = el.getBoundingClientRect();
     if (!r.width || !r.height) continue;
@@ -187,13 +219,21 @@ export function sampleTones(
        fiecare salt schimba corpul și conturul literelor (raportat 10-31: „se îngroașă”) */
     const lum = (0.2126 * cr + 0.7152 * cg + 0.0722 * cb) / 255;
     const light = lum > (el.dataset.tone === 'light' ? LIGHT_ABOVE - 0.05 : LIGHT_ABOVE + 0.05);
-    el.dataset.tone = light ? 'light' : 'dark';
+    let ink: string | null = null;
     if (light) {
       const c = [cr - KAKI[0], cg - KAKI[1], cb - KAKI[2]].map((v) => Math.max(0, Math.round(v)));
-      el.style.setProperty('--tone-ink', `rgb(${c[0]}, ${c[1]}, ${c[2]})`);
-    } else {
-      el.style.removeProperty('--tone-ink');
+      ink = `rgb(${c[0]}, ${c[1]}, ${c[2]})`;
     }
+    out.push({ el, light, ink });
+  }
+  return out;
+}
+
+/* Scrie culoarea de text calculată de `readTones` (tonul îl scrie cine o cheamă, după ce l-a corectat). */
+export function applyToneInk(reads: ToneRead[]) {
+  for (const { el, ink } of reads) {
+    if (ink) el.style.setProperty('--tone-ink', ink);
+    else el.style.removeProperty('--tone-ink');
   }
 }
 

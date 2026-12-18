@@ -9,7 +9,7 @@ const FOLDERS = [
   'portofoliu-studio4',
   'portofoliu-studio5',
   'portofoliu-studio6',
-  'portofoliu-studio7', 'portofoliu-studio8', 'portofoliu-studio9', 'portofoliu-studio10', 'portofoliu-studio11', 'portofoliu-studio12', 'portofoliu-studio13', 'portofoliu-studio14', 'portofoliu-studio15', 'portofoliu-studio16', 'noma-design',
+  'portofoliu-studio7', 'portofoliu-studio8', 'portofoliu-studio9', 'portofoliu-studio10', 'portofoliu-studio11', 'portofoliu-studio12', 'portofoliu-studio13', 'portofoliu-studio14', 'portofoliu-studio15', 'portofoliu-studio16', 'portofoliu-studio17', 'noma-design',
 ];
 
 const PUBLIC_DIR = join(process.cwd(), 'public');

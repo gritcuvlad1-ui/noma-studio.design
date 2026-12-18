@@ -249,6 +249,7 @@ export const en: Translations = {
     beforeAfterTitle: 'Before and after',
     beforeAfterLabel: 'Before and after',
     clipsTitle: 'How we carry out a project',
+    viewClip: 'Watch the clip',
     clipLabel: 'Implementation clip {n}: open with sound',
     clipAlt: 'NOMA Design implementation clip {n}',
     service: {

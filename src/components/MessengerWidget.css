@@ -625,6 +625,21 @@
   border-radius: 999px;
   padding: 6px 16px;
 }
+/* 2026-12-18, Vlad, cu captura etichetei „Telegram”: „să fie doar rămcuța bej, dar bulina complet transparentă” → fără umplutură și fără
+   sticlă (blur); rămân rama caramel, haloul din afară și textul. Respins prin această cerere: fondul nisipos 62% din 11-11. */
+.noma-menu-circle::before {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+          backdrop-filter: none;
+  /* lizibil fără fond: culoarea scrisului se alege după ce e în spate (MessengerWidget.tsx, `data-tip-tone`). Respins în aceeași zi:
+     halou crem în jurul literelor („arată de buget acea lumină”). */
+  color: #2a1e14;
+  border-color: rgba(201, 163, 132, 0.9);
+}
+.noma-menu-circle[data-tip-tone='dark']::before {
+  color: #faf3e4;
+  border-color: rgba(230, 214, 180, 0.85);
+}
 
 
 /* ── „NR. DE TELEFON” ÎN CERC, ÎN JURUL NORIȘORULUI (2026-11-11, cerut) ──

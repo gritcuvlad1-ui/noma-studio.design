@@ -11,7 +11,6 @@ import { canonicalUrl, hreflangLinks, organizationSchema, breadcrumbSchema } fro
 import { m as motion, AnimatePresence, type Variants } from 'framer-motion';
 import { lightboxSrc, lightboxNeedPx, warmLightbox } from '../utils/images';
 import { setSwipeBackHandler } from '../utils/useSwipeBack';
-import { dominantHue } from '../utils/heroTone';
 import { projectSlug, projectPath } from '../utils/projectCover';
 import { projectDescription, projectLocation } from '../data/projects';
 import PortfolioPicture from '../components/PortfolioPicture';
@@ -98,74 +97,10 @@ const ProjectDetails = () => {
     ? t.portfolio.backToPortfolio
     : /^\/(ru|en)?\/?$/.test(origin.path) ? t.portfolio.backToHome : t.portfolio.backGeneric;
   useEffect(() => { setOrigin(peekOrigin()); }, [slug]);
-  /* 2026-11-05, cerut: titlul și detaliile din primul ecran în stilul titlului din sliderul de pe homepage
-     (italic, nuanța proiectului). Nuanța vine din `dominantHue`, aceeași funcție ca la slider, și se pune pe
-     înveliș ca `--pd-hue`/`--pd-sat`; textul stă pe un voal întunecat (.pd-hero-veil), deci rămâne lizibil pe orice poză. */
+  /* 2026-12-18 (Vlad, desktop: „titlul și detaliile trebuie să fie bej, fără acel verde ciudat”): scoase nuanța proiectului (`dominantHue`, deja
+     nefolosită în CSS) și literele de sticlă cu tentă verde (canvas pe fiecare literă). Titlul are pe toate ecranele cremul de pe telefon, din CSS.
+     Respinse: litere de sticlă verzi (2026-11-25), nuanța proiectului pe titlu (2026-11-05). */
   const heroCaptionRef = useRef<HTMLDivElement>(null);
-  const heroProjectId = project?.id;
-  useEffect(() => {
-    const cap = heroCaptionRef.current;
-    const img = cap?.closest('.pd-hero')?.querySelector<HTMLImageElement>('.pd-hero-bg img');
-    if (!cap || !img) return;
-    const apply = () => {
-      const dom = dominantHue(img);
-      cap.style.setProperty('--pd-hue', String(Math.round(dom ? dom.h : 57)));
-      cap.style.setProperty('--pd-sat', dom?.accent ? '55%' : '42%');
-    };
-    if (img.complete && img.naturalWidth) { apply(); return; }
-    img.addEventListener('load', apply, { once: true });
-    return () => img.removeEventListener('load', apply);
-  }, [heroProjectId]);
-
-  /* 2026-11-25, cerut: „efect de sticlă pe fiecare literă”, fără umbră și fără panou în spate. Literele sunt umplute (background-clip: text)
-     cu poza de sub ele, blurată (desenată pe un canvas foarte mic), luminată și cu tentă din verdele site-ului.
-     Muchia și reflexia sunt în ProjectDetails.css ([data-glass]). Poza necitibilă sau fără JS ⇒ culoarea plină din CSS. */
-  useEffect(() => {
-    const cap = heroCaptionRef.current;
-    const img = cap?.closest('.pd-hero')?.querySelector<HTMLImageElement>('.pd-hero-bg img');
-    if (!cap || !img) return;
-    const paint = () => {
-      const box = img.getBoundingClientRect();
-      if (!img.naturalWidth || !box.width) return;
-      const k = Math.max(box.width / img.naturalWidth, box.height / img.naturalHeight); // object-fit: cover
-      const pos = getComputedStyle(img).objectPosition.split(' ').map((v) => parseFloat(v) / 100);
-      const offX = (box.width - img.naturalWidth * k) * (pos[0] ?? 0.5);
-      const offY = (box.height - img.naturalHeight * k) * (pos[1] ?? 0.5);
-      try {
-        /* pe telefon fade-ul bej acoperă mereu textul ⇒ sticlă verde-închisă; pe desktop sticlă deschisă. La fel pe toate proiectele. */
-        const light = window.innerWidth > 768;
-        const tint = light ? [204, 201, 152] : [62, 66, 28]; /* verdele site-ului, pal: #ccc998 */
-        cap.querySelectorAll<HTMLElement>('.pd-title, .pd-meta-details span:not(.pd-meta-tag):not(.pd-meta-dot)').forEach((el) => {
-          const r = el.getBoundingClientRect();
-          if (!r.width || !r.height) return;
-          const c = document.createElement('canvas');
-          c.width = Math.max(4, Math.round(r.width / 14));
-          c.height = Math.max(3, Math.round(r.height / 14));
-          const x = c.getContext('2d');
-          if (!x) return;
-          x.imageSmoothingQuality = 'high';
-          x.drawImage(img, (r.left - box.left - offX) / k, (r.top - box.top - offY) / k, r.width / k, r.height / k, 0, 0, c.width, c.height);
-          const d = x.getImageData(0, 0, c.width, c.height);
-          const title = el.classList.contains('pd-title');
-          for (let i = 0; i < d.data.length; i += 4) {
-            for (let n = 0; n < 3; n++) {
-              const v = d.data[i + n];
-              d.data[i + n] = light ? (title ? 0.36 : 0.14) * Math.min(255, v * 1.25 + 45) + (title ? 0.64 : 0.86) * Math.min(255, tint[n] + (title ? 0 : 34)) : 0.22 * v * 0.5 + 0.78 * tint[n];
-            }
-          }
-          x.putImageData(d, 0, 0);
-          el.style.setProperty('--pd-glass', `url(${c.toDataURL()})`);
-          el.dataset.glassTone = light ? 'light' : 'dark';
-        });
-        cap.dataset.glass = '1';
-      } catch { /* rămâne culoarea plină */ }
-    };
-    const ro = new ResizeObserver(paint);
-    ro.observe(cap);
-    ro.observe(img);
-    img.addEventListener('load', paint);
-    return () => { ro.disconnect(); img.removeEventListener('load', paint); };
-  }, [heroProjectId, language]);
 
   /* Butonul „Înapoi la Portofoliu" apare la scroll ÎN SUS (oricât de puțin)
      și se retrage la scroll în jos — ca să nu stea peste poze cât derulezi,

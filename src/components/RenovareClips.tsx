@@ -4,6 +4,7 @@ import { useScrollLock } from '../utils/useScrollLock';
 import { rich, capFirst } from '../utils/rich';
 import { useLanguage } from '../i18n/LanguageContext';
 import { IconClose } from './PremiumIcons';
+import HeroCursor from './HeroCursor';
 import './ConsultCase.css'; /* stilurile textului din carduri (titlu, alineate, puncte) */
 import './RenovareClips.css';
 
@@ -395,6 +396,61 @@ const RenovareClips = () => {
   const close = useCallback(() => setOpen(null), []);
   const step = useCallback((d: number) => setOpen((i) => (i === null ? i : (i + d + CLIPS.length) % CLIPS.length)), []);
 
+  const cardsRef = useRef<HTMLDivElement>(null);
+
+  /* 2026-12-18, Vlad: „clipurile mai înalte puțin, poate și un picuț mai late, deoarece aș vrea ca textul să aibă un efect de parallax fin
+     și elegant”. Clipul e mai înalt decât textul de lângă el, iar textul alunecă lin în golul rămas cât rândul traversează ecranul: pornește
+     puțin mai jos și ajunge puțin mai sus. Amplitudinea = jumătate din diferența de înălțime, cel mult 28 px, deci textul nu iese niciodată
+     din dreptul clipului. Aceeași netezire ca pe /despre (0.12 pe cadru). Doar cu mouse, pe două coloane; pe telefon nu se mișcă nimic. */
+  useEffect(() => {
+    const el = cardsRef.current;
+    if (!el) return;
+    if (!window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 1025px) and (prefers-reduced-motion: no-preference)').matches) return;
+    const rows = Array.from(el.querySelectorAll<HTMLElement>('.rv-clips-row'));
+    const copies = rows.map((r) => r.querySelector<HTMLElement>('.rv-clip-copy'));
+    const medias = rows.map((r) => r.querySelector<HTMLElement>('.rv-clips-grid'));
+    const cur = rows.map(() => 0.5);
+    let amp = rows.map(() => 0);
+    let raf = 0;
+    const measure = () => {
+      amp = rows.map((_, i) => {
+        const c = copies[i], m = medias[i];
+        return c && m ? Math.min(28, Math.max(0, (m.offsetHeight - c.offsetHeight) / 2)) : 0;
+      });
+    };
+    const goal = (r: DOMRect, vh: number) => Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height)));
+    const tick = () => {
+      const vh = window.innerHeight;
+      let moving = false;
+      rows.forEach((row, i) => {
+        const c = copies[i];
+        if (!c) return;
+        const target = goal(row.getBoundingClientRect(), vh);
+        const next = cur[i] + (target - cur[i]) * 0.12;
+        if (Math.abs(target - next) > 0.0005) moving = true;
+        cur[i] = next;
+        c.style.transform = `translate3d(0, ${((0.5 - next) * 2 * amp[i]).toFixed(2)}px, 0)`;
+      });
+      raf = moving ? requestAnimationFrame(tick) : 0;
+    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
+    const onResize = () => { measure(); kick(); };
+    measure();
+    rows.forEach((row, i) => { cur[i] = goal(row.getBoundingClientRect(), window.innerHeight); });
+    kick();
+    window.addEventListener('scroll', kick, { passive: true });
+    window.addEventListener('resize', onResize);
+    const ro = new ResizeObserver(onResize); /* fonturile și posterele pot schimba înălțimile după montare */
+    rows.forEach((r) => ro.observe(r));
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      window.removeEventListener('scroll', kick);
+      window.removeEventListener('resize', onResize);
+      copies.forEach((c) => { if (c) c.style.transform = ''; });
+    };
+  }, [language]);
+
   return (
     <section className="renovare-section rv-clips" aria-label={t.renovare.clipsTitle}>
       <div className="container">
@@ -402,7 +458,9 @@ const RenovareClips = () => {
         <p className="consult-case-text rv-intro">{rich(t.renovare.intro)}</p>
         {/* 2026-11-21, cerut: toate etapele ca CARDURI, în ordinea textului lui Vlad (Echipă → Control → Mobilier → Achiziții → Pregătire), fiecare cu
             locul lui de clip, în oglindă (text stânga / clip dreapta, apoi invers); distanță mică între carduri (vor fi mai multe) */}
-        <div className="rv-cards">
+        {/* 2026-12-18, Vlad: pe clipuri, în loc de mânuță, lupa cu etichetă din prima secțiune a homepage-ului */}
+        <HeroCursor targetRef={cardsRef} label={t.renovare.viewClip} only=".rv-clip-frame:not(.rv-clip-frame--soon)" />
+        <div className="rv-cards" ref={cardsRef}>
           {blocks.map((b, i) => {
             const [l1, l2] = splitTitle(b.title);
             const clipIndex = CLIP_FOR_CARD[i];

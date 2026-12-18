@@ -43,6 +43,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { PhoneField } from "./PhoneField";
+import { isPhoneValid } from "../lib/phoneRule";
 import { RevealCard } from "./HomeReveal";
 
 import "../pages/Contact.css";
@@ -123,7 +124,6 @@ const Magnetic = ({
 
 
 const isNameValid = (value: string) => value.trim().length >= 2;
-const isPhoneValid = (value: string) => value.replace(/\D/g, "").length >= 10;
 
 const HomeContactForm = () => {
   const { t, language } = useLanguage();

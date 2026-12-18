@@ -253,6 +253,7 @@ export const ro: Translations = {
     beforeAfterTitle: 'Înainte și după',
     beforeAfterLabel: 'Înainte și după',
     clipsTitle: 'Cum implementăm un proiect',
+    viewClip: 'Vezi clipul',
     clipLabel: 'Clip de implementare {n}: deschide cu sunet',
     clipAlt: 'Clip de implementare NOMA Design {n}',
     service: {

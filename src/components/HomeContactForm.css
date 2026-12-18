@@ -1758,3 +1758,13 @@
   .home-contact-modern .contact-info-grid-home.desktop-only .contact-card__icon-home { width: 38px; height: 38px; }
   .home-contact-modern .contact-info-grid-home.desktop-only .contact-card__icon-home svg { width: 18px; height: 18px; }
 }
+
+/* 2026-12-18, Vlad, cu captură: „aici iar avem spațiu mort” (deasupra titlului „Hai să vorbim”, pe calculator). Golul de sus (77.4 px) era făcut
+   pentru homepage-ul „pe pagini”, ca titlul să iasă de sub navbar; cu scroll normal (din 12-15) rămânea gol: 84 px deasupra titlului și 34 px sub
+   el. Acum 32 px sus (≈ 38 px până la litere), iar secțiunea are înălțimea conținutului, nu a ecranului. */
+@media (min-width: 1101px) {
+  .home-contact-modern {
+    padding-top: 32px;
+    min-height: 0; /* fără „cât un ecran”: pe ecrane mai înalte decât 1440 × 774 înălțimea fixă lăsa gol sus și jos (1440 × 900: 101 px sus) */
+  }
+}

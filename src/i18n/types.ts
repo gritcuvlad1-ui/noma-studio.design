@@ -260,6 +260,7 @@ export interface Translations {
     beforeAfterTitle: string;
     beforeAfterLabel: string;
     clipsTitle: string;
+    viewClip: string;
     clipLabel: string;
     clipAlt: string;
     service: {

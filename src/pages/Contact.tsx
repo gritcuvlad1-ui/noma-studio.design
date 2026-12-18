@@ -1,4 +1,5 @@
 import { FORM_PACKAGES as PACKAGES } from '../data/packages';
+import { isPhoneValid } from "../lib/phoneRule";
 import React, {
   useState,
   useEffect,
@@ -75,7 +76,6 @@ const SPRING_UI = { type: "spring", stiffness: 260, damping: 30 } as const;
 
 
 const isNameValid = (value: string) => value.trim().length >= 2;
-const isPhoneValid = (value: string) => value.replace(/\D/g, "").length >= 10;
 
 /* Același glif TikTok ca în subsol și pe homepage (FaIcon), cu aceeași interfață ca iconițele lucide din carduri. */
 const TikTokIcon = ({ size = 22 }: { size?: number; strokeWidth?: number }) => (
@@ -109,7 +109,7 @@ const Contact = () => {
     () =>
       z.object({
         name: z.string().min(2, { message: t.contact.nameError }),
-        phone: z.string().min(6, { message: t.contact.phoneError }),
+        phone: z.string().refine(isPhoneValid, { message: t.contact.phoneError }), /* aceeași regulă ca bara de progres (lib/phoneRule.ts) */
         message: z.string().max(8000), /* opțional (2026-11-20) */
         terms: z.boolean().refine((val) => val === true, {
           message: t.contact.termsError,

@@ -25,7 +25,7 @@ import { renderNotFoundHtml } from './scripts/notFoundPage';
 const LANG_PREFIXES = ['', '/ru', '/en'];
 const PAGES = ['', '/portofoliu', '/portofoliu/comercial', '/servicii', '/renovare', '/despre', '/contact', '/blog', '/privacy', '/cookies', '/terms', '/intrebari-frecvente'];
 /* adresele proiectelor (slug, 2026-10-28) — aceleași ca `slug` din src/data/projects.ts și ca în public/sitemap.xml */
-const PROJECT_SLUGS = ["casa-noma-signature", "penthouse-noir", "vila-serenity", "casa-orizont", "casa-avangarde", "penthouse-lumina", "resedinta-armonia", "hyth", "resedinta-nuc", "pegas", "garsoniera-maslina", "apartament-travertin", "satul-german", "noma", "ikrystal", "pegas-2"];
+const PROJECT_SLUGS = ["casa-noma-signature", "penthouse-noir", "vila-serenity", "casa-orizont", "casa-avangarde", "penthouse-lumina", "resedinta-armonia", "hyth", "resedinta-nuc", "pegas", "garsoniera-maslina", "apartament-travertin", "satul-german", "noma", "ikrystal", "pegas-2", "lpo"];
 
 /* Articolele de blog, per LIMBĂ — nu toate există în toate limbile
    (traducerile din src/data/blogPosts.ts sunt opționale). Pregenerăm doar

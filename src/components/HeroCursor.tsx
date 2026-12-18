@@ -9,9 +9,11 @@ import './HeroCursor.css';
    Peste săgeți lupa dispare și revine mânuța normală.
    Doar pe mouse real (hover:hover + pointer:fine); pe telefon nu se montează.
    rAF rulează doar cât eticheta încă ajunge din urmă cursorul, apoi se oprește. */
-type Props = { targetRef: RefObject<HTMLElement | null>; label: string };
+/* `only` (2026-12-18, clipurile de pe /renovare): cursorul apare DOAR peste elementele care se potrivesc cu acest selector din interiorul
+   lui `targetRef`, nu peste tot containerul; restul paginii rămâne cu cursorul normal. `cursor: none` pe ele îl pune CSS-ul paginii. */
+type Props = { targetRef: RefObject<HTMLElement | null>; label: string; only?: string };
 
-export default function HeroCursor({ targetRef, label }: Props) {
+export default function HeroCursor({ targetRef, label, only }: Props) {
   const [enabled, setEnabled] = useState(false);
   const cursorRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLSpanElement>(null);
@@ -31,7 +33,7 @@ export default function HeroCursor({ targetRef, label }: Props) {
     const text = textRef.current;
     if (!enabled || !root || !cursor || !text) return;
 
-    root.classList.add('hc-active');
+    if (!only) root.classList.add('hc-active');
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
     const p = { x: 0, y: 0, tx: 0, ty: 0, init: false };
     let raf = 0;
@@ -53,6 +55,12 @@ export default function HeroCursor({ targetRef, label }: Props) {
     const update = (target: EventTarget | null) => {
       const el = target instanceof Element ? target : null;
       const inside = !!el && root.contains(el) && root.style.visibility !== 'hidden';
+      if (only) {
+        const on = inside && !!el!.closest(only);
+        cursor.classList.toggle('is-visible', on);
+        text.classList.toggle('is-revealed', on);
+        return;
+      }
       const interactive = inside && !!el!.closest('button');
       cursor.classList.toggle('is-visible', inside);
       cursor.classList.toggle('is-interactive', interactive);
@@ -71,10 +79,13 @@ export default function HeroCursor({ targetRef, label }: Props) {
     const onScroll = () => { if (p.init) update(document.elementFromPoint(p.x, p.y)); };
     const hide = () => { p.init = false; update(null); };
     const onVis = () => { if (document.hidden) hide(); };
+    // după click se deschide un strat peste pagină (clipul mare): cursorul nu rămâne agățat deasupra lui
+    const onClick = () => { if (only) window.setTimeout(onScroll, 60); };
 
     window.addEventListener('pointermove', onMove, { passive: true });
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('blur', hide);
+    window.addEventListener('click', onClick);
     document.documentElement.addEventListener('pointerleave', hide);
     document.addEventListener('visibilitychange', onVis);
     return () => {
@@ -83,10 +94,11 @@ export default function HeroCursor({ targetRef, label }: Props) {
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('blur', hide);
+      window.removeEventListener('click', onClick);
       document.documentElement.removeEventListener('pointerleave', hide);
       document.removeEventListener('visibilitychange', onVis);
     };
-  }, [enabled, targetRef]);
+  }, [enabled, targetRef, only]);
 
   if (!enabled) return null;
   return createPortal(

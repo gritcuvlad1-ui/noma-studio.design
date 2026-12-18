@@ -381,6 +381,16 @@
     </image:image>
   </url>
   <url>
+    <loc>https://noma.md/portofoliu/lpo</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://noma.md/portofoliu-studio17/lpo-img-8488.webp</image:loc>
+      <image:title>LPO</image:title>
+    </image:image>
+  </url>
+  <url>
     <loc>https://noma.md/ru/portofoliu/casa-noma-signature</loc>
     <lastmod>2026-08-17</lastmod>
     <changefreq>monthly</changefreq>
@@ -541,6 +551,16 @@
     </image:image>
   </url>
   <url>
+    <loc>https://noma.md/ru/portofoliu/lpo</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://noma.md/portofoliu-studio17/lpo-img-8488.webp</image:loc>
+      <image:title>LPO</image:title>
+    </image:image>
+  </url>
+  <url>
     <loc>https://noma.md/en/portofoliu/casa-noma-signature</loc>
     <lastmod>2026-08-17</lastmod>
     <changefreq>monthly</changefreq>
@@ -698,6 +718,16 @@
     <image:image>
       <image:loc>https://noma.md/portofoliu-studio16/pegas2-img-8849.webp</image:loc>
       <image:title>Pegas 2</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://noma.md/en/portofoliu/lpo</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://noma.md/portofoliu-studio17/lpo-img-8488.webp</image:loc>
+      <image:title>LPO</image:title>
     </image:image>
   </url>
 

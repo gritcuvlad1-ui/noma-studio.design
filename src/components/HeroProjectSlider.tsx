@@ -6,7 +6,7 @@ import { getHeroCoverImage, projectPath } from '../utils/projectCover';
 import { buildSrcSet, smallestSrc, heroSources, HERO_SIZES } from '../utils/images';
 import HeroPicture from './HeroPicture';
 import HeroCursor from './HeroCursor';
-import { announceHeroSlide, colorUnder, dominantHue, hslToRgb, inkFor, luminance, HERO_SLIDE_EVENT, type RGB } from '../utils/heroTone';
+import { announceHeroSlide, colorUnder, dominantHue, hslToRgb, inkFor, luminance, mediaReady, HERO_SLIDE_EVENT, type RGB } from '../utils/heroTone';
 import { IconChevronLeft, IconChevronRight } from './PremiumIcons';
 import s from './HeroProjectSlider.module.css';
 
@@ -191,6 +191,7 @@ const HeroProjectSlider = ({
       if (!title || !caption || !img) return false;
       if (caption.dataset.tone) return true;
       if (!img.complete || !img.naturalWidth) return false;
+      if (!mediaReady(img)) return false; // 2026-12-18: poza se micșorează în fundal (heroTone.ts); titlul primește culoarea abia după, tot dintr-odată
       const r = title.getBoundingClientRect();
       if (!r.width) return false;
       /* fundalul de sub titlu se citește pe o grilă 5×2 (nu într-un singur punct) și se face media: titlul e lat (~280px) și poza

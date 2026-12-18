@@ -747,27 +747,9 @@
   background-color: #76714f; /* „Hai să vorbim” pe verde, ca „Cine suntem noi?” (2026-11-18, cerut); era #e8dcc0 */
 }
 
-/* Pe homepage footerul e și el cât un ecran (2026-11-04, cerut): urcă peste ultima secțiune și o
-   acoperă complet. Conținutul se împarte pe înălțime: contactul sus, linkurile la mijloc, rețelele și
-   copyright-ul jos, deasupra butonului permanent (de-aici cei 90px). Sus: aceeași distanță ca titlurile
-   secțiunilor, sub navbar. Marginile dintre blocuri vin din `justify-content`, nu din `margin`. */
-.home .site-footer {
-  min-height: calc(var(--app-vh, 1vh) * 100);
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  padding-top: clamp(76px, calc(var(--app-vh, 1vh) * 10), 100px);
-  padding-bottom: 90px;
-}
-.home .footer-inner {
-  width: 100%;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  /* 2026-11-18, cerut („distanțele din secțiuni să fie cum trebuie”): blocurile NU se mai împrăștie pe tot ecranul (space-between dădea goluri
-     de ~90 px pe desktop și de 4–10 px pe telefon); stau grupate la mijloc, cu aceleași distanțe ca pe celelalte pagini (Footer.css, „Ritm”). */
-  justify-content: center;
-}
+/* 2026-12-18 (Vlad: „aici avem spațiu mort”): footerul de pe homepage NU mai e cât un ecran. Era (2026-11-04) min-height 100vh cu conținutul
+   centrat, deci ~85 px goi deasupra titlului „Design Chișinău” și ~90 dedesubt; acum distanțele sunt cele din Footer.css, ca pe celelalte pagini.
+   Respins: footer cât un ecran pe homepage. */
 .home .footer-links-grid {
   width: 100%;
 }
@@ -776,36 +758,6 @@
    De la 1025 px grila e din nou cât coloanele, ca pe celelalte pagini. */
 @media (min-width: 1025px) {
   .home .site-footer .footer-links-grid { width: fit-content; }
-}
-
-/* ecran scund de laptop: linkurile mai strânse, ca totul să încapă */
-@media (min-width: 768px) and (max-height: 720px) {
-  .home .footer-section {
-    padding-top: 0;
-    padding-bottom: 0;
-  }
-  .home .footer-links li + li {
-    margin-top: 0;
-  }
-  .home .footer-links a {
-    padding: 0;
-    font-size: 0.86rem;
-  }
-  .home .footer-contact-desc {
-    margin-bottom: 8px;
-  }
-  .home .contact-item {
-    padding-top: 0.35rem;
-    padding-bottom: 0.35rem;
-  }
-}
-@media (max-width: 767px) {
-  .home .site-footer {
-    padding-top: 62px;
-  }
-  .home .contact-items {
-    gap: 0.45rem;
-  }
 }
 
 /* ═══ Fade între secțiuni (2026-11-05, cerut: „între secțiuni să fie fade foarte elegant”, cu culoarea secțiunii de jos) ═══
@@ -977,7 +929,7 @@
     --px: min(calc(100cqw / 1440), calc(var(--app-vh, 1vh) * 100 / 774));
     width: calc(1310.4 * var(--px));
     max-width: none;
-    margin: calc(77.4 * var(--px)) auto calc(12.4 * var(--px));
+    margin: calc(77.4 * var(--px)) auto calc(38 * var(--px)); /* jos 12.4 → 38 (2026-12-18, Vlad: „aici deja e prea mică distanța”): cât golul de deasupra titlului „Hai să vorbim” din secțiunea următoare */
     padding: 0;
     display: grid;
     grid-template-columns: calc(620 * var(--px)) minmax(0, 1fr) calc(517.6 * var(--px));

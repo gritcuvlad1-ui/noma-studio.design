@@ -1210,5 +1210,60 @@ export const projects: Project[] = [
       '/portofoliu-studio16/pegas2-img-8866.webp'
     ],
     client: 'Pegas'
+  },
+  /* PROVIZORIU 2026-12-18: descrierea, locul și anul sunt puse provizoriu (34 de randări primite fără date). De înlocuit cu datele reale. */
+  {
+    id: 17,
+    slug: 'lpo',
+    name: 'LPO',
+    description: 'Apartament cu living, bucătărie deschisă, două dormitoare și cameră pentru copii.',
+    location: 'Chișinău',
+    i18n: {
+      ru: { description: 'Квартира с гостиной, открытой кухней, двумя спальнями и детской.', location: 'Кишинёв' },
+      en: { description: 'An apartment with a living room, open kitchen, two bedrooms and a kids room.', location: 'Chisinau' },
+    },
+    year: '2026',
+    tag: 'Design Interior',
+    coverImage: '/portofoliu-studio17/lpo-img-8488.webp',
+    /* banner: decupaj lat din randarea 8488 (masa rotundă, canapeaua verde, blatul bucătăriei), mărit 4× cu Upscayl și redus la 2560 px */
+    heroImage: '/portofoliu-studio17/hero.webp',
+    heroFocus: 'center 55%',
+    images: ['/portofoliu-studio17/lpo-img-8488.webp', '/portofoliu-studio17/lpo-img-8460.webp', '/portofoliu-studio17/lpo-img-8482.webp'],
+    allImages: [
+      '/portofoliu-studio17/lpo-img-8455.webp',
+      '/portofoliu-studio17/lpo-img-8456.webp',
+      '/portofoliu-studio17/lpo-img-8457.webp',
+      '/portofoliu-studio17/lpo-img-8458.webp',
+      '/portofoliu-studio17/lpo-img-8459.webp',
+      '/portofoliu-studio17/lpo-img-8460.webp',
+      '/portofoliu-studio17/lpo-img-8461.webp',
+      '/portofoliu-studio17/lpo-img-8462.webp',
+      '/portofoliu-studio17/lpo-img-8463.webp',
+      '/portofoliu-studio17/lpo-img-8464.webp',
+      '/portofoliu-studio17/lpo-img-8465.webp',
+      '/portofoliu-studio17/lpo-img-8466.webp',
+      '/portofoliu-studio17/lpo-img-8467.webp',
+      '/portofoliu-studio17/lpo-img-8468.webp',
+      '/portofoliu-studio17/lpo-img-8469.webp',
+      '/portofoliu-studio17/lpo-img-8470.webp',
+      '/portofoliu-studio17/lpo-img-8471.webp',
+      '/portofoliu-studio17/lpo-img-8472.webp',
+      '/portofoliu-studio17/lpo-img-8473.webp',
+      '/portofoliu-studio17/lpo-img-8475.webp',
+      '/portofoliu-studio17/lpo-img-8476.webp',
+      '/portofoliu-studio17/lpo-img-8477.webp',
+      '/portofoliu-studio17/lpo-img-8478.webp',
+      '/portofoliu-studio17/lpo-img-8479.webp',
+      '/portofoliu-studio17/lpo-img-8480.webp',
+      '/portofoliu-studio17/lpo-img-8481.webp',
+      '/portofoliu-studio17/lpo-img-8482.webp',
+      '/portofoliu-studio17/lpo-img-8483.webp',
+      '/portofoliu-studio17/lpo-img-8487.webp',
+      '/portofoliu-studio17/lpo-img-8488.webp',
+      '/portofoliu-studio17/lpo-img-8489.webp',
+      '/portofoliu-studio17/lpo-img-8490.webp',
+      '/portofoliu-studio17/lpo-img-8491.webp',
+      '/portofoliu-studio17/lpo-img-8492.webp'
+    ]
   }
 ];

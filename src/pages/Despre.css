@@ -1,40 +1,47 @@
-/* Pagina „Despre noi” (2026-12-04, cerut: „frumoasă și în stilul nostru, toate regulile de redactare de pe homepage, fiecare capitol într-un card aparte, cu rămcuțe ca pe homepage, păstrând ierarhia”).
-   Ierarhia culorilor (index.css, 2025-11-25): 1 titlul paginii #76714f (regula `.despre-page .post-title`) · 2 titlul cardului și etichetele #62603c · 3 accentul (cuvinte evidențiate, butoane) #4f5a22 · text #4a3a2b.
-   Rama = cea a cardurilor de pe homepage („Serviciile noastre”): alb 1 px în interior, verde-măsliniu 2 px în exterior, pe muchia EXTERIOARĂ, rază 16 px.
-   Textul = cel al homepage-ului: Jost 300, MAJUSCULE distanțate, centrat; cuvintele-cheie aceeași grosime, doar nuanță + italic; „…” (3 puncte) doar între paragrafe DIFERITE,
-   nu între introducerea enumerării și enumerare; etichetele enumerării cu săgeată subțire cu cârlig de o parte și de alta. */
-.despre-container { max-width: 880px; margin: 0 auto; }
+/* Pagina „Despre noi”. 2026-12-18, cerut de Vlad cu o captură: „pozele în stânga și scrisul în dreapta, fără rămcuță la informație”, „imaginile
+   cu parallax fin și smooth”. Înlocuiește cardurile cu ramă din 2026-12-04 (alb 1 px + verde 2 px, text centrat, „…” între paragrafe, săgeți
+   la etichete): toate scoase odată cu rama, fiindcă erau ornamente de text centrat.
+   Culorile sunt cele de dinainte (ierarhia din index.css): titlul paginii #76714f, titlul rândului și etichetele #62603c, evidențieri #4f5a22,
+   text #4a3a2b, linia dintre rânduri = verdele ramelor, rgba(98, 96, 60). Textul rămâne Jost 300 cu majuscule distanțate, acum la stânga. */
+.despre-container { max-width: 1120px; margin: 0 auto; }
 .despre-header { margin: 0 0 clamp(26px, 3.4vw, 42px); }
 .despre-header .post-title { margin: 0; text-align: center; }
 
-.despre-cards { display: flex; flex-direction: column; gap: clamp(20px, 2.4vw, 30px); }
+.despre-row {
+  display: grid;
+  /* 2026-12-18, Vlad pe desktop: „un pic pozele mai mici”, „nu așa înalte” → coloana pozei 46 % → 34 % (548×685 → ~400×500 la 1440) */
+  grid-template-columns: minmax(0, 34fr) minmax(0, 66fr);
+  gap: clamp(24px, 3.4vw, 52px);
+  align-items: start;
+  padding: clamp(28px, 3.6vw, 52px) 0;
+  border-top: 1px solid rgba(98, 96, 60, 0.28);
+}
+.despre-row:first-child { border-top: 0; padding-top: 0; }
 
-.despre-card {
-  box-sizing: border-box;
-  border-radius: 16px;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.92), 0 0 0 2px rgba(98, 96, 60, 0.5);
-  padding: clamp(22px, 2.6vw, 34px) clamp(18px, 4.2vw, 56px);
-  text-align: center;
+/* cadrul pozei: 4:5 (portret, subiectul întreg); poza e mai înaltă cu 14 % ca să aibă pe unde aluneca (Despre.tsx, useParallax) */
+.despre-photo { position: relative; overflow: hidden; aspect-ratio: 4 / 5; border-radius: 4px; background: rgba(98, 96, 60, 0.12); }
+.despre-photo img { position: absolute; left: 0; top: 0; width: 100%; height: calc(100% * (1 + var(--extra, 0.14))); object-fit: cover; display: block; transform: translate3d(0, calc(-50% * var(--extra, 0.14) / (1 + var(--extra, 0.14))), 0); will-change: transform; }
+
+.despre-text {
   font-family: 'Jost', 'Inter', sans-serif;
   font-weight: 300;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  font-size: clamp(12px, 1.05vw, 15px);
-  line-height: 1.75;
+  font-size: clamp(12.5px, 1.05vw, 15px);
+  line-height: 1.8;
   color: #4a3a2b;
-  --dg: clamp(9px, 0.9vw, 12px); /* același gol între elementele echivalente */
+  max-width: 56ch;
 }
-.despre-card p { margin: 0; }
+.despre-text p { margin: 0; }
+/* 2026-12-18, Vlad: „între alineate să nu avem acest spațiu” → paragrafele curg unul sub altul (era 1,1 em) */
 
-/* titlul cardului: ca titlurile cardurilor de pe /renovare (Nunito 500, majuscule, verdele titlurilor) */
-.despre-card-title {
-  margin: 0 0 var(--dg);
+.despre-row-title {
+  margin: 0 0 clamp(12px, 1.4vw, 20px);
   font-family: 'Nunito NOMA', 'Jost', 'Inter', sans-serif;
   font-weight: 500;
-  font-size: clamp(18px, 1.6vw, 23px);
-  line-height: 1.3;
-  letter-spacing: 0.06em;
-  padding-left: 0.06em;
+  font-size: clamp(20px, 2vw, 30px); /* 2026-12-18, Vlad: „titlurile să fie mai mici un pic” (era 24–38 px) */
+  line-height: 1.15;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   color: #62603c;
 }
@@ -42,77 +49,28 @@
 /* cuvinte-cheie: aceeași grosime ca textul, nuanță + italic; fără îngroșare, fără subliniere */
 .despre-hl { font-weight: inherit; font-style: italic; color: #4f5a22; text-decoration: none; }
 
-/* 3 puncte între paragrafe diferite (ca la „Cine suntem noi?” și „Serviciile noastre”); nu și după introducerea enumerării */
-.despre-card p:not(:last-child):not(.despre-intro)::after {
-  content: '';
-  display: block;
-  width: 4px;
-  height: 4px;
-  margin: 9px auto 7px;
-  border-radius: 50%;
-  background: rgba(98, 96, 60, 0.75);
-  box-shadow: -12px 0 0 rgba(98, 96, 60, 0.75), 12px 0 0 rgba(98, 96, 60, 0.75);
-}
-
-/* enumerarea: etichetă pe rând propriu (mai groasă, verdele titlurilor, săgeată subțire cu cârlig de ambele părți), descrierea dedesubt; același gol între elemente */
-.despre-intro { margin-bottom: var(--dg); }
-.despre-list { list-style: none; margin: 0; padding: 0; }
-.despre-list li + li { margin-top: var(--dg); }
-.despre-label {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  font-weight: 400;
-  line-height: 1.4;
-  color: #62603c;
-}
-.despre-label::before,
-.despre-label::after {
-  content: '';
-  flex: none;
-  width: 44px;
-  height: 12px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='12' viewBox='0 0 44 12' fill='none' stroke='%2362603c' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6H42'/%3E%3Cpath d='M37 2.2 42 6 37 9.8'/%3E%3Cpath d='M9 6C6.5 6 4.6 4.6 4.6 3.2 4.6 1.9 5.8 1.2 6.8 1.7 7.8 2.2 7.6 3.6 6.6 3.8'/%3E%3C/svg%3E") center / contain no-repeat;
-  opacity: 0.85;
-}
-.despre-label::after { transform: scaleX(-1); }
+/* enumerarea: eticheta pe rândul ei (verdele titlurilor), descrierea dedesubt */
+.despre-list { list-style: none; margin: 0; padding: 0; } /* 2026-12-18, Vlad: „și aici scoateți spațiul dintre alineate” (era 1,1 em deasupra listei și 0,9 em între servicii) */
+.despre-label { display: block; font-weight: 400; color: #62603c; }
 .despre-desc { display: block; }
 
-/* butoanele de la final: aceeași construcție ca butoanele de pachete (gradient olive, ramă în vârful gradientului), fără schimbare de culoare la hover */
-.despre-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 14px;
-  margin-top: clamp(24px, 3vw, 36px);
-}
-.despre-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 46px;
-  padding: 0 28px;
-  border-radius: 9999px;
-  border: 0;
-  background: linear-gradient(#b4b28a 0%, #8c8a5f 48%, #747148 100%);
-  box-shadow: inset 0 -0.3px 0 1px #b4b28a, -1px 3px 20px 0 rgba(180, 178, 138, 0.25);
-  color: #fff;
-  font-family: 'Jost', 'Inter', sans-serif;
-  font-weight: 500;
-  font-size: 12.5px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  text-decoration: none;
-  text-shadow: none;
+/* 2026-12-18, Vlad: „la Povestea noastră trebuie s-o facem mai înaltă, că textul e destul de lung” → pe rândul acesta poza ia înălțimea
+   textului (cadrul se întinde, poza îl acoperă), în loc de 4:5. Doar pe desktop; pe telefon rămâne întreagă. */
+.despre-row--tall { align-items: stretch; }
+.despre-row--tall .despre-photo { aspect-ratio: auto; height: 100%; min-height: 0; }
+
+/* telefon și tabletă: poza deasupra, întreagă (proporția ei), textul dedesubt; fără nicio mișcare la derulare */
+@media (max-width: 900px) {
+  .despre-row { grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 28px 0; }
+  .despre-photo { aspect-ratio: auto; }
+  .despre-photo img { position: static; height: auto; transform: none; will-change: auto; }
+  .despre-text { max-width: none; font-size: 12.5px; }
+  .despre-row-title { font-size: 20px; }
+  .despre-row--tall .despre-photo { height: auto; }
 }
 
-@media (max-width: 560px) {
-  .despre-card { font-size: 12px; line-height: 1.75; padding: 20px 16px; }
-  .despre-label { gap: 8px; }
-  .despre-label::before, .despre-label::after { width: 28px; }
-  .despre-actions { flex-direction: column; align-items: stretch; }
-}
+/* 2026-12-18, Vlad: „aceste butoane trebuie scoase” → cele două butoane de la final („Vezi prețurile și serviciile”, „Scrie-ne”) au dispărut,
+   cu stilurile lor; ambele pagini sunt în meniu. */
 
 /* 2026-12-07 (Vlad, telefon: „titlurile îmi par prea lipite de navbar”): navbar → titlu 10 → 20 px, ca pe celelalte pagini din meniu.
    Doar pagina Despre: paginile legale și articolele folosesc tot `.post-page`, dar au săgeata înapoi deasupra titlului. */

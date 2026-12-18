@@ -82,7 +82,8 @@
 .pd-hero {
   position: relative;
   width: 100%;
-  height: calc(clamp(440px, 60vh, 640px) + var(--pd-nav, 0px));
+  height: calc(clamp(440px, 100vh - var(--pd-nav, 0px) - 104px, 1100px) + var(--pd-nav, 0px)); /* apoi „se poate de înălțat mai departe”: poza coboară până deasupra norișorului și a pastilei fixe (104 px de jos); cu tot ecranul, numele proiectului ajungea sub ele */
+  /* istoric: 60vh / max 640 → 74vh / max 800 (2026-12-18, Vlad: „să fie redat mai mult din poză, e prea tăiată, un pic mai înaltă”); telefonul are înălțimile lui fixe mai jos */
   /* NU overflow:hidden aici → overlay-ul poate coborî SUB hero, 
      acoperind orice gap cu secțiunea de galerie (fix ca pe mobil) */
   overflow: visible;
@@ -169,10 +170,6 @@
 }
 
 .pd-hero-caption {
-  /* Titlul și detaliile ca pe homepage: italic, în nuanța proiectului (`--pd-hue`, pusă din JS cu `dominantHue`;
-     implicit 57° = kaki NOMA), peste voalul .pd-hero-veil. */
-  --pd-hue: 57;
-  --pd-sat: 42%;
   display: inline-block;
   max-width: 100%;
   /* urcat deasupra fade-ului bej de jos (ultimii ~24% ai pozei), unde textul crem s-ar pierde */
@@ -1427,24 +1424,14 @@
   .pd-intro-gtitle { animation: none; }
 }
 
-/* ═══ Litere de sticlă pe titlul și datele proiectului (2026-11-25) ═══
-   Umplutura = poza de sub literă, blurată și luminată (--pd-glass, ProjectDetails.tsx) + reflexie sus.
-   drop-shadow fără deplasare, sub 1px = muchia sticlei, nu umbră. Fără sticlă: culoarea plină de mai jos. */
+/* ═══ 2026-12-18 (Vlad, desktop: „titlul și detaliile trebuie să fie bej, fără acel verde ciudat”) ═══
+   Pe TOATE ecranele cremul de pe telefon (`#f6eddc`, culoare plină) și aceeași umbră, pusă pe elementele care se animă (vezi nota din 12-17
+   de mai jos). Respins: literele de sticlă cu tentă verde pe desktop (2026-11-25). */
 .pd-hero-caption .pd-title,
-.pd-hero-caption .pd-meta-details { color: #ccc998; text-shadow: none; }
-.pd-hero-caption[data-glass] .pd-title,
-.pd-hero-caption[data-glass] .pd-meta-details span:not(.pd-meta-tag):not(.pd-meta-dot) {
-  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0) 60%), var(--pd-glass);
-  background-size: 100% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-.pd-hero-caption [data-glass-tone='light'] { filter: drop-shadow(0 0 0.6px rgba(58, 60, 30, 0.9)); }
-.pd-hero-caption [data-glass-tone='dark'] { filter: drop-shadow(0 0 0.6px rgba(250, 244, 226, 0.95)); }
-.pd-hero-caption[data-glass] .pd-title[data-glass-tone='dark'],
-.pd-hero-caption[data-glass] .pd-meta-details span[data-glass-tone='dark'] {
-  background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 60%), var(--pd-glass);
+.pd-hero-caption .pd-meta-details {
+  color: #f6eddc;
+  text-shadow: none;
+  filter: drop-shadow(0 0 2px rgba(28, 20, 16, 0.75)) drop-shadow(0 2px 8px rgba(0, 0, 0, 0.5));
 }
 /* pe telefon subtitlul galeriei e ascuns: titlul își păstrează singur distanța până la poze */
 @media (max-width: 768px) { .pd-gallery-title { margin-bottom: 18px; } }
@@ -1457,24 +1444,6 @@
    Lizibil pe loc: textul stă în fade-ul bej al pozei, deci umbra e mai strânsă și mai densă decât pe homepage (un contur închis de 2 px + haloul de 8 px).
    Titlul galeriei: spațiu egal deasupra (până la poza mare) și dedesubt (până la randări), ~28 px; era 19 / 15 („parcă sunt prea lipite”). */
 @media (max-width: 768px) {
-  .pd-hero-caption .pd-title,
-  .pd-hero-caption .pd-meta-details,
-  .pd-hero-caption[data-glass] .pd-title,
-  .pd-hero-caption[data-glass] .pd-meta-details span:not(.pd-meta-tag):not(.pd-meta-dot) {
-    color: #f6eddc;
-    background: none !important; /* și peste regula cu [data-glass-tone], mai specifică: altfel umplutura de sticlă rămâne ca bandă în spatele titlului */
-    -webkit-background-clip: border-box;
-    background-clip: border-box;
-    -webkit-text-fill-color: currentColor;
-  }
-  .pd-hero-caption [data-glass-tone] { filter: none; }
-  /* 2026-12-17, Vlad (telefon): „nu înțeleg de ce apare umbra mai greu decât textul de pe poza principală”. Umbra stătea pe învelișul
-     `.pd-hero-caption`, iar titlul și datele dinăuntru au animație de intrare proprie (opacitate + mișcare, pe strat separat): pe iPhone
-     umbra învelișului se desenează abia când animația copiilor s-a terminat. Acum aceeași umbră stă pe elementele care se animă, deci
-     apare odată cu ele. Aceleași valori. */
-  .pd-hero-caption { filter: none; }
-  .pd-hero-caption .pd-title,
-  .pd-hero-caption .pd-meta-details { filter: drop-shadow(0 0 2px rgba(28, 20, 16, 0.75)) drop-shadow(0 2px 8px rgba(0, 0, 0, 0.5)); }
   .pd-gallery-section { padding-top: 33px; }
   .pd-gallery-title { margin-bottom: 30px; }
 }
@@ -1484,3 +1453,6 @@
 @media (hover: none) and (pointer: coarse) and (max-width: 768px) {
   .pd-floating-back { display: none; }
 }
+
+/* 2026-12-18, a doua cerere a lui Vlad din aceeași zi, cu captură: „păi sub navbar nu se află poza” → poza urcă din nou ÎN SPATELE navbarului,
+   până în marginea de sus a ecranului (regula `top: var(--pd-nav)` de dimineață, „să coborâm poza”, scoasă complet). */

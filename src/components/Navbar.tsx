@@ -6,7 +6,7 @@ import { Magnetic } from './Magnetic';
 import { IconChevronDown, IconClose } from './PremiumIcons';
 import BarScrims, { useBarTheme } from './BarScrims';
 import NomaLogo from './NomaLogo';
-import { barShiftY, colorUnder, HERO_SLIDE_EVENT, LIGHT_ABOVE, luminance, sampleTones, solidBg } from '../utils/heroTone';
+import { barShiftY, colorUnder, HERO_SLIDE_EVENT, LIGHT_ABOVE, luminance, readTones, applyToneInk, solidBg } from '../utils/heroTone';
 import { useNavActionMotion } from './useNavActionMotion';
 import './Navbar.css';
 import './HomeContactForm.css';
@@ -119,7 +119,11 @@ const Navbar: React.FC = () => {
     if (!header) return;
     const run = () => {
       const els = Array.from(header.querySelectorAll<HTMLElement>('.nav-links-desktop a, .nav-brand a, .lang-toggle, .burger-btn, .lang-option, .lang-dropdown'));
-      sampleTones(header, els);
+      /* 2026-12-18: întâi DOAR citiri (tonul fiecărui element ținut în `tone`), la final scrierile, o singură dată (vezi readTones în heroTone.ts):
+         scrierile printre citiri forțau recalcularea stilului paginii la fiecare element, ~110 ms pe cadru când intra a doua secțiune. */
+      const reads = readTones(header, els);
+      const tone = new Map<HTMLElement, string>();
+      for (const s of reads) tone.set(s.el, s.light ? 'light' : 'dark');
       /* 2026-11-04, cerut: peste poza mare din capul paginii linkurile sunt alb-fumurii, iar pe fond
          simplu kaki. Luminozitatea pozei nu mai decide: pe o poză deschisă ieșea kaki, greu de citit.
          Peste celelalte poze din pagină (bara n-are fundal): tot alb, în afară de cele foarte deschise,
@@ -139,29 +143,27 @@ const Navbar: React.FC = () => {
           /* 2026-11-23: ORICE element din slider (poză, fundalul crem al „scenei” care se vede o clipă între două slide-uri, vălul) = „închis” (bej). Înainte
              doar pozele mari contau, iar fundalul crem de sub ele, vizibil în tranziții, făcea linkurile kaki pentru câteva cadre. Ce acoperă sliderul
              (secțiunile care urcă peste el) e deasupra în listă, deci se citește înaintea lui. */
-          if (heroEl && heroEl.contains(n)) { e.dataset.tone = 'dark'; photoCount++; break; }
+          if (heroEl && heroEl.contains(n)) { tone.set(e, 'dark'); photoCount++; break; }
           if (n instanceof HTMLImageElement || n instanceof HTMLVideoElement) {
             const box = n.getBoundingClientRect();
             /* 2026-11-23, „uneori cade verde și se face deodată albul”: condiția `box.top + scrollY < 120` (poza de sus a paginii) cădea cât sliderul
                fixat (pinned) rămâne sub bară, dar scrollY trece de 120: poza deschisă ieșea „deschis” = kaki peste poză, apoi bej când bara ajungea
                pe verde. Orice poză mare din slider (heroEl) rămâne „închis” (bej), oricât ai derulat. */
             if (box.width >= vw * 0.8 && (box.top + window.scrollY < 120 || (heroEl && heroEl.contains(n)))) {
-              e.dataset.tone = 'dark';
+              tone.set(e, 'dark');
               photoCount++;
               break;
             }
-            e.dataset.tone = luminance(colorUnder(r, header)) > 0.72 ? 'light' : 'dark';
+            tone.set(e, luminance(colorUnder(r, header)) > 0.72 ? 'light' : 'dark');
             break;
           }
           const bg = solidBg(n);
           if (bg) {
-            e.dataset.tone = luminance(bg) > LIGHT_ABOVE ? 'light' : 'dark';
+            tone.set(e, luminance(bg) > LIGHT_ABOVE ? 'light' : 'dark');
             break;
           }
         }
       }
-      if (visibleCount && photoCount / visibleCount > 0.5) header.dataset.navPhoto = '';
-      else delete header.dataset.navPhoto;
       /* Peste prima secțiune (sliderul de pe homepage) navbarul e MEREU bej cu ramă verde,
          oricare ar fi poza (10-31, cerut). Ce stă peste slider = ton „închis”; după scroll,
          când dedesubt ajunge fondul bej, citirea normală îl face verde. */
@@ -171,16 +173,21 @@ const Navbar: React.FC = () => {
           const r = e.getBoundingClientRect();
           if (!r.width) continue;
           const hit = document.elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2 - shiftY).find((n) => !header.contains(n));
-          if (hit && hero.contains(hit)) e.dataset.tone = 'dark';
+          if (hit && hero.contains(hit)) tone.set(e, 'dark');
         }
       }
       /* UN SINGUR ton pentru tot navbarul (10-31, cerut: „toate linkurile într-o culoare, nu
          haotic”): majoritatea elementelor vizibile. Histerezis: trece pe „deschis” de la 60%
          din elemente pe fond deschis și revine pe „închis” sub 40%, ca să nu sară. */
       /* meniurile închise stau în DOM, dar nu se văd: nu votează tonul */
-      const seen = els.filter((e) => e.dataset.tone && e.getBoundingClientRect().width && getComputedStyle(e).visibility !== 'hidden');
+      const seen = els.filter((e) => (tone.has(e) || e.dataset.tone) && e.getBoundingClientRect().width && getComputedStyle(e).visibility !== 'hidden');
+      /* ── de aici doar scrieri (și citiri din dataset, care nu forțează calculul paginii) ── */
+      applyToneInk(reads);
+      for (const [e, v] of tone) if (e.dataset.tone !== v) e.dataset.tone = v;
+      if (visibleCount && photoCount / visibleCount > 0.5) header.dataset.navPhoto = '';
+      else delete header.dataset.navPhoto;
       if (!seen.length) return;
-      const share = seen.filter((e) => e.dataset.tone === 'light').length / seen.length;
+      const share = seen.filter((e) => (tone.get(e) ?? e.dataset.tone) === 'light').length / seen.length;
       const was = header.dataset.navTone;
       const next = was === 'light' ? (share < 0.4 ? 'dark' : 'light') : (share >= 0.6 ? 'light' : 'dark');
       /* 2026-11-04, licărit: fără fundal pe bară, spațiul de ~40px dintre două rânduri de poze schimba

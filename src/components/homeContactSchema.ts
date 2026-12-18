@@ -1,5 +1,6 @@
 import * as z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { isPhoneValid } from "../lib/phoneRule";
 
 /* Schema de validare a formularului de pe homepage, într-un modul SEPARAT
    (2026-10-12): zod (~250KB sursă) intra în pachetul încărcat la deschiderea
@@ -17,7 +18,7 @@ export const makeHomeContactResolver = (m: ContactMessages) =>
   zodResolver(
     z.object({
       name: z.string().min(2, { message: m.nameError }),
-      phone: z.string().min(6, { message: m.phoneError }),
+      phone: z.string().refine(isPhoneValid, { message: m.phoneError }), /* aceeași regulă ca bara de progres (lib/phoneRule.ts) */
       message: z.string().max(8000), /* opțional (2026-11-20, cerut: „lasă un comentariu (opțional)”) */
       terms: z.boolean().refine((val) => val === true, {
         message: m.termsError,

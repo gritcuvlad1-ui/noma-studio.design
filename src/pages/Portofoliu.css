@@ -399,9 +399,11 @@
 @media (min-width: 769px) {
   /* 2026-11-23, cerut: ca pe /renovare, distanța VIZIBILĂ logo → titlu = titlu → paragraf = ~40 px (măsurat pe litere; era 73 / 71 px).
      Titlul are acum Nunito 48 px (index.css, sistemul de titlu de pagină). Telefonul are regulile lui mai jos. */
-  .portofoliu .portofoliu-hero { padding-top: 81px !important; padding-bottom: 1px !important; }
+  /* 2026-12-18, Vlad: „iar titlul nu e în mijloc, jos avem spațiu mort” (măsurat pe litere: 28 px sus, 44 px jos) → titlul coboară 8 px,
+     textul rămâne pe loc: 36 / 36 px. Era padding-top 81 + margin-top 9 (care nu conta: marginea de 24 px a titlului o acoperea). */
+  .portofoliu .portofoliu-hero { padding-top: 89px !important; padding-bottom: 1px !important; }
   .portofoliu .section-header-luxury { margin-bottom: 0; }
-  .portofoliu .portfolio-intro { margin-top: 9px; }
+  .portofoliu .portfolio-intro { margin-top: -8px; } /* se adună cu marginea de 24 px a titlului: 16 px între cutii */
 }
 @media (max-width: 768px) {
   /* 2026-11-05, cerut: conținutul mai aproape de navbar pe telefon (logoul a devenit mai mic); titlul la 68px de sus */
@@ -491,7 +493,9 @@
   text-wrap: pretty;
 }
 @media (max-width: 768px) {
-  .portfolio-intro { padding: 0 4px; margin: 8px auto 24px; }
+  /* 2026-12-18, Vlad: titlul la mijloc și pe telefon (pe litere: 46 px sus, 53 px jos). Titlul rămâne la distanța de navbar stabilită pe 12-07
+     pentru toate paginile; urcă textul 8 px: margin-top 8 → -8 (cei 8 px vechi nu contau, îi acoperea marginea de 24 px a titlului). */
+  .portfolio-intro { padding: 0 4px; margin: -8px auto 24px; }
   .portofoliu .section-header-luxury { margin-bottom: 8px; } /* 2026-11-21, cerut, telefon: textul mai aproape de titlu (38 → 24 px) și mai departe de carduri (8 → 24 px): echilibrat, 24 / 24 */
   .portfolio-intro__lead { font-size: 11px; letter-spacing: 0.22em; padding-left: 0.22em; }
   .portfolio-intro__dots { margin: 7px auto 8px; }

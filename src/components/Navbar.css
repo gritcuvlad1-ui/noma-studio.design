@@ -2683,8 +2683,9 @@ body .overlay-nav .nav-link.nav-sublink[aria-current='page'] { color: #d6d3a8; }
    `#5a4d40` (gri-maro nisipos, deja folosit în proiect); `#3b3127`, încercat întâi, se citea tot ca negru. Nu e o nuanță nouă. */
 .noma-header .nav-brand .brand-logo {
   color: #000 !important; /* 2026-12-08, la cererea lui Vlad: negru pur, ca să-i arate clientului varianta cerută de el; griul nisipos era #5a4d40 */
-  --logo-outline: #f6eddc !important;
-  --logo-outline-phone-opacity: 0.55;
+  /* 2026-12-18, Vlad: „la logo nu mai vreau contur, arată de buget” → rama crem scoasă (era `--logo-outline: #f6eddc`, 0,55 pe telefon).
+     `transparent !important`: regulile de ton de mai sus mai dau o culoare ramei. */
+  --logo-outline: transparent !important;
 }
 
 /* ═══ 2026-12-17, cerut de Vlad: „la logo avem negru și contur alb, iar la linkuri să facem invers (scris alb și contur negru), totul cât mai

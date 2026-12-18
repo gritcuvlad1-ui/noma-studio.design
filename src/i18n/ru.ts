@@ -249,6 +249,7 @@ export const ru: Translations = {
     beforeAfterTitle: 'До и после',
     beforeAfterLabel: 'До и после',
     clipsTitle: 'Как мы реализуем проект',
+    viewClip: 'Смотреть видео',
     clipLabel: 'Видео реализации {n}: открыть со звуком',
     clipAlt: 'Видео реализации NOMA Design {n}',
     service: {

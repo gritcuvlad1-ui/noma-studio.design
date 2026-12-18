@@ -5,7 +5,7 @@ import { useSwipeBack } from './utils/useSwipeBack';
 import { peekListReturn, clearListReturn } from './utils/listReturn';
 import { DETAIL_RE, saveLeave, peekLeave, saveOrigin, peekOrigin, clearOrigin, type Origin } from './utils/navOrigin';
 import type { RouteRecord } from 'vite-react-ssg';
-import { LanguageProvider } from './i18n/LanguageContext';
+import { LanguageProvider, stripLangPrefix } from './i18n/LanguageContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import SiteMeta from './components/SiteMeta';
@@ -625,7 +625,8 @@ function AppShell() {
           {!isChromeless && !/^\/(ru|en)?\/?$/.test(pathname) && <Footer />}
         </div>
       </AnimatePresence>
-      {!isChromeless && <FloatCta />}
+      {/* 2026-12-18, Vlad: pe Prețuri butonul „Vezi prețurile și serviciile” nu are rost, suntem deja acolo */}
+      {!isChromeless && stripLangPrefix(pathname).replace(/\/$/, '') !== '/servicii' && <FloatCta />}
       {!isChromeless && <MessengerWidget />}
       <CookieConsent />
     </>

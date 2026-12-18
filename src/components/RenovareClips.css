@@ -321,3 +321,82 @@ div.renovare .rv-clip-copy p.rv-lead { line-height: 1.45; margin: 0.15em 0 calc(
 @media (max-width: 768px) {
   .renovare-section.rv-clips { padding-bottom: 22px; }
 }
+
+/* ═══ 2026-12-18, cerut de Vlad: „la renovare vreau stilul ca la «Despre noi», așa mai clean, dar cu efect de oglindire; textul din interior
+   să nu-l modificăm deloc; titlul poate fi modificat, să nu fie numaidecât centrat” ═══
+   Cardul (fond crem #f5ecda, ramă verde + alb, colțuri 22 px, umbră) dispare: rândurile stau direct pe fundal, cu linia fină de pe /despre
+   între ele. Oglindirea (clipul în dreapta, apoi în stânga) rămâne cea din `.rv-clips-row--mirror`. Textul din interior e neatins.
+   Titlul: pe centru, la mărimea titlurilor de rând de pe /despre (varianta la stânga, respinsă în aceeași zi). */
+.rv-cards { gap: 0; }
+.rv-cards > .rv-clips-row {
+  background: none;
+  border: 0;
+  border-top: 1px solid rgba(98, 96, 60, 0.28);
+  border-radius: 0;
+  box-shadow: none;
+  padding: clamp(28px, 3.6vw, 52px) 0;
+}
+/* 2026-12-18, Vlad: „aici tot trebuie linie delimitatoare (între ultimul rând și textul de final), și sus, sub textul de început, tot” →
+   primul rând își păstrează linia de sus, ultimul primește una și jos */
+.rv-cards > .rv-clips-row:last-child { border-bottom: 1px solid rgba(98, 96, 60, 0.28); }
+.rv-cards .rv-clip-copy .rv-clip-title,
+.rv-cards .rv-clip-copy .rv-clip-title--long {
+  /* titlul: întâi la stânga, apoi (aceeași zi) Vlad: „titlurile trebuie centrate, că textul tot e centrat” → rămâne pe centru, doar mărimea e nouă */
+  font-size: clamp(20px, 2vw, 30px);
+  line-height: 1.15;
+  /* „titlurile tot să aibă dimensiunea de la Despre noi”: mărimea era deja aceeași; egalate și spațierea literelor și golul de sub titlu */
+  letter-spacing: 0.05em;
+  padding-left: 0.05em;
+  margin-bottom: clamp(12px, 1.4vw, 20px);
+}
+@media (max-width: 1024px) {
+  .rv-cards > .rv-clips-row { padding: 28px 0; }
+  .rv-cards .rv-clip-copy .rv-clip-title,
+  .rv-cards .rv-clip-copy .rv-clip-title--long { font-size: 20px; }
+}
+
+/* 2026-12-18, Vlad: „pozele să nu mai aibă rămcuța aceea, să fie exact ca la «Despre noi», așa puțin rotunjit” → fără inelul alb + verde, fără
+   halou și fără umbră, în repaus, la hover și la apăsare; colțuri 4 px ca `.despre-photo` (era 18 px). Clipul se deschide în continuare la
+   click; conturul de focus de la tastatură rămâne. */
+.rv-cards .rv-clip-frame,
+.rv-cards .rv-clip-frame:hover,
+.rv-cards .rv-clip-frame:active,
+.rv-cards .rv-clip-frame--soon:hover {
+  box-shadow: none;
+  border-radius: 4px;
+}
+/* 2026-12-18, Vlad, cu captura textului de final: „distanțele aici să fie mai mici, mai aproape paragraful de linii; și sus, sub titlul paginii,
+   tot trebuie o linie delimitatoare, tot așa cu spații mici între linii și paragraf”.
+   Linia de sub titlu = `::before` pe secțiune, cât rândurile de lat. Între orice linie și paragraful de lângă ea: --rv-line-gap (24 px pe
+   desktop, 16 px pe telefon), același sus și jos. Înainte: 53 / 53 px în jurul liniilor și 72 px până la linia footerului. */
+.renovare-section.rv-clips { --rv-line-gap: 24px; --rv-title-fix: 8px; padding-bottom: var(--rv-line-gap); }
+.renovare-section.rv-clips > .container::before {
+  content: '';
+  display: block;
+  max-width: 1040px;
+  margin: calc(var(--rv-line-gap) + var(--rv-title-fix)) auto 0; /* pe .container, ca linia să aibă lățimea rândurilor și pe telefon; --rv-title-fix: literele titlului ies din cutia lui, corecția face golul măsurat pe litere egal cu celelalte */
+  border-top: 1px solid rgba(98, 96, 60, 0.28);
+}
+/* `div.renovare`: regulile vechi de margine din Renovare.css au aceeași specificitate */
+div.renovare .rv-clips p.rv-intro { margin-top: var(--rv-line-gap); margin-bottom: var(--rv-line-gap); }
+div.renovare .rv-clips p.rv-outro { margin-top: var(--rv-line-gap); }
+.rv-clips .rv-cards { padding-top: 0; padding-bottom: 0; }
+@media (max-width: 1024px) {
+  .renovare-section.rv-clips { --rv-line-gap: 16px; --rv-title-fix: -4px; }
+}
+
+/* 2026-12-18, Vlad: „când mouse-ul îmi arată că e clicabil, aș vrea ceva custom ca la prima secțiune din homepage, cu lupa aceea” →
+   pe clipuri cursorul sistemului dispare și apare lupa NOMA cu „Vezi clipul” (HeroCursor, prop `only`). Doar cu mouse; pe telefon nimic. */
+@media (hover: hover) and (pointer: fine) {
+  .rv-cards .rv-clip-frame:not(.rv-clip-frame--soon),
+  .rv-cards .rv-clip-frame:not(.rv-clip-frame--soon) * { cursor: none; }
+}
+
+/* 2026-12-18, Vlad: „clipurile mai înalte puțin, poate și un picuț mai late” (ca textul să aibă loc de parallax): 330 → 360 px lățime,
+   minim 440 → 560 px înălțime (≈ 9:14, mai aproape de clipul portret 9:16). Mișcarea textului: efectul din RenovareClips.tsx. */
+@media (min-width: 1025px) {
+  .rv-cards .rv-clips-row--clip { grid-template-columns: minmax(0, 1fr) 360px; }
+  .rv-cards .rv-clips-row--clip.rv-clips-row--mirror { grid-template-columns: 360px minmax(0, 1fr); }
+  .rv-cards .rv-clips-row--clip .rv-clip-frame { min-height: 560px; }
+  .rv-cards .rv-clip-copy { will-change: transform; }
+}
