@@ -1052,14 +1052,9 @@
    2026-12-16, cerut de Vlad: „în homepage de făcut un fade și mai fin ori de scos cu totul, la fiecare secțiune”. S-a schimbat DOAR întinderea:
    pe jumătate față de 2026-12-09. Desktop 6% din ecran (38–70 px) → 3% (20–36 px); telefon 8% (44–72 px) → 4% (22–36 px). Culorile și curba
    sunt aceleași. Pentru „scos cu totul”: `--home-fade-h: 0px` aici. */
+/* 2026-12-18 (seara), Vlad: „scoateți fade-ul din homepage de la fiecare secțiune” → 0 px, pe desktop și pe telefon. Secțiunile se ating
+   pe o muchie dreaptă. Era clamp(10px, 1,5 % din ecran, 18px). */
 .home-rise,
 .home-rise-next {
-  --home-fade-h: clamp(10px, calc(var(--app-vh, 1vh) * 1.5), 18px);
-}
-@media (max-width: 768px) {
-  .home-rise,
-  .home-rise-next {
-    /* 2026-12-17, Vlad: „și pe telefon tot așa fade fin să fie” → aceeași valoare ca pe desktop (era 4%, 22–36 px) */
-    --home-fade-h: clamp(10px, calc(var(--app-vh, 1vh) * 1.5), 18px);
-  }
+  --home-fade-h: 0px;
 }

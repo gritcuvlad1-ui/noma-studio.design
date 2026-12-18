@@ -49,14 +49,12 @@ export interface Translations {
     servicesPkg3Name: string;
     servicesPkg3Desc: string;
     servicesText3: string;
-    servicesText4: string;
     nomaAria: string;
     nomaTitle1: string;
     nomaTitle2: string;
     nomaWhere: string;
     nomaText1: string;
     nomaText2: string;
-    nomaText3: string;
     nomaText4: string;
     nomaAltFounders: string;
     nomaAltOffice: string;

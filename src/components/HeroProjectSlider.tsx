@@ -596,7 +596,8 @@ const HeroProjectSlider = ({
         })}
       </div>
 
-      <HeroCursor targetRef={containerRef} label={t.hero.viewProject} />
+      {/* 2026-12-18, Vlad: „să nu mai avem deasupra lupei «Vezi proiectul», doar lupa” → etichetă goală (pe /renovare eticheta rămâne) */}
+      <HeroCursor targetRef={containerRef} label="" />
 
       <div className={s.arrows}>
         <button

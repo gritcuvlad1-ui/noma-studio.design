@@ -144,7 +144,6 @@ const Home = () => {
                       <li><span className="sv-label">{t.home.servicesPkg3Name}</span><span className="sv-desc">{t.home.servicesPkg3Desc}</span></li>
                     </ul>
                     <p>{rich(t.home.servicesText3, 'sv-hl')}</p>
-                    <p>{rich(t.home.servicesText4, 'sv-hl')}</p>
                   </RevealCard>
 
                   {/* cuvântul vertical din mijloc (doar ≥1200 px), de jos în sus, ca „Cine suntem noi?” de la secțiunea de deasupra. Decor: aria-hidden. */}

@@ -72,7 +72,6 @@ const NomaAboutSection = () => {
         <RevealCard className="noma-about-intro-copy" onceOnTouch>
           <p className="noma-copy-p">{rich(t.home.nomaText1, 'nm-hl')}</p>
           <p className="noma-copy-p">{rich(t.home.nomaText2, 'nm-hl')}</p>
-          <p className="noma-copy-p">{rich(t.home.nomaText3, 'nm-hl')}</p>
           <p className="noma-copy-p">{rich(t.home.nomaText4, 'nm-hl')}</p>
         </RevealCard>
       </div>

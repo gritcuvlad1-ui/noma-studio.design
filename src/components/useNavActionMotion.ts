@@ -1,9 +1,9 @@
 import { useEffect, type RefObject } from 'react';
 
 /* Efectul din bară (2026-11-04, cerut: „să se facă până la urmă, să nu se blocheze”, apoi „licărește”).
-   O singură cronologie, ca pe giordanobetti.com: odată pornită, merge până la capăt chiar dacă mouse-ul
-   a plecat, apoi se derulează înapoi; dacă mouse-ul revine între timp, continuă înainte din punctul în
-   care e. Timpul e al nostru (requestAnimationFrame), nu al animațiilor browserului: cu Web Animations,
+   O singură cronologie, ca pe giordanobetti.com. Până pe 2026-12-18: odată pornită, mergea până la capăt chiar dacă mouse-ul plecase,
+   apoi se derula înapoi. Din 2026-12-18 (vezi RATE_IN mai jos): la mouse se întoarce pe loc când pleci; dacă mouse-ul revine între timp,
+   continuă înainte din punctul în care e. Timpul e al nostru (requestAnimationFrame), nu al animațiilor browserului: cu Web Animations,
    la schimbarea sensului, efectul sărea o clipă în repaus și apoi revenea (prins pe cadre, 11-04), deci
    licărea. Delegare pe header: linkurile se recreează la schimbarea limbii. */
 
@@ -18,6 +18,14 @@ const TOUCH_DELAY = 100; // o atingere de scroll nu aprinde efectul
    să pornească”: 100 → 0 ms (pornește la primul cadru după ce mouse-ul intră pe link). Doar așteptarea de dinaintea pornirii; durata
    mișcării (600 ms) e neschimbată. */
 const HOVER_INTENT = 0;
+/* 2026-12-18, Vlad (desktop): „când trec cu mouse-ul repede prin 2 linkuri și mă opresc la al 3-lea, cele 2 din urmă nu trebuie să se deschidă;
+   mai rapid să pornească efectul, iar când iau mouse-ul tot mai repede să se închidă”.
+   1. La mouse, plecarea întoarce efectul PE LOC, din punctul în care e (înainte: mergea până la capăt și abia apoi se întorcea, deci linkurile
+      peste care doar treceai se deschideau complet în urma ta). Curba de început e lentă, deci o trecere scurtă nu apucă să miște nimic vizibil.
+      Atingerea scurtă pe ecran tactil își termină în continuare drumul (`finish`), altfel nu s-ar vedea deloc.
+   2. Cronologia rulează mai repede: înainte ×RATE_IN (1050 → ~780 ms), înapoi ×RATE_OUT (1050 → ~660 ms). Curbele și decalajele sunt aceleași. */
+const RATE_IN = 1.35;
+const RATE_OUT = 1.6;
 
 /* Curbă Bézier ca în CSS: x(u) se rezolvă prin înjumătățire, apoi y(u). */
 const bezier = (x1: number, y1: number, x2: number, y2: number) => (x: number) => {
@@ -46,6 +54,7 @@ type Motion = {
   direction: 1 | -1 | 0;
   hover: boolean;
   focus: boolean;
+  finish: boolean; // atingere scurtă: drumul înainte se termină, apoi se întoarce singur
   touchTimer: number;
   intentTimer: number;
 };
@@ -75,11 +84,11 @@ function frame(now: number) {
   const dt = Math.min(now - lastFrame, 50); // un cadru pierdut nu sare peste efect
   lastFrame = now;
   for (const m of active) {
-    m.time = Math.min(TOTAL, Math.max(0, m.time + m.direction * dt));
+    m.time = Math.min(TOTAL, Math.max(0, m.time + m.direction * dt * (m.direction > 0 ? RATE_IN : RATE_OUT)));
     paint(m);
     const wanted = m.hover || m.focus;
     if (m.direction > 0 && m.time >= TOTAL) m.direction = wanted ? 0 : -1;
-    else if (m.direction < 0 && m.time <= 0) m.direction = 0;
+    else if (m.direction < 0 && m.time <= 0) { m.direction = 0; m.finish = false; }
     if (!m.direction) active.delete(m);
   }
   raf = active.size ? requestAnimationFrame(frame) : 0;
@@ -91,7 +100,7 @@ function update(m: Motion) {
     if (m.time >= TOTAL) return;
     m.direction = 1;
   } else {
-    if (m.direction > 0) return; // termină întâi drumul înainte, apoi se întoarce singur (frame)
+    if (m.direction > 0 && m.finish) return; // atingere: termină întâi drumul înainte, apoi se întoarce singur (frame)
     if (m.time <= 0) return;
     m.direction = -1;
   }
@@ -131,6 +140,7 @@ function motionOf(act: HTMLElement): Motion | null {
     direction: 0,
     hover: false,
     focus: false,
+    finish: false,
     touchTimer: 0,
     intentTimer: 0,
   };
@@ -170,6 +180,7 @@ export function useNavActionMotion(headerRef: RefObject<HTMLElement | null>) {
       const motion = act && motionOf(act);
       if (!motion) return;
       window.clearTimeout(motion.intentTimer);
+      motion.finish = false;
       // linkul deja aprins (efectul încă rulează) revine imediat; altfel așteptăm să vedem că mouse-ul rămâne
       if (motion.time > 0) setHover(host, true);
       else motion.intentTimer = window.setTimeout(() => setHover(host, true), HOVER_INTENT);
@@ -201,6 +212,7 @@ export function useNavActionMotion(headerRef: RefObject<HTMLElement | null>) {
       if (!host || !motion) return;
       window.clearTimeout(motion.touchTimer);
       // apăsare scurtă: efectul pornește oricum și se termină singur
+      motion.finish = true;
       setHover(host, true);
       setHover(host, false);
     };
