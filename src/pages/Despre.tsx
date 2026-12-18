@@ -100,14 +100,15 @@ const COPY: Record<'ro' | 'ru' | 'en', Copy> = {
    informație, pozele puse după context, cu parallax fin și smooth”. Fiecare capitol e un rând: poza în stânga, textul în dreapta, direct pe
    fundal, cu o linie fină între rânduri. Numerele „01” și etichetele din captură NU s-au copiat (semne generice pe NOMA).
    Pozele (din Downloads-ul lui Vlad, originalele neatinse; variante în public/despre) și de ce stau acolo:
-   sediu = clădirea, lângă paragraful despre sediu; fondatori = cei doi pe canapea, la „Cine suntem”; poveste = lângă brad, la „Povestea
-   noastră”; interior = randare de interior, la „Ce servicii oferim”. */
+   sediu = clădirea, lângă paragraful despre sediu; poveste = lângă brad, la „Cine suntem”; fondatori = cei doi pe canapea, la „Povestea
+   noastră” (schimbate între ele de Vlad pe 2026-12-18, seara; înainte erau invers); santier = pe șantier, la „Ce servicii oferim”. */
 const PHOTOS: { file: string; h: number; extra?: number; alt: Record<'ro' | 'ru' | 'en', string> }[] = [
   { file: 'sediu', h: 1600, alt: { ro: 'Clădirea în care se află sediul NOMA Design din Chișinău', ru: 'Здание, в котором находится офис NOMA Design в Кишинёве', en: 'The building that houses the NOMA Design office in Chisinau' } },
-  { file: 'fondatori', h: 1800, alt: { ro: 'Mihaela și Nicolae Bortă, fondatorii NOMA Design', ru: 'Михаэла и Николае Бортэ, основатели NOMA Design', en: 'Mihaela and Nicolae Borta, founders of NOMA Design' } },
   { file: 'poveste', h: 1800, alt: { ro: 'Mihaela și Nicolae Bortă', ru: 'Михаэла и Николае Бортэ', en: 'Mihaela and Nicolae Borta' } },
-  /* 2026-12-18, Vlad: „poza aceasta s-o punem la ultima secțiune” → o randare de interior NOMA lângă servicii (înainte: cei doi la masa de lucru) */
-  { file: 'interior', h: 1500, extra: 0.06, /* poza e deja 4:5, cât cadrul: cu 14 % în plus se tăiau măslinul și tabloul din dreapta */ alt: { ro: 'Interior proiectat de NOMA Design: perete cu tablouri, măslin și canapea verde', ru: 'Интерьер по проекту NOMA Design: стена с картинами, оливковое дерево и зелёный диван', en: 'Interior designed by NOMA Design: gallery wall, olive tree and a green sofa' } },
+  /* 2026-12-18 (seara), Vlad: la a 3-a secțiune poza nouă din Downloads (a3sectiune.JPG, cei doi în negru în fața bradului). Înainte: `fondatori-*` (pe canapea); fișierele rămân în public/despre. */
+  { file: 'poveste-brad', h: 1800, alt: { ro: 'Mihaela și Nicolae Bortă, fondatorii NOMA Design', ru: 'Михаэла и Николае Бортэ, основатели NOMA Design', en: 'Mihaela and Nicolae Borta, founders of NOMA Design' } },
+  /* 2026-12-18 (seara), Vlad: la „Ce servicii oferim” poza de pe șantier din Downloads (IMG_1757.JPG, 2:3). Înainte, în aceeași zi: randarea de interior (`interior-*`, fișierele rămân în public/despre); mai înainte: cei doi la masa de lucru. */
+  { file: 'santier', h: 1800, alt: { ro: 'Pe șantier: verificarea unei instalații montate pe perete', ru: 'На объекте: проверка установленного на стене оборудования', en: 'On site: checking an installation fitted on the wall' } },
 ];
 
 /* Parallax fin, doar pe desktop cu mouse (pe telefon nicio poziție nu se mută din cod la derulare: regula proiectului). Poza e cu 14 % mai

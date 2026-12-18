@@ -1,6 +1,7 @@
 import type { Language } from '../i18n/types';
 import { PACKAGES, packageHeading } from './packages';
 import { FAQ_CONTENT } from './faqContent';
+import { DICTIONARY_CONTENT } from './dictionaryContent';
 import { PRIVACY_BODY_RU, PRIVACY_BODY_EN, COOKIES_BODY_RU, COOKIES_BODY_EN } from './legalTranslations';
 
 /* Paginile /privacy, /cookies și /terms.
@@ -36,7 +37,7 @@ export type LegalPageContent = {
   body: LegalBlock[];
 };
 
-export type LegalKind = 'privacy' | 'terms' | 'cookies' | 'intrebari-frecvente';
+export type LegalKind = 'privacy' | 'terms' | 'cookies' | 'intrebari-frecvente' | 'dictionar';
 
 const PHONE = '+373 62 167 165';
 const LAW_ISO = '2026-11-17';
@@ -532,5 +533,6 @@ export const LEGAL_CONTENT: Record<LegalKind, Record<Language, LegalPageContent>
   privacy: { ro: PRIVACY_RO, ru: PRIVACY_RU, en: PRIVACY_EN },
   cookies: { ro: COOKIES_RO, ru: COOKIES_RU, en: COOKIES_EN },
   'intrebari-frecvente': FAQ_CONTENT,
+  dictionar: DICTIONARY_CONTENT,
   terms: { ro: TERMS_RO, ru: TERMS_RU, en: TERMS_EN },
 };

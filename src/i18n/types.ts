@@ -12,6 +12,7 @@ export interface Translations {
     navCommercial: string;
     navRenovations: string;
     navPrices: string;
+    navDictionary: string;
     portfolio: string;
     blog: string;
     contact: string;

@@ -441,9 +441,9 @@ function AppShell() {
         lastWidth = window.innerWidth;
         maxH = touch ? Math.max(window.innerHeight, lvhProbe()) : window.innerHeight;
         apply();
-      } else if (window.innerHeight > maxH) {
-        maxH = window.innerHeight;
-        apply();
+        /* 2026-12-18 (Vlad, în browserul din Instagram: „când bara se dă în jos poza se mărește ciudat; trebuie să-și păstreze dimensiunea de la
+           început și când dispare”): pe telefon înălțimea NU mai crește când se strânge bara (înainte creștea o dată, la cel mai înalt innerHeight
+           văzut). Rămâne valoarea de la încărcare (max dintre innerHeight și sonda lvh) până la rotire. */
       } else if (!touch) {
         apply();
       }
@@ -682,6 +682,7 @@ function indexablePages(): RouteRecord[] {
     { path: 'contact', lazy: page(() => import('./pages/Contact')), entry: 'src/pages/Contact.tsx' },
     { path: 'privacy', lazy: page(() => import('./pages/Privacy')), entry: 'src/pages/Privacy.tsx' },
     { path: 'intrebari-frecvente', lazy: page(() => import('./pages/Faq')), entry: 'src/pages/Faq.tsx' },
+    { path: 'dictionar', lazy: page(() => import('./pages/Dictionar')), entry: 'src/pages/Dictionar.tsx' },
     { path: 'cookies', lazy: page(() => import('./pages/Cookies')), entry: 'src/pages/Cookies.tsx' },
     { path: 'terms', lazy: page(() => import('./pages/Terms')), entry: 'src/pages/Terms.tsx' },
   ];

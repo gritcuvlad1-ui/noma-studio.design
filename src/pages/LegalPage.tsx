@@ -100,7 +100,7 @@ const LegalPage = ({ kind }: { kind: LegalKind }) => {
   const canonical = canonicalUrl(path, language);
 
   return (
-    <div className={`post-page${isFaq ? ' faq-page' : ''}`}>
+    <div className={`post-page${isFaq ? ' faq-page' : ''}${kind === 'dictionar' ? ' dict-page' : ''}`}>
       <Helmet>
         <html lang={language} />
         <title>{c.seoTitle}</title>
@@ -140,9 +140,12 @@ const LegalPage = ({ kind }: { kind: LegalKind }) => {
       </Helmet>
 
       <div className="post-container">
-        <nav className="post-back" aria-label={t.nav.home}>
-          <Link to={withLang('/', language)}>{t.nav.home}</Link>
-        </nav>
+        {/* 2026-12-18, Vlad: pe /dictionar linkul „← Acasă” se scoate (pagina e în navbar, nu e pagină de detaliu) */}
+        {kind !== 'dictionar' && (
+          <nav className="post-back" aria-label={t.nav.home}>
+            <Link to={withLang('/', language)}>{t.nav.home}</Link>
+          </nav>
+        )}
 
         {faq ? (
           <>

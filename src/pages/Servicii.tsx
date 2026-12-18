@@ -1,11 +1,11 @@
-import { useState, useEffect, useMemo, useRef } from 'react';
+import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { m as motion, Variants } from 'framer-motion';
 import { Head as Helmet } from 'vite-react-ssg';
-import { Link } from 'react-router-dom';
 import { useLanguage, withLang } from '../i18n/LanguageContext';
 import type { Language } from '../i18n/types';
 import { canonicalUrl, hreflangLinks, organizationSchema, ORG_ID } from '../utils/seo';
-import { PACKAGES, PACKAGES_POST_SLUG, packagePrice, pricePrefix, priceAmount, sqm, type PackageData } from '../data/packages';
+import PackageSheet from '../components/PackageSheet';
+import { PACKAGES, packagePrice, pricePrefix, priceAmount, sqm, type PackageData } from '../data/packages';
 import { Magnetic } from '../components/Magnetic';
 import SectionHeader from '../components/SectionHeader';
 import ResponsivePicture from '../components/ResponsivePicture';
@@ -124,7 +124,7 @@ const cardVariants: Variants = {
   hover: { scale: 1.02, y: -8, transition: { duration: 0.6, ease: HOVER_EASE } },
 };
 
-function PackageCard({ p, isMobile }: { p: PackageData; isMobile: boolean }) {
+function PackageCard({ p, isMobile, onDetails }: { p: PackageData; isMobile: boolean; onDetails: (p: PackageData) => void }) {
   const { language, t } = useLanguage();
   /* histerezis (useRevealActive), nu `whileInView`: cu prag unic cardul licărea la limita de declanșare (2026-09-14) */
   const ref = useRef<HTMLElement>(null);
@@ -163,19 +163,26 @@ function PackageCard({ p, isMobile }: { p: PackageData; isMobile: boolean }) {
           <li key={f} className="feature-item"><CheckIcon /><span>{f}</span></li>
         ))}
       </ul>
+      {/* 2026-12-18, cerut de Vlad: butonul „Detalii” (ducea la articolul de blog) scos; în locul lui un link care NU schimbă pagina:
+          ridică de jos panoul cu conținutul pachetului (PackageSheet). Stă DEASUPRA liniei delimitatoare, fără subliniere, între două
+          săgeți drepte, de desen tehnic (.pk-arrow, Servicii.css; cele ondulate de pe /portofoliu au fost respinse aici: „prea jucăușe”). */}
+      <div className="pricing-card__more-row">
+        <button
+          type="button"
+          className="pricing-card__more"
+          onClick={() => onDetails(p)}
+          aria-haspopup="dialog"
+          aria-label={t.services.packageDetailsAria.replace('{package}', p.name)}
+        >
+          <span className="pk-arrow pk-arrow--l" aria-hidden="true" />
+          {t.services.packageDetails}
+          <span className="pk-arrow pk-arrow--r" aria-hidden="true" />
+        </button>
+      </div>
       <div className="pricing-card-footer">
         <Magnetic strength={0.22} className="pricing-cta-magnetic">
           <a href={href} className="pricing-card__link">{t.services.requestOffer}</a>
         </Magnetic>
-        {/* 2026-12-08, cerut: lângă „Alege pachetul”, un buton „Detalii”, ca omul să vadă în ce constă fiecare punct al pachetului.
-            Duce la secțiunea pachetului din articolul care le explică (blogPosts.ts), singurul loc unde aceste explicații există. */}
-        <Link
-          to={`${withLang(`/blog/${PACKAGES_POST_SLUG}`, language)}#${p.id}`}
-          className="pricing-card__link pricing-card__link--ghost"
-          aria-label={t.services.packageDetailsAria.replace('{package}', p.name)}
-        >
-          {t.services.packageDetails}
-        </Link>
       </div>
       <a href={href} className="pricing-cta-overlay" aria-label={`${t.services.requestOfferAria.replace('{package}', p.name)}${price ? `: ${price}` : ''}`}>
         &nbsp;
@@ -190,6 +197,9 @@ const Servicii = () => {
 
   // isMobile determinat SINCRON la prima randare → mobilul folosește din start
   // varianta fără blur (altfel cardurile apar/rămân blurate)
+  /* panoul „Vezi ce conține acest pachet”: pachetul deschis (null = închis) */
+  const [sheet, setSheet] = useState<PackageData | null>(null);
+  const closeSheet = useCallback(() => setSheet(null), []);
   const [isMobile, setIsMobile] = useState(
     () => typeof window !== 'undefined' && window.innerWidth <= 768
   );
@@ -309,7 +319,7 @@ const Servicii = () => {
                 ori pe aceeași pagină. */}
             <div className="pricing-grid">
 
-              {PACKAGES.map((p) => <PackageCard key={p.id} p={p} isMobile={isMobile} />)}
+              {PACKAGES.map((p) => <PackageCard key={p.id} p={p} isMobile={isMobile} onDetails={setSheet} />)}
 
             </div>
           </div>
@@ -318,6 +328,11 @@ const Servicii = () => {
       </main>
 
       {/* ── LIGHTBOX MODAL VIEWER ── */}
+      <PackageSheet
+        pkg={sheet}
+        language={language}
+        onClose={closeSheet}
+      />
     </>
   );
 };

@@ -384,6 +384,14 @@ const Navbar: React.FC = () => {
     [setLanguage],
   );
 
+  /* 2026-12-18 (Vlad: „câteodată trebuie să apăs de 2 ori ca să se deschidă”). Pagina vine gata desenată din HTML, dar butonul răspunde abia după ce
+     React se leagă de ea; o apăsare în acest interval se pierdea. Scriptul mic din index.html ține minte apăsarea, iar aici meniul se deschide imediat. */
+  useEffect(() => {
+    const w = window as unknown as { __nomaReady?: boolean; __nomaMenuTap?: boolean };
+    w.__nomaReady = true;
+    if (w.__nomaMenuTap) { w.__nomaMenuTap = false; setIsMobileMenuOpen(true); }
+  }, []);
+
   const toggleMenu = useCallback(() => {
     setIsMobileMenuOpen(prev => {
       if (prev) {
@@ -407,7 +415,9 @@ const Navbar: React.FC = () => {
     { to: withLang('/portofoliu', language), label: t.nav.navProjects, i: 3 },
     { to: withLang('/renovare', language), label: t.nav.navRenovations, i: 4 },
     { to: withLang('/servicii', language), label: t.nav.navPrices, i: 5 },
-    { to: withLang('/contact', language), label: t.nav.contact, i: 6 },
+    /* 2026-12-18, cerut de Vlad: „Dicționar” după „Prețuri” (ce înseamnă fiecare cuvânt din pachete). 3 linkuri în stânga logoului, 4 în dreapta. */
+    { to: withLang('/dictionar', language), label: t.nav.navDictionary, i: 6 },
+    { to: withLang('/contact', language), label: t.nav.contact, i: 7 },
   ];
   /* 2026-11-16, cerut: „Proiecte” are două pagini, design rezidențial și design comercial, nu una cu ambele. Pe desktop, submeniu la hover/focus
      (clasele din .nav-has-sub, Navbar.css: aceleași ca lista de limbi, deci tonul adaptiv vine gratis); pe telefon, două linkuri în meniul mare. */

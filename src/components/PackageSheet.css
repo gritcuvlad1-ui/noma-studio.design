@@ -1,0 +1,135 @@
+/* Panoul pachetului de pe /servicii (PackageSheet.tsx). Culori din ierarhia NOMA: suprafață crem #f5ecda, titluri kaki #62603c, text #4a3a2b,
+   linii rgba(98,96,60,.28). Urcă de jos în .5 s pe curba site-ului și coboară la fel. */
+.pk-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100001; /* peste navbar (100000) și peste norișor: panoul acoperă tot */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  background: rgba(42, 30, 20, 0);
+  transition: background-color 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pk-sheet-backdrop.is-open { background: rgba(42, 30, 20, 0.46); }
+
+.pk-sheet {
+  display: flex;
+  flex-direction: column;
+  width: min(760px, 100%);
+  max-height: 86vh;
+  max-height: 86dvh;
+  background: #f5ecda;
+  border-radius: 14px;
+  box-shadow: 0 30px 90px rgba(42, 30, 20, 0.28);
+  overflow: hidden;
+  transform: translate3d(0, calc(100vh + 40px), 0);
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pk-sheet-backdrop.is-open .pk-sheet { transform: translate3d(0, 0, 0); }
+
+.pk-sheet__head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 6px 20px 6px 32px; /* 2026-12-18, Vlad: „bara e prea groasă” (era 18/16 = 79 px înalt); butonul rămâne 44 px */
+  border-bottom: 1px solid rgba(98, 96, 60, 0.28);
+}
+.pk-sheet__title {
+  margin: 0;
+  font-family: 'Nunito NOMA', 'Jost', 'Inter', sans-serif;
+  font-weight: 500;
+  font-size: clamp(18px, 1.7vw, 24px);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  color: #62603c;
+  text-wrap: balance; /* pe telefon titlul nu se mai rupe după „Basic”, cu „I:” singur pe rândul următor */
+}
+.pk-sheet__close {
+  all: unset;
+  box-sizing: border-box;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: #62603c;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(98, 96, 60, 0);
+  transition: box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+@media (hover: hover) and (pointer: fine) {
+  .pk-sheet__close:hover { box-shadow: inset 0 0 0 1px rgba(98, 96, 60, 0.55); }
+}
+@media (hover: none) {
+  .pk-sheet__close:active { box-shadow: inset 0 0 0 1px rgba(98, 96, 60, 0.55); transition-delay: 0.1s; }
+}
+.pk-sheet__close:focus-visible { outline: 2px solid #62603c; outline-offset: 2px; }
+
+.pk-sheet__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  padding: 22px 32px 28px;
+  font-family: 'Jost', 'Inter', sans-serif;
+  font-weight: 300;
+  font-size: 16px;
+  line-height: 1.65;
+  color: #4a3a2b;
+}
+/* 2026-12-18, cerut de Vlad: fără spațiu între alineatele aceluiași text (punctul unui pachet curge ca un singur bloc) */
+.pk-sheet__body p { margin: 0; }
+.pk-sheet__h {
+  margin: 26px 0 12px;
+  padding-top: 22px;
+  border-top: 1px solid rgba(98, 96, 60, 0.28);
+  font-family: 'Nunito NOMA', 'Jost', 'Inter', sans-serif;
+  font-weight: 500;
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #62603c;
+}
+/* primul titlu („Ce include”) nu mai are nimic deasupra după ce introducerea a fost scoasă (2026-12-18): fără linie și fără spațiu în plus */
+.pk-sheet__body > .pk-sheet__h:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.pk-sheet__steps { margin: 0; padding: 0; list-style: none; counter-reset: pk; }
+.pk-sheet__steps > li { counter-increment: pk; margin: 0 0 22px; }
+.pk-sheet__steps > li:last-child { margin-bottom: 0; }
+.pk-sheet__step {
+  margin: 0 0 6px;
+  font-family: 'Jost', 'Inter', sans-serif;
+  font-weight: 500;
+  font-size: 17px;
+  line-height: 1.35;
+  color: #3a2c20;
+}
+.pk-sheet__step::before { content: counter(pk) '. '; color: #62603c; }
+.pk-sheet__label { font-weight: 500; color: #3a2c20; }
+.pk-sheet__note { font-style: italic; }
+.pk-sheet__note--end { margin-top: 14px !important; }
+.pk-sheet__fig { margin: 14px 0 0; }
+.pk-sheet__fig img { display: block; width: 100%; height: auto; border-radius: 4px; background: #fff; }
+.pk-sheet__fig figcaption { margin-bottom: 8px; font-size: 14px; line-height: 1.5; font-style: italic; color: #5d4b39; }
+.pk-sheet__list { margin: 0; padding: 0 0 0 20px; }
+.pk-sheet__list li { margin: 0 0 4px; }
+.pk-sheet__list li::marker { color: #62603c; }
+
+/* telefon: foaie care urcă de jos și acoperă ecranul, ca varianta veche */
+@media (max-width: 768px) {
+  .pk-sheet-backdrop { align-items: stretch; padding: 0; height: 100vh; height: 100dvh; }
+  .pk-sheet { width: 100%; max-height: none; height: 100%; border-radius: 0; box-shadow: none; }
+  .pk-sheet__head { padding: 4px 10px 4px 20px; }
+  .pk-sheet__body { padding: 18px 20px 24px; font-size: 15.5px; }
+  .pk-sheet__step { font-size: 16.5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pk-sheet-backdrop, .pk-sheet { transition: none; }
+}

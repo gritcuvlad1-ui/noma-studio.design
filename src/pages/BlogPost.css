@@ -405,3 +405,40 @@
 
 /* 2026-11-19, cerut: butoane arhitecturale */
 .post-next__link { font-size: 0.78rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; }
+
+/* ═══ Dicționar (/dictionar), 2026-12-18, Vlad: „regulile de redactare, fără spații mari între rânduri, spații moarte”. Aceleași valori ca în panoul
+   pachetelor (PackageSheet.css, aprobat în aceeași zi): înălțime de rând 1.65 și niciun gol între rândurile aceluiași bloc. Golurile rămân doar unde
+   se schimbă subiectul: mare înaintea unui termen nou, mic între explicație, subtitlu și listă. Înainte (valorile paginilor legale): rând 1.75 / 1.7,
+   1.1rem sub fiecare paragraf, 0.6rem între punctele listei, 1.6rem deasupra subtitlului, 1.4rem sub listă. ═══ */
+.dict-page .post-body p { line-height: 1.65; margin: 0; } /* de la documentul lui Vlad (12-18): fiecare termen e un titlu + un singur paragraf, fără liste */
+.dict-page .post-body h2 { margin: 1.7rem 0 0.4rem; }
+.dict-page .post-body h2:first-child { margin-top: 0; }
+
+/* 2026-12-18, Vlad: titlurile termenilor „foarte vizibile, să bată la ochi”: „evidențiat prin bold și o săgeată în stilul nostru”.
+   Săgeata e EXACT cea de pe /renovare (`.rv-point-label::before`, RenovareClips.css): linie de 1 px cu vârf spre titlu și cârlig la capătul din afară,
+   44 × 12 px (30 px pe telefon), culoarea titlului, opacitate 0.85, 12 px până la text (8 pe telefon). Titlul e aliniat la stânga, deci o singură
+   săgeată, înaintea lui. Grosime 600 (era 400). Respins în aceeași zi: banda de carioca din spatele titlului (ca `.cl-hero-mark` de pe /curs). */
+.dict-page .post-body h2 {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-weight: 600;
+}
+.dict-page .post-body h2::before {
+  content: '';
+  flex: none;
+  width: 44px;
+  height: 12px;
+  margin-top: calc((1.25em - 12px) / 2); /* la mijlocul primului rând (înălțimea rândului titlului e 1.25) */
+  /* aceeași formă, colorată cu culoarea titlului (pe fondul nisipiu titlul e cafeniu, nu verde): desenul e mască, culoarea e `currentColor` */
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='12' viewBox='0 0 44 12' fill='none' stroke='%2362603c' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6H42'/%3E%3Cpath d='M37 2.2 42 6 37 9.8'/%3E%3Cpath d='M9 6C6.5 6 4.6 4.6 4.6 3.2 4.6 1.9 5.8 1.2 6.8 1.7 7.8 2.2 7.6 3.6 6.6 3.8'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='12' viewBox='0 0 44 12' fill='none' stroke='%2362603c' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6H42'/%3E%3Cpath d='M37 2.2 42 6 37 9.8'/%3E%3Cpath d='M9 6C6.5 6 4.6 4.6 4.6 3.2 4.6 1.9 5.8 1.2 6.8 1.7 7.8 2.2 7.6 3.6 6.6 3.8'/%3E%3C/svg%3E") center / contain no-repeat;
+  opacity: 0.85;
+}
+@media (max-width: 768px) {
+  .dict-page .post-body h2 { gap: 8px; }
+  .dict-page .post-body h2::before { width: 30px; }
+}
+/* 2026-12-18, Vlad: titlul paginii „în culoarea paginii”, cafeniul-roșcat al titlurilor de termeni (#5c3f28), nu verdele paginilor legale (#62603c) */
+.dict-page .post-article--sand .post-title { color: #5c3f28; }

@@ -189,6 +189,7 @@ export const projects: Project[] = [
     slug: 'vila-serenity',
     /* 2026-11-19, cerut: coperta fără televizor („să nu fie atât de basic”) */
     coverImage: '/portofoliu-studio3/IMG_1816.webp',
+    /* 2026-12-18, Vlad („doar câte o poză”): scoase dublurile cu același cadru: IMG_1829(1) (copie identică), studio4/IMG_1355 (aceeași poză din alt folder), IMG_1847 și IMG_1535 (holul, același cadru ca 1846), IMG_1834 (ca 1833), IMG_1837 (ca 1836, cu televizor). A doua trecere: IMG_1836 (camera copilului, ca 1835, doar cu televizor). */
     name: 'BLC17',
     description: 'Apartament de 73 m² în stil minimalist.', /* 2026-11-20: descrierea dată de Vlad */
     location: 'Buiucani, str. Belinski, Chișinău', /* 2026-11-21, cerut: orașul la fiecare proiect */
@@ -205,7 +206,6 @@ export const projects: Project[] = [
     ],
     allImages: [
       '/portofoliu-studio3/IMG_1355.webp',
-      '/portofoliu-studio3/IMG_1535.webp',
       '/portofoliu-studio3/IMG_1816.webp',
       '/portofoliu-studio3/IMG_1817.webp',
       '/portofoliu-studio3/IMG_1818.webp',
@@ -218,15 +218,11 @@ export const projects: Project[] = [
       '/portofoliu-studio3/IMG_1826.webp',
       '/portofoliu-studio3/IMG_1827.webp',
       '/portofoliu-studio3/IMG_1828.webp',
-      '/portofoliu-studio3/IMG_1829(1).webp',
       '/portofoliu-studio3/IMG_1829.webp',
       '/portofoliu-studio3/IMG_1831.webp',
       '/portofoliu-studio3/IMG_1832.webp',
       '/portofoliu-studio3/IMG_1833.webp',
-      '/portofoliu-studio3/IMG_1834.webp',
       '/portofoliu-studio3/IMG_1835.webp',
-      '/portofoliu-studio3/IMG_1836.webp',
-      '/portofoliu-studio3/IMG_1837.webp',
       '/portofoliu-studio3/IMG_1838.webp',
       '/portofoliu-studio3/IMG_1839.webp',
       '/portofoliu-studio3/IMG_1840.webp',
@@ -236,7 +232,6 @@ export const projects: Project[] = [
       '/portofoliu-studio3/IMG_1844.webp',
       '/portofoliu-studio3/IMG_1845.webp',
       '/portofoliu-studio3/IMG_1846.webp',
-      '/portofoliu-studio3/IMG_1847.webp',
       '/portofoliu-studio3/IMG_1848.webp',
       '/portofoliu-studio3/IMG_1849.webp',
       '/portofoliu-studio3/IMG_1850.webp',
@@ -244,7 +239,6 @@ export const projects: Project[] = [
       /* 2026-11-20, cerut: bucătăria și spălătoria, mutate din Poșta Veche (casă); fișierele rămân în portofoliu-studio4 */
       '/portofoliu-studio4/IMG_1353.webp',
       '/portofoliu-studio4/IMG_1354.webp',
-      '/portofoliu-studio4/IMG_1355.webp',
       '/portofoliu-studio4/IMG_1356.webp',
       '/portofoliu-studio4/IMG_1357.webp',
       '/portofoliu-studio4/IMG_1358.webp',
@@ -279,6 +273,7 @@ export const projects: Project[] = [
   {
     id: 4,
     slug: 'casa-orizont',
+    /* 2026-12-18, Vlad („doar câte o poză”): scoase dublurile cu același cadru: IMG_6024 (ca 6023, doar lustra alta). A doua trecere: IMG_6046 (dormitorul verde, ca 6045) și IMG_8602 (WC, ca 8600). */
     name: 'CP2',
     description: 'Casă de 130 m² în stil contemporan.', /* 2026-11-20: descrierea dată de Vlad */
     location: 'Poșta Veche, Chișinău', /* 2026-11-21, cerut: orașul la fiecare proiect */
@@ -308,7 +303,6 @@ export const projects: Project[] = [
       '/portofoliu-studio4/IMG_6021.webp',
       '/portofoliu-studio4/IMG_6022.webp',
       '/portofoliu-studio4/IMG_6023.webp',
-      '/portofoliu-studio4/IMG_6024.webp',
       '/portofoliu-studio4/IMG_6026.webp',
       '/portofoliu-studio4/IMG_6027.webp',
       '/portofoliu-studio4/IMG_6028.webp',
@@ -329,7 +323,6 @@ export const projects: Project[] = [
       '/portofoliu-studio4/IMG_6043.webp',
       '/portofoliu-studio4/IMG_6044.webp',
       '/portofoliu-studio4/IMG_6045.webp',
-      '/portofoliu-studio4/IMG_6046.webp',
       '/portofoliu-studio4/IMG_6047.webp',
       '/portofoliu-studio4/IMG_8596.webp',
       '/portofoliu-studio4/IMG_8597.webp',
@@ -337,7 +330,6 @@ export const projects: Project[] = [
       '/portofoliu-studio4/IMG_8599.webp',
       '/portofoliu-studio4/IMG_8600.webp',
       '/portofoliu-studio4/IMG_8601.webp',
-      '/portofoliu-studio4/IMG_8602.webp',
       '/portofoliu-studio4/IMG_8603.webp',
       '/portofoliu-studio4/IMG_8604.webp',
       '/portofoliu-studio4/IMG_8605.webp',
@@ -371,6 +363,7 @@ export const projects: Project[] = [
     slug: 'casa-avangarde',
     /* 2026-11-19, cerut: coperta fără televizor („să nu fie atât de basic”) */
     coverImage: '/portofoliu-studio5/IMG_4337.webp',
+    /* 2026-12-18, Vlad („doar câte o poză”): scoase dublurile cu același cadru: IMG_4318 (ca 4317). */
     name: 'VLVA18',
     description: 'Apartament de 92 m² în stil modern, cu influențe wabi-sabi.', /* 2026-11-20: descrierea dată de Vlad */
     location: 'Vasile Lupu, Chișinău', /* 2026-11-21, cerut: orașul la fiecare proiect */
@@ -390,7 +383,6 @@ export const projects: Project[] = [
       '/portofoliu-studio5/IMG_4315.webp',
       '/portofoliu-studio5/IMG_4316.webp',
       '/portofoliu-studio5/IMG_4317.webp',
-      '/portofoliu-studio5/IMG_4318.webp',
       '/portofoliu-studio5/IMG_4319.webp',
       '/portofoliu-studio5/IMG_4320.webp',
       '/portofoliu-studio5/IMG_4321.webp',
@@ -591,6 +583,7 @@ export const projects: Project[] = [
   {
     id: 8,
     slug: 'hyth',
+    /* 2026-12-18, Vlad („doar câte o poză”): scoase dublurile cu același cadru: xaxsa, wedwe, trgt, vfdc, hyth (aceleași cadre ca 38, 39, 43, 44, 51) și 41 (ca vfdf). A doua trecere: 7 (dressingul, ca 5), 33 (spălătoria, ca 32 cu uși deschise), 49 (insula, ca 48) și 54 (ca 53 cu ușa deschisă). */
     name: 'HVS3',
     description: 'Townhouse pe trei etaje, de 160 m², în stil modern clasic.', /* 2026-11-20: descrierea dată de Vlad */
     location: 'Hora Village, Chișinău', /* 2026-11-21, cerut: orașul la fiecare proiect */
@@ -602,12 +595,11 @@ export const projects: Project[] = [
     tag: 'Design Interior',
     heroImage: '/portofoliu-studio8/vcdvfv.webp',
     heroFocus: 'center center',
-    images: ['/portofoliu-studio8/vfdf.webp', '/portofoliu-studio8/41.webp', '/portofoliu-studio8/59.webp'],
+    images: ['/portofoliu-studio8/vfdf.webp', '/portofoliu-studio8/59.webp'], /* 2026-12-18: 41 scos, era același cadru ca vfdf */
     allImages: [
       '/portofoliu-studio8/1.webp',
       '/portofoliu-studio8/2.webp',
       '/portofoliu-studio8/5.webp',
-      '/portofoliu-studio8/7.webp',
       '/portofoliu-studio8/8.webp',
       '/portofoliu-studio8/9.webp',
       '/portofoliu-studio8/10.webp',
@@ -628,26 +620,22 @@ export const projects: Project[] = [
       '/portofoliu-studio8/28.webp',
       '/portofoliu-studio8/31.webp',
       '/portofoliu-studio8/32.webp',
-      '/portofoliu-studio8/33.webp',
       '/portofoliu-studio8/34.webp',
       '/portofoliu-studio8/35.webp',
       '/portofoliu-studio8/36.webp',
       '/portofoliu-studio8/37.webp',
       '/portofoliu-studio8/38.webp',
       '/portofoliu-studio8/39.webp',
-      '/portofoliu-studio8/41.webp',
       '/portofoliu-studio8/43.webp',
       '/portofoliu-studio8/44.webp',
       '/portofoliu-studio8/45.webp',
       '/portofoliu-studio8/46.webp',
       '/portofoliu-studio8/47.webp',
       '/portofoliu-studio8/48.webp',
-      '/portofoliu-studio8/49.webp',
       '/portofoliu-studio8/50.webp',
       '/portofoliu-studio8/51.webp',
       '/portofoliu-studio8/52.webp',
       '/portofoliu-studio8/53.webp',
-      '/portofoliu-studio8/54.webp',
       '/portofoliu-studio8/55.webp',
       '/portofoliu-studio8/56.webp',
       '/portofoliu-studio8/57.webp',
@@ -675,14 +663,9 @@ export const projects: Project[] = [
       '/portofoliu-studio8/e.webp',
       '/portofoliu-studio8/fred.webp',
       '/portofoliu-studio8/gb.webp',
-      '/portofoliu-studio8/hyth.webp',
       '/portofoliu-studio8/rerf.webp',
-      '/portofoliu-studio8/trgt.webp',
       '/portofoliu-studio8/vcdvfv.webp',
-      '/portofoliu-studio8/vfdc.webp',
       '/portofoliu-studio8/vfdf.webp',
-      '/portofoliu-studio8/wedwe.webp',
-      '/portofoliu-studio8/xaxsa.webp'
     ],
     roomMap: {
       6: 'living', 7: 'living', 8: 'living', 30: 'living', 31: 'living', 32: 'living', 33: 'living', 34: 'living', 35: 'living', 62: 'living', 63: 'living', 64: 'living', 65: 'living', 69: 'living', 72: 'living', 73: 'living', 74: 'living', 75: 'living', 76: 'living', 77: 'living',
@@ -701,6 +684,7 @@ export const projects: Project[] = [
   {
     id: 9,
     slug: 'resedinta-nuc',
+    /* 2026-12-18, Vlad („câte o poză pentru fiecare cadru”): scoase dublurile cu același cadru: img_4031 (ca 4382) și a doua variantă a 18 cadre: 4357, 4358, 4359, 4360, 4361, 4365, 4367, 4371, 4373, 4375, 4376, 4377, 4380, 4383, 4385, 4391, 4392, 4394 (rămâne poza care era prima în galerie). */
     /* 2026-11-19, cerut: coperta fără televizor („să nu fie atât de basic”) */
     coverImage: '/portofoliu-studio9/img_4355.webp',
     name: 'IP98',
@@ -747,7 +731,6 @@ export const projects: Project[] = [
       '/portofoliu-studio9/img_4028.webp',
       '/portofoliu-studio9/img_4029.webp',
       '/portofoliu-studio9/img_4030.webp',
-      '/portofoliu-studio9/img_4031.webp',
       '/portofoliu-studio9/img_4032.webp',
       '/portofoliu-studio9/img_4033.webp',
       '/portofoliu-studio9/img_4034.webp',
@@ -756,37 +739,19 @@ export const projects: Project[] = [
       '/portofoliu-studio9/img_4037.webp',
       '/portofoliu-studio9/img_4355.webp',
       '/portofoliu-studio9/img_4356.webp',
-      '/portofoliu-studio9/img_4357.webp',
-      '/portofoliu-studio9/img_4358.webp',
-      '/portofoliu-studio9/img_4359.webp',
-      '/portofoliu-studio9/img_4360.webp',
-      '/portofoliu-studio9/img_4361.webp',
       '/portofoliu-studio9/img_4362.webp',
       '/portofoliu-studio9/img_4363.webp',
       '/portofoliu-studio9/img_4364.webp',
-      '/portofoliu-studio9/img_4365.webp',
-      '/portofoliu-studio9/img_4367.webp',
       '/portofoliu-studio9/img_4369.webp',
       '/portofoliu-studio9/img_4370.webp',
-      '/portofoliu-studio9/img_4371.webp',
       '/portofoliu-studio9/img_4372.webp',
-      '/portofoliu-studio9/img_4373.webp',
       '/portofoliu-studio9/img_4374.webp',
-      '/portofoliu-studio9/img_4375.webp',
-      '/portofoliu-studio9/img_4376.webp',
-      '/portofoliu-studio9/img_4377.webp',
-      '/portofoliu-studio9/img_4380.webp',
       '/portofoliu-studio9/img_4381.webp',
       '/portofoliu-studio9/img_4382.webp',
-      '/portofoliu-studio9/img_4383.webp',
-      '/portofoliu-studio9/img_4385.webp',
       '/portofoliu-studio9/img_4386.webp',
       '/portofoliu-studio9/img_4387.webp',
       '/portofoliu-studio9/img_4388.webp',
       '/portofoliu-studio9/img_4390.webp',
-      '/portofoliu-studio9/img_4391.webp',
-      '/portofoliu-studio9/img_4392.webp',
-      '/portofoliu-studio9/img_4394.webp'
     ],
     roomMap: {
       2: 'living', 3: 'living', 4: 'living', 8: 'living', 15: 'living', 17: 'living', 19: 'living', 21: 'living', 29: 'living', 30: 'living', 32: 'living', 37: 'living', 38: 'living', 45: 'living', 48: 'living', 49: 'living', 50: 'living', 53: 'living', 54: 'living', 58: 'living', 59: 'living', 62: 'living', 69: 'living', 70: 'living',
@@ -805,6 +770,8 @@ export const projects: Project[] = [
   {
     id: 10,
     slug: 'pegas',
+    /* 2026-12-18, Vlad („câte o poză pentru fiecare cadru”): scoase dublurile cu același cadru: img_4635 (intrarea, ca 4643, doar panoul verde). */
+    /* 2026-12-18, Vlad („doar câte o poză”): scoase din galerie cele 18 poze ale magazinului Pegas II (img_8849–8866, identice cu pegas2-img-*) și img_4634 (același cadru ca 4632). */
     name: 'Pegas III', /* 2026-11-20: Pegas III (Băcioi), Pegas II e Dumbrava; cifre romane, cerut */
     description: 'Magazin alimentar de 220 m² în stil contemporan.', /* 2026-11-20: descrierea dată de Vlad */
     location: 'Băcioi, Chișinău', /* 2026-11-21, cerut: orașul la fiecare proiect */
@@ -825,8 +792,6 @@ export const projects: Project[] = [
       '/portofoliu-studio10/img_4631.webp',
       '/portofoliu-studio10/img_4632.webp',
       '/portofoliu-studio10/img_4633.webp',
-      '/portofoliu-studio10/img_4634.webp',
-      '/portofoliu-studio10/img_4635.webp',
       '/portofoliu-studio10/img_4636.webp',
       '/portofoliu-studio10/img_4637.webp',
       '/portofoliu-studio10/img_4638.webp',
@@ -841,24 +806,6 @@ export const projects: Project[] = [
       '/portofoliu-studio10/img_4647.webp',
       '/portofoliu-studio10/img_4648.webp',
       '/portofoliu-studio10/img_4649.webp',
-      '/portofoliu-studio10/img_8849.webp',
-      '/portofoliu-studio10/img_8850.webp',
-      '/portofoliu-studio10/img_8851.webp',
-      '/portofoliu-studio10/img_8852.webp',
-      '/portofoliu-studio10/img_8853.webp',
-      '/portofoliu-studio10/img_8854.webp',
-      '/portofoliu-studio10/img_8855.webp',
-      '/portofoliu-studio10/img_8856.webp',
-      '/portofoliu-studio10/img_8857.webp',
-      '/portofoliu-studio10/img_8858.webp',
-      '/portofoliu-studio10/img_8859.webp',
-      '/portofoliu-studio10/img_8860.webp',
-      '/portofoliu-studio10/img_8861.webp',
-      '/portofoliu-studio10/img_8862.webp',
-      '/portofoliu-studio10/img_8863.webp',
-      '/portofoliu-studio10/img_8864.webp',
-      '/portofoliu-studio10/img_8865.webp',
-      '/portofoliu-studio10/img_8866.webp'
     ],
     area: '220 m²',
     client: 'Pegas',
@@ -871,6 +818,7 @@ export const projects: Project[] = [
   {
     id: 11,
     slug: 'garsoniera-maslina',
+    /* 2026-12-18, Vlad („câte o poză pentru fiecare cadru”): scoase dublurile cu același cadru: img_8472 (baia, ca 8460 cu dulapul deschis). */
     name: 'SGS3',
     description: 'Garsonieră de 43 m² în stil modern clasic, cu influențe mid-century modern.', /* 2026-11-20: descrierea dată de Vlad */
     location: 'Complexul Solaris, Chișinău', /* 2026-11-21, cerut: orașul la fiecare proiect */
@@ -902,7 +850,6 @@ export const projects: Project[] = [
       '/portofoliu-studio11/img_8469.webp',
       '/portofoliu-studio11/img_8470.webp',
       '/portofoliu-studio11/img_8471.webp',
-      '/portofoliu-studio11/img_8472.webp',
       '/portofoliu-studio11/img_8473.webp',
       '/portofoliu-studio11/img_8474.webp',
       '/portofoliu-studio11/img_8475.webp',
@@ -938,6 +885,7 @@ export const projects: Project[] = [
   {
     id: 12,
     slug: 'apartament-travertin',
+    /* 2026-12-18, Vlad („câte o poză pentru fiecare cadru”): scoase dublurile cu același cadru: img_8789 (colțul bucătăriei, ca 8788 cu ușa deschisă) și img_8797 (WC, ca 8795 cu dulapul deschis). */
     /* 2026-11-19, cerut: coperta fără televizor („să nu fie atât de basic”) */
     coverImage: '/portofoliu-studio12/img_8786.webp',
     name: 'ASV1',
@@ -961,7 +909,6 @@ export const projects: Project[] = [
       '/portofoliu-studio12/img_8786.webp',
       '/portofoliu-studio12/img_8787.webp',
       '/portofoliu-studio12/img_8788.webp',
-      '/portofoliu-studio12/img_8789.webp',
       '/portofoliu-studio12/img_8790.webp',
       '/portofoliu-studio12/img_8791.webp',
       '/portofoliu-studio12/img_8792.webp',
@@ -969,7 +916,6 @@ export const projects: Project[] = [
       '/portofoliu-studio12/img_8794.webp',
       '/portofoliu-studio12/img_8795.webp',
       '/portofoliu-studio12/img_8796.webp',
-      '/portofoliu-studio12/img_8797.webp',
       '/portofoliu-studio12/img_8798.webp',
       '/portofoliu-studio12/img_8799.webp',
       '/portofoliu-studio12/img_8800.webp',
@@ -1001,6 +947,7 @@ export const projects: Project[] = [
   {
     id: 13,
     slug: 'satul-german',
+    /* 2026-12-18, Vlad („câte o poză pentru fiecare cadru”): scoase dublurile cu același cadru: sg-64 (spălătoria, ca sg-63 cu dulapul deschis). */
     name: 'SGM12',
     description: 'Penthouse de 130 m² cu trei terase mari, în stil organic modern cu influențe wabi-sabi.', /* 2026-11-20: descrierea dată de Vlad */
     location: 'Satul German, Chișinău', /* 2026-11-21, cerut: orașul la fiecare proiect */
@@ -1069,7 +1016,6 @@ export const projects: Project[] = [
       '/portofoliu-studio13/sg-58.webp',
       '/portofoliu-studio13/sg-59.webp',
       '/portofoliu-studio13/sg-63.webp',
-      '/portofoliu-studio13/sg-64.webp',
       '/portofoliu-studio13/sg-65.webp',
       '/portofoliu-studio13/sg-66.webp',
       '/portofoliu-studio13/sg-70.webp',
@@ -1211,18 +1157,19 @@ export const projects: Project[] = [
     ],
     client: 'Pegas'
   },
-  /* PROVIZORIU 2026-12-18: descrierea, locul și anul sunt puse provizoriu (34 de randări primite fără date). De înlocuit cu datele reale. */
+  /* 2026-12-18: locul, suprafața și stilul date de Vlad (Orhei, penthouse 96 m², modern). PROVIZORIU rămâne doar anul. */
   {
     id: 17,
     slug: 'lpo',
     name: 'LPO',
-    description: 'Apartament cu living, bucătărie deschisă, două dormitoare și cameră pentru copii.',
-    location: 'Chișinău',
+    description: 'Penthouse de 96 m² în stil modern.',
+    location: 'Orhei',
     i18n: {
-      ru: { description: 'Квартира с гостиной, открытой кухней, двумя спальнями и детской.', location: 'Кишинёв' },
-      en: { description: 'An apartment with a living room, open kitchen, two bedrooms and a kids room.', location: 'Chisinau' },
+      ru: { description: 'Пентхаус 96 м² в современном стиле.', location: 'Орхей' },
+      en: { description: 'A 96 m² penthouse in a modern style.', location: 'Orhei' },
     },
     year: '2026',
+    area: '96 m²',
     tag: 'Design Interior',
     coverImage: '/portofoliu-studio17/lpo-img-8488.webp',
     /* banner: decupaj lat din randarea 8488 (masa rotundă, canapeaua verde, blatul bucătăriei), mărit 4× cu Upscayl și redus la 2560 px */

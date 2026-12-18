@@ -168,6 +168,8 @@
   </head>
   <body style="margin: 0; padding: 0;">
     <div id="root"></div>
+    <!-- 2026-12-18: o apăsare pe hamburger făcută înainte ca React să se lege de pagină se pierdea („trebuie să apăs de 2 ori”). O ținem minte; Navbar.tsx deschide meniul la montare. -->
+    <script>document.addEventListener('click',function(e){if(!window.__nomaReady&&e.target&&e.target.closest&&e.target.closest('.burger-btn'))window.__nomaMenuTap=true},true)</script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

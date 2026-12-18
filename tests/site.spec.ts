@@ -185,3 +185,32 @@ test('linkurile din meniu și din subsol duc la pagini care există', async ({ p
   }
   expect(numai(rupte, /./), 'linkuri rupte').toEqual([]);
 });
+
+/* 2026-12-18 (Vlad, telefon): „puțin într-o parte mă bagă în proiect, dar nu se deschide meniul” și „câteodată trebuie să apăs de 2 ori”.
+   1) colțul din dreapta sus al ecranului și marginea de lângă buton deschid meniul, nu proiectul de sub bară;
+   2) o apăsare făcută înainte ca scripturile să se încarce (aici întârziate cu 2,5 s) deschide meniul după încărcare, fără a doua apăsare. */
+test.describe('hamburger pe telefon', () => {
+  test.skip(({ viewport }) => !viewport || viewport.width > 992, 'doar pe telefon');
+
+  test('zona de atingere ajunge până la marginile ecranului', async ({ page }) => {
+    await page.goto('/');
+    await page.waitForFunction(() => (window as unknown as { __nomaReady?: boolean }).__nomaReady === true);
+    const w = page.viewportSize()!.width;
+    for (const [x, y] of [[w - 3, 3], [w - 3, 58], [w - 68, 30], [w - 40, 28]]) {
+      const hit = await page.evaluate(([px, py]) => !!document.elementFromPoint(px, py)?.closest('.burger-btn'), [x, y]);
+      expect(hit, `punctul ${x},${y} trebuie să fie al hamburgerului`).toBe(true);
+    }
+    const lang = await page.evaluate((px) => !!document.elementFromPoint(px, 28)?.closest('.lang-switcher'), w - 100);
+    expect(lang, 'butonul de limbi rămâne al lui').toBe(true);
+  });
+
+  test('prima apăsare deschide meniul și înainte de încărcarea scripturilor', async ({ page }) => {
+    await page.route(/\.js(\?|$)/, async (route) => { await new Promise((r) => setTimeout(r, 2500)); await route.continue(); });
+    await page.goto('/', { waitUntil: 'commit' });
+    const burger = page.locator('.burger-btn');
+    await burger.waitFor({ state: 'visible' });
+    expect(await page.evaluate(() => (window as unknown as { __nomaReady?: boolean }).__nomaReady), 'apăsarea are loc înainte de React').toBeFalsy();
+    await burger.click();
+    await expect(page.locator('.noma-header')).toHaveClass(/nav-open/, { timeout: 15000 });
+  });
+});

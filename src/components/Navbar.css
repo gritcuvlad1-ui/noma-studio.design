@@ -1392,10 +1392,15 @@ button {
     grid-template-columns: 1fr auto 1fr;
     gap: 0;
   }
+  /* 2026-12-18, cerut de Vlad: al 7-lea link („Dicționar”, după „Prețuri”), deci „de micșorat distanțele între linkuri”, „butonul cu limba un pic mai
+     în dreapta” și „să păstrăm logoul în mijloc”. Înainte: spațiu între linkuri clamp(1.6rem, 2.8vw, 3rem), până la logo clamp(2rem, 4vw, 4.5rem),
+     limba la 1rem de marginea containerului și la cel puțin 1.5rem de ultimul link.
+     Aceeași zi, după captura lui: „putem fi mai aproape de limbă, ca să nu fie înghesuială”: spațiul dintre linkuri crește de la
+     clamp(0.9rem, 1.75vw, 1.6rem) la clamp(0.9rem, 1.95vw, 1.75rem) (25 → 28 px la 1440), luat din golul dintre „Contact” și limbă. */
   .nav-links-left {
     justify-self: end;
-    padding-right: clamp(2rem, 4vw, 4.5rem);
-    gap: clamp(1.6rem, 2.8vw, 3rem);
+    padding-right: clamp(1.4rem, 2.5vw, 2.3rem);
+    gap: clamp(0.9rem, 1.95vw, 1.75rem);
   }
   .nav-center-right {
     display: flex !important;
@@ -1403,12 +1408,20 @@ button {
     width: 100%;
     justify-content: space-between;
     align-items: center;
-    padding-left: clamp(2rem, 4vw, 4.5rem);
-    padding-right: 1rem;
-    gap: 1.5rem;
+    padding-left: clamp(1.4rem, 2.5vw, 2.3rem);
+    padding-right: 0;
+    gap: 1rem;
   }
   .nav-links-right {
-    gap: clamp(1.6rem, 2.8vw, 3rem);
+    gap: clamp(0.9rem, 1.95vw, 1.75rem);
+  }
+}
+/* Cu 4 linkuri și limba în dreapta, coloana din dreapta e mai lată decât cea din stânga: `1fr auto 1fr` o lăsa să împingă logoul spre stânga
+   (măsurat 2026-12-18: 56 px la 1440). De la 1280 px în sus cele două coloane sunt forțate egale, deci logoul stă exact în mijlocul ferestrei.
+   Sub 1280 px cele 7 linkuri + limba nu încap de-o parte și de alta a unui logo centrat (măsurat); acolo rămâne așezarea liberă. */
+@media (min-width: 1280px) {
+  .nav-container {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   }
 }
 .brand-logo {
@@ -2602,6 +2615,11 @@ button {
   .overlay-cta { margin-bottom: 0; padding-top: 32px; }
   .overlay-cta .btn-submit-modern { min-height: 44px; gap: normal; }
 }
+/* 2026-12-18: al 7-lea link („Dicționar”) a lungit blocul meniului cu 68 px (616 → 684), iar pe ecranele scunde butonul „Contactează-ne” cobora sub
+   marginea de jos. Până la 800 px înălțime, spațiul dintre linkuri scade de la 23,6 la 12 px, deci blocul are din nou ~614 px, cât avea cu 6 linkuri. */
+@media (max-width: 992px) and (max-height: 800px) {
+  .overlay-nav { gap: 12px; }
+}
 
 /* 2026-12-04, cerut: în meniul hamburger doar linkul ACTIV (pagina pe care ești; la „Proiecte” și Rezidențiale/Comerciale) e verde. Nuanța = nisipul verzui
    #d6d3a8 al hamburgerului și al hover-ului din meniu; verdele închis #76714f (logoul) se citește la ~3,4:1 pe fondul cafeniu, prea slab pentru text de 18 px subțire.
@@ -2806,4 +2824,12 @@ body .overlay-nav .nav-link.nav-sublink[aria-current='page'] { color: #d6d3a8; }
     box-shadow: 0 1px 0 rgba(61, 43, 31, 0.09);
   }
 }
+}
+
+/* 2026-12-18 (Vlad, telefon: „puțin într-o parte mă bagă în proiect, dar nu se deschide meniul”). Măsurat la 375 cu `elementFromPoint`: răspundea doar
+   cercul de 44 px (colțurile pătratului cad în afara `border-radius: 999px`), iar tot ce era în jur, inclusiv în bară, apăsa poza proiectului de dedesubt.
+   Zona de atingere e acum un dreptunghi de 72 × 68 px: până la marginea de sus și cea din dreapta a ecranului, 14 px sub buton și 12 px spre „RO”
+   (rămân 12 px liberi până la butonul de limbi). Desenul celor trei linii nu se mută. Cât meniul e deschis butonul are `pointer-events: none`, deci și zona. */
+@media (max-width: 992px) {
+  .burger-btn::after { content: ''; position: absolute; inset: -10px -16px -14px -12px; }
 }
